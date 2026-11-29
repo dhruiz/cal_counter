@@ -181,7 +181,7 @@ git config --global --add safe.directory /opt/flutter-sdk/flutter
 export PATH=/opt/flutter-sdk/flutter/bin:$PATH
 flutter --disable-analytics
 cd /home/user/cal_counter && flutter pub get
-flutter analyze && flutter test        # esperado: 215 tests en verde (v3)
+flutter analyze && flutter test        # esperado: 240 tests en verde (v4)
 ```
 
 Notas:
