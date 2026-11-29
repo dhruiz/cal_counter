@@ -327,8 +327,13 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
     }
   }
 
+  /// La clave mantiene cada campo (con su foco y su cursor) unido a su
+  /// nutriente aunque aparezcan o desaparezcan otros widgets alrededor. Sin
+  /// ella, en una lista el estado se asigna por posición y el foco saltaba al
+  /// campo vecino al mostrarse u ocultarse el aviso de «Faltan».
   Widget _nutrientField(Nutrient n) {
     return Padding(
+      key: ValueKey(n),
       padding: EdgeInsets.only(left: n.esSubcategoria ? 24 : 0, bottom: 8),
       child: TextFormField(
         controller: _nutrientCtrls[n],
@@ -476,6 +481,10 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                   icon: const Icon(Icons.document_scanner_outlined),
                   label: const Text('Leer la etiqueta con la cámara'),
                 ),
+                const SizedBox(height: 12),
+                for (final n in Nutrient.values) _nutrientField(n),
+                // Debajo de la tabla: al vaciar o rellenar un campo aparece o
+                // desaparece, y encima desplazaría el campo que se escribe.
                 if (faltan.isNotEmpty)
                   InfoBanner(
                     color: AppStyles.semaphOrange,
@@ -485,8 +494,6 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                         'Puedes guardar igualmente: quedará pendiente y no se '
                         'podrá registrar en el contador hasta completarlo.',
                   ),
-                const SizedBox(height: 12),
-                for (final n in Nutrient.values) _nutrientField(n),
               ],
               if (_isNew) ...[
                 const SizedBox(height: 12),
