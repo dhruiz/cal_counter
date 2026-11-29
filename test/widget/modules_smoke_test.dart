@@ -508,7 +508,8 @@ void main() {
     ))!;
     expect(compras.length, 3);
     expect(find.textContaining('1 × 1,05 € = 1,05 €'), findsOneWidget);
-    expect(find.text('En el carrito (2) · 1 sin precio'), findsOneWidget);
+    // Una sola tienda: la barra la nombra.
+    expect(find.text('En Súper Centro (2) · 1 sin precio'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Tomates 1 kg');
     await tester.testTextInput.receiveAction(TextInputAction.done);

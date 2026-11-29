@@ -47,6 +47,11 @@ class CartPriceSheet extends StatefulWidget {
   /// Texto del artículo de la lista que se marcará, si es distinto del nombre.
   final String? marcaraItem;
   final bool fueraDeLista;
+
+  /// Ya se compró en otra tienda dentro de esta lista: se añade aparte como
+  /// compra de [tiendaActual].
+  final String? compradoEn;
+  final String? tiendaActual;
   final bool edicion;
 
   /// Si no es null, se pide también la tienda (fuera del modo carrito).
@@ -67,6 +72,8 @@ class CartPriceSheet extends StatefulWidget {
     this.yaEnCarrito = 0,
     this.marcaraItem,
     this.fueraDeLista = false,
+    this.compradoEn,
+    this.tiendaActual,
     this.edicion = false,
     this.tiendas,
     this.tiendaInicial,
@@ -176,6 +183,15 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
                   color: AppStyles.semaphOrange,
                   icon: Icons.playlist_add,
                   text: 'Este producto no está en tu lista de compra.',
+                ),
+              if (widget.compradoEn != null)
+                InfoBanner(
+                  color: AppStyles.semaphBlue,
+                  icon: Icons.storefront_outlined,
+                  text:
+                      'Ya lo compraste en ${widget.compradoEn}: se añade '
+                      'aparte como compra de '
+                      '${widget.tiendaActual ?? 'esta tienda'}.',
                 ),
               if (widget.marcaraItem != null)
                 InfoBanner(
