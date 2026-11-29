@@ -6,6 +6,7 @@ import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/nutrition_facts.dart';
 import '../../domain/entities/purchase.dart';
+import '../../domain/entities/recipe.dart';
 import '../../domain/errors/domain_errors.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../../domain/services/barcode.dart';
@@ -76,6 +77,8 @@ class FoodDetailView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(foodProvider(foodId));
     final food = async.valueOrNull;
+    // Receta de la que sale este alimento («Nombre · Receta»), si la hay.
+    final receta = ref.watch(recipeByFoodProvider(foodId)).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -130,10 +133,14 @@ class FoodDetailView extends ConsumerWidget {
                   _Header(food: f),
                   _RecipeSourceCard(food: f),
                   if (f.esAlimento) _NutritionCard(food: f),
-                  _Actions(food: f),
+                  _Actions(food: f, receta: receta),
                   _PortionsCard(food: f),
-                  _PackagesCard(food: f),
-                  _PricesCard(food: f),
+                  // El alimento de una receta no se compra: se compran sus
+                  // ingredientes (y su gasto queda en el historial).
+                  if (receta == null) ...[
+                    _PackagesCard(food: f),
+                    _PricesCard(food: f),
+                  ],
                   _RecipesCard(food: f),
                 ],
               ),
@@ -308,7 +315,11 @@ class _NutritionCard extends ConsumerWidget {
 class _Actions extends ConsumerWidget {
   final Food food;
 
-  const _Actions({required this.food});
+  /// Receta de la que sale el alimento: «A la lista» lleva sus ingredientes
+  /// y no se ofrece registrar compras.
+  final Recipe? receta;
+
+  const _Actions({required this.food, this.receta});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -332,15 +343,25 @@ class _Actions extends ConsumerWidget {
               label: const Text('Añadir al día'),
             ),
           OutlinedButton.icon(
-            onPressed: () => AddFoodToShoppingListDialog.show(context, food),
+            onPressed: () {
+              final r = receta;
+              if (r == null) {
+                AddFoodToShoppingListDialog.show(context, food);
+              } else {
+                AddToShoppingListDialog.showForRecipe(context, ref, r);
+              }
+            },
             icon: const Icon(Icons.add_shopping_cart),
-            label: const Text('A la lista'),
+            label: Text(
+              receta == null ? 'A la lista' : 'Ingredientes a la lista',
+            ),
           ),
-          OutlinedButton.icon(
-            onPressed: () => PurchaseDialog.show(context, food: food),
-            icon: const Icon(Icons.sell_outlined),
-            label: const Text('Registrar compra'),
-          ),
+          if (receta == null)
+            OutlinedButton.icon(
+              onPressed: () => PurchaseDialog.show(context, food: food),
+              icon: const Icon(Icons.sell_outlined),
+              label: const Text('Registrar compra'),
+            ),
         ],
       ),
     );

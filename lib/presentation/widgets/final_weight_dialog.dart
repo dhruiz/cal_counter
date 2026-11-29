@@ -6,6 +6,7 @@ import '../../domain/entities/cooking_pot.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/errors/domain_errors.dart';
 import '../providers/recipes_provider.dart';
+import 'cooking_pot_widgets.dart';
 
 /// Resultado de la ventana del peso final: el peso neto o quitar el peso.
 class FinalWeightResult {
@@ -25,11 +26,19 @@ class FinalWeightDialog extends ConsumerStatefulWidget {
   /// Escala con la que se cocinó (×2 = el doble de todo).
   final double factor;
 
+  /// Recipiente elegido antes de cocinar (se preselecciona y se descuenta).
+  final CookingPot? recipiente;
+
+  /// Si se pesa en la olla (por defecto) o ya servida.
+  final bool conRecipiente;
+
   const FinalWeightDialog({
     super.key,
     required this.receta,
     this.pesoActual,
     this.factor = 1,
+    this.recipiente,
+    this.conRecipiente = true,
   });
 
   static Future<FinalWeightResult?> show(
@@ -37,12 +46,16 @@ class FinalWeightDialog extends ConsumerStatefulWidget {
     required String receta,
     double? pesoActual,
     double factor = 1,
+    CookingPot? recipiente,
+    bool conRecipiente = true,
   }) => showDialog<FinalWeightResult>(
     context: context,
     builder: (_) => FinalWeightDialog(
       receta: receta,
       pesoActual: pesoActual,
       factor: factor,
+      recipiente: recipiente,
+      conRecipiente: conRecipiente,
     ),
   );
 
@@ -52,6 +65,8 @@ class FinalWeightDialog extends ConsumerStatefulWidget {
     WidgetRef ref,
     Recipe receta, {
     double factor = 1,
+    CookingPot? recipiente,
+    bool conRecipiente = true,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final res = await show(
@@ -59,6 +74,8 @@ class FinalWeightDialog extends ConsumerStatefulWidget {
       receta: receta.nombre,
       pesoActual: receta.pesoFinalG,
       factor: factor,
+      recipiente: recipiente,
+      conRecipiente: conRecipiente,
     );
     if (res == null) return;
     try {
@@ -90,13 +107,15 @@ class _FinalWeightDialogState extends ConsumerState<FinalWeightDialog> {
   final _total = TextEditingController();
   final _tara = TextEditingController();
   final _neto = TextEditingController();
-  bool _conRecipiente = true;
+  late bool _conRecipiente = widget.conRecipiente;
   List<CookingPot> _pots = const [];
   CookingPot? _pot;
 
   @override
   void initState() {
     super.initState();
+    final r = widget.recipiente;
+    if (r != null) _choose(r, inicial: true);
     _load();
   }
 
@@ -123,19 +142,18 @@ class _FinalWeightDialogState extends ConsumerState<FinalWeightDialog> {
           return (v == null || v <= 0) ? null : v;
         }();
 
-  void _choose(CookingPot p) {
-    setState(() {
+  void _choose(CookingPot p, {bool inicial = false}) {
+    void elegir() {
       _pot = p;
       _tara.text = AppUtils.formatDecimalEditable(p.gramos);
-    });
+    }
+
+    inicial ? elegir() : setState(elegir);
   }
 
   Future<void> _newPot() async {
     final tara = AppUtils.parseDecimal(_tara.text);
-    final res = await showDialog<CookingPot>(
-      context: context,
-      builder: (_) => _NewPotDialog(gramos: tara),
-    );
+    final res = await CookingPotDialog.show(context, gramos: tara);
     if (res == null) return;
     final pots = await ref.read(cookingPotRepositoryProvider).save(res);
     if (!mounted) return;
@@ -165,8 +183,11 @@ class _FinalWeightDialogState extends ConsumerState<FinalWeightDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Pesa «${widget.receta}» ya terminada. Si la pesas en la olla, '
-              'elige la olla para descontarla.',
+              widget.recipiente != null && _conRecipiente
+                  ? 'Pesa «${widget.receta}» ya terminada, dentro de '
+                        '«${widget.recipiente!.nombre}»: se descuenta sola.'
+                  : 'Pesa «${widget.receta}» ya terminada. Si la pesas en la '
+                        'olla, elige la olla para descontarla.',
             ),
             const SizedBox(height: 12),
             SegmentedButton<bool>(
@@ -203,9 +224,7 @@ class _FinalWeightDialogState extends ConsumerState<FinalWeightDialog> {
                     GestureDetector(
                       onLongPress: () => _deletePot(p),
                       child: ChoiceChip(
-                        label: Text(
-                          '${p.nombre} · ${AppUtils.formatNumero(p.gramos)} g',
-                        ),
+                        label: Text(potLabel(p)),
                         selected: _pot == p,
                         onSelected: (_) => _choose(p),
                       ),
@@ -288,80 +307,6 @@ class _FinalWeightDialogState extends ConsumerState<FinalWeightDialog> {
           onPressed: r == null
               ? null
               : () => Navigator.pop(context, FinalWeightResult.neto(r)),
-          child: const Text('Guardar'),
-        ),
-      ],
-    );
-  }
-}
-
-class _NewPotDialog extends StatefulWidget {
-  final double? gramos;
-
-  const _NewPotDialog({this.gramos});
-
-  @override
-  State<_NewPotDialog> createState() => _NewPotDialogState();
-}
-
-class _NewPotDialogState extends State<_NewPotDialog> {
-  final _nombre = TextEditingController();
-  late final _gramos = TextEditingController(
-    text: widget.gramos == null
-        ? ''
-        : AppUtils.formatDecimalEditable(widget.gramos!),
-  );
-
-  @override
-  void dispose() {
-    _nombre.dispose();
-    _gramos.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final g = AppUtils.parseDecimal(_gramos.text);
-    final ok = _nombre.text.trim().isNotEmpty && g != null && g > 0;
-    return AlertDialog(
-      title: const Text('Guardar olla'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _nombre,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Nombre',
-              hintText: 'Ej: Olla grande',
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _gramos,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [AppUtils.decimalInputFormatter],
-            decoration: const InputDecoration(
-              labelText: 'Peso vacía',
-              suffixText: 'g',
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          onPressed: ok
-              ? () => Navigator.pop(
-                  context,
-                  CookingPot(nombre: _nombre.text.trim(), gramos: g),
-                )
-              : null,
           child: const Text('Guardar'),
         ),
       ],

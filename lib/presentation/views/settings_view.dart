@@ -7,6 +7,7 @@ import '../../domain/entities/user_settings.dart';
 import '../providers/settings_provider.dart';
 import '../providers/theme_provider.dart';
 import 'categories_view.dart';
+import 'cooking_pots_view.dart';
 import 'data_view.dart';
 
 class SettingsView extends ConsumerStatefulWidget {
@@ -216,6 +217,18 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => CategoriesView.open(context),
+                ),
+              ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.soup_kitchen_outlined),
+                  title: const Text('Recipientes de cocina'),
+                  subtitle: const Text(
+                    'Ollas y sartenes con su peso en vacío, para descontarlas '
+                    'al pesar lo que cocinas',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => CookingPotsView.open(context),
                 ),
               ),
               _buildSectionTitle('Datos Personales'),

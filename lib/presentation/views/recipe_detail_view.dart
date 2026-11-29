@@ -255,15 +255,13 @@ class _RecipeBody extends ConsumerWidget {
           child: OutlinedButton.icon(
             onPressed: r.ingredientes.isEmpty
                 ? null
-                : () => AddToShoppingListDialog.show(
+                : () => AddToShoppingListDialog.showForRecipe(
                     context,
-                    ingredientes: r.ingredientes,
+                    ref,
+                    r,
                     preseleccionados: faltantes,
                     factor: factor,
-                    textos: [
-                      for (final ing in r.ingredientes)
-                        _texto(ing, alimentos, factor),
-                    ],
+                    alimentos: alimentos,
                   ),
             icon: const Icon(Icons.add_shopping_cart),
             label: Text(

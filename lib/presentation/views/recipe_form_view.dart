@@ -7,9 +7,12 @@ import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/errors/domain_errors.dart';
+import '../../domain/services/ingredient_matcher.dart';
 import '../../domain/services/money.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/final_weight_dialog.dart';
 import '../widgets/food_widgets.dart';
+import '../widgets/form_scroll.dart';
 import '../widgets/ingredient_sheet.dart';
 import 'recipe_link_view.dart';
 
@@ -29,6 +32,7 @@ class RecipeFormView extends ConsumerStatefulWidget {
 
 class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
   final _formKey = GlobalKey<FormState>();
+  final _ingsField = GlobalKey<FormFieldState<int>>();
   late final TextEditingController _nameCtrl;
   late final TextEditingController _categoryCtrl;
   late final TextEditingController _servingsCtrl;
@@ -104,7 +108,14 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
         _ings[indice] = res.ingrediente!;
       }
     });
+    _revalidarIngredientes();
     _loadFoods();
+  }
+
+  /// Quita el aviso «Añade al menos un ingrediente» en cuanto hay uno.
+  void _revalidarIngredientes() {
+    final campo = _ingsField.currentState;
+    if (campo != null && campo.hasError) campo.validate();
   }
 
   Future<void> _add() async {
@@ -168,6 +179,7 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
         _keys.add(_nextKey++);
       }
     });
+    _revalidarIngredientes();
     await _autoLink();
   }
 
@@ -188,11 +200,9 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    if (_ings.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Añade al menos un ingrediente.')),
-      );
+    if (!_formKey.currentState!.validate()) {
+      // Lleva a la vista el primer campo que falta (de arriba abajo).
+      await revealFirstFormError(_formKey);
       return;
     }
     setState(() => _saving = true);
@@ -216,6 +226,27 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
         context,
       ).showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
     }
+  }
+
+  /// Peso final descontando la olla (mismo diálogo que al terminar de
+  /// cocinar).
+  Future<void> _pesarConOlla() async {
+    final nombre = _nameCtrl.text.trim();
+    final res = await FinalWeightDialog.show(
+      context,
+      receta: nombre.isEmpty ? 'la receta' : nombre,
+    );
+    final neto = res?.neto;
+    if (neto == null || !mounted) return;
+    setState(() => _weightCtrl.text = AppUtils.formatDecimalEditable(neto));
+  }
+
+  /// Otra receta (no esta) con el mismo nombre, sin tildes ni mayúsculas.
+  bool _nombreRepetido(String nombre, List<Recipe> recetas) {
+    final n = normalizeText(nombre);
+    return recetas.any(
+      (r) => r.id != widget.recipe?.id && normalizeText(r.nombre) == n,
+    );
   }
 
   Widget _row(int i) {
@@ -270,9 +301,8 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
 
   @override
   Widget build(BuildContext context) {
-    final categorias = ref
-        .watch(recipesProvider)
-        .recipes
+    final recetas = ref.watch(recipesProvider).recipes;
+    final categorias = recetas
         .map((r) => r.categoria)
         .whereType<String>()
         .where((c) => c.trim().isNotEmpty)
@@ -295,166 +325,206 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppStyles.paddingMedium),
-          children: [
-            TextFormField(
-              controller: _nameCtrl,
-              autofocus: widget.recipe == null,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Nombre de la receta *',
-                hintText: 'Ej: Lentejas cocidas',
-              ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Escribe un nombre' : null,
-            ),
-            const SizedBox(height: 16),
-            Autocomplete<String>(
-              initialValue: TextEditingValue(text: _categoryCtrl.text),
-              optionsBuilder: (v) {
-                final q = v.text.toLowerCase();
-                return categorias.where((c) => c.toLowerCase().contains(q));
-              },
-              onSelected: (v) => _categoryCtrl.text = v,
-              fieldViewBuilder: (context, controller, focusNode, _) {
-                return TextFormField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (v) => _categoryCtrl.text = v,
-                  decoration: const InputDecoration(
-                    labelText: 'Categoría (opcional)',
-                    hintText: 'Ej: Desayuno, Postre, Plato principal',
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _servingsCtrl,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(labelText: 'Porciones'),
-                  ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _nameCtrl,
+                autofocus: widget.recipe == null,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre de la receta *',
+                  hintText: 'Ej: Lentejas cocidas',
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextFormField(
-                    controller: _timeCtrl,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Escribe un nombre';
+                  if (_nombreRepetido(v, recetas)) {
+                    return 'Ya tienes una receta con ese nombre';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              Autocomplete<String>(
+                initialValue: TextEditingValue(text: _categoryCtrl.text),
+                optionsBuilder: (v) {
+                  final q = v.text.toLowerCase();
+                  return categorias.where((c) => c.toLowerCase().contains(q));
+                },
+                onSelected: (v) => _categoryCtrl.text = v,
+                fieldViewBuilder: (context, controller, focusNode, _) {
+                  return TextFormField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (v) => _categoryCtrl.text = v,
                     decoration: const InputDecoration(
-                      labelText: 'Tiempo',
-                      suffixText: 'min',
+                      labelText: 'Categoría (opcional)',
+                      hintText: 'Ej: Desayuno, Postre, Plato principal',
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _servingsCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(labelText: 'Porciones'),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Ingredientes * (${_ings.length})',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const Text(
-              'Búscalos en tus alimentos (o créalos) con su cantidad, como en '
-              'el contador de calorías.',
-              style: AppStyles.labelText,
-            ),
-            ReorderableListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              buildDefaultDragHandles: false,
-              itemCount: _ings.length,
-              onReorderItem: (from, to) => setState(() {
-                _ings.insert(to, _ings.removeAt(from));
-                _keys.insert(to, _keys.removeAt(from));
-              }),
-              itemBuilder: (_, i) => _row(i),
-            ),
-            if (porVincular > 0)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _autoLink,
-                  icon: const Icon(Icons.auto_fix_high),
-                  label: Text(
-                    'Vincular automáticamente ($porVincular por vincular)',
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _timeCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        labelText: 'Tiempo',
+                        suffixText: 'min',
+                      ),
+                    ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              FormField<int>(
+                key: _ingsField,
+                validator: (_) =>
+                    _ings.isEmpty ? 'Añade al menos un ingrediente' : null,
+                builder: (field) {
+                  final error = Theme.of(context).colorScheme.error;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Ingredientes * (${_ings.length})',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: field.hasError ? error : null),
+                      ),
+                      const Text(
+                        'Búscalos en tus alimentos (o créalos) con su '
+                        'cantidad, como en el contador de calorías.',
+                        style: AppStyles.labelText,
+                      ),
+                      ReorderableListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        buildDefaultDragHandles: false,
+                        itemCount: _ings.length,
+                        onReorderItem: (from, to) => setState(() {
+                          _ings.insert(to, _ings.removeAt(from));
+                          _keys.insert(to, _keys.removeAt(from));
+                        }),
+                        itemBuilder: (_, i) => _row(i),
+                      ),
+                      if (porVincular > 0)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _autoLink,
+                            icon: const Icon(Icons.auto_fix_high),
+                            label: Text(
+                              'Vincular automáticamente '
+                              '($porVincular por vincular)',
+                            ),
+                          ),
+                        ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          FilledButton.tonalIcon(
+                            key: const Key('anadir_ingrediente'),
+                            onPressed: _add,
+                            icon: const Icon(Icons.add),
+                            label: const Text('Añadir ingrediente'),
+                          ),
+                          TextButton.icon(
+                            onPressed: _paste,
+                            icon: const Icon(Icons.content_paste),
+                            label: const Text('Pegar lista'),
+                          ),
+                        ],
+                      ),
+                      if (field.hasError)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, left: 12),
+                          child: Text(
+                            field.errorText!,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(color: error),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              TextFormField(
+                controller: _stepsCtrl,
+                minLines: 5,
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Preparación (un paso por línea)',
+                  alignLabelWithHint: true,
+                  hintText:
+                      'Pelar y cortar las patatas.\nFreírlas a fuego medio.\n...',
                 ),
               ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                FilledButton.tonalIcon(
-                  key: const Key('anadir_ingrediente'),
-                  onPressed: _add,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Añadir ingrediente'),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _notesCtrl,
+                minLines: 2,
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Notas (opcional)',
+                  alignLabelWithHint: true,
                 ),
-                TextButton.icon(
-                  onPressed: _paste,
-                  icon: const Icon(Icons.content_paste),
-                  label: const Text('Pegar lista'),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _weightCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _stepsCtrl,
-              minLines: 5,
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Preparación (un paso por línea)',
-                alignLabelWithHint: true,
-                hintText:
-                    'Pelar y cortar las patatas.\nFreírlas a fuego medio.\n...',
+                inputFormatters: [AppUtils.decimalInputFormatter],
+                decoration: InputDecoration(
+                  labelText: 'Peso final ya cocinado (opcional)',
+                  suffixText: 'g',
+                  suffixIcon: IconButton(
+                    tooltip: 'Descontar la olla',
+                    icon: const Icon(Icons.scale_outlined),
+                    onPressed: _pesarConOlla,
+                  ),
+                  helperText:
+                      'Sin la olla: si la pesaste dentro, pulsa la báscula para '
+                      'descontarla. Si no lo sabes aún, déjalo vacío: se calcula '
+                      'con los ingredientes en crudo (aproximado) y puedes '
+                      'añadirlo después desde la receta o al terminar de cocinar.',
+                  helperMaxLines: 4,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _notesCtrl,
-              minLines: 2,
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Notas (opcional)',
-                alignLabelWithHint: true,
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _saving ? null : _save,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: const Text('Guardar receta'),
               ),
-            ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _weightCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Peso final ya cocinado (opcional)',
-                suffixText: 'g',
-                helperText:
-                    'Sin la olla. Si no lo sabes aún, déjalo vacío: se calcula '
-                    'con los ingredientes en crudo (aproximado) y puedes '
-                    'añadirlo después desde la receta o al terminar de cocinar.',
-                helperMaxLines: 3,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _saving ? null : _save,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 50),
-              ),
-              child: const Text('Guardar receta'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
