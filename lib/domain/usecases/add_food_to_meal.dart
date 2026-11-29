@@ -9,6 +9,9 @@ import '../repositories/meal_repository.dart';
 /// Un alimento pendiente (sin tabla nutricional completa) no se registra:
 /// sería contar ceros. La UI pide completarlo antes.
 class AddFoodToMeal {
+  static double? _escalar(double? v, double factor) =>
+      v == null ? null : v * factor;
+
   final MealRepository repository;
 
   AddFoodToMeal(this.repository);
@@ -38,6 +41,9 @@ class AddFoodToMeal {
         carbohidratos: n.carbohidratos! * factor,
         proteinas: n.proteinas! * factor,
         kcal: n.kcal! * factor,
+        grasasSaturadas: _escalar(n.grasasSaturadas, factor),
+        azucares: _escalar(n.azucares, factor),
+        sal: _escalar(n.sal, factor),
       ),
     );
   }

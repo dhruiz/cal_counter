@@ -84,6 +84,9 @@ class MealRepositoryImpl implements MealRepository {
           proteinas: item.proteinas,
           grasas: item.grasas,
           carbohidratos: item.carbohidratos,
+          grasasSaturadas: Value(item.grasasSaturadas),
+          azucares: Value(item.azucares),
+          sal: Value(item.sal),
         ),
       );
 
@@ -124,10 +127,16 @@ class MealRepositoryImpl implements MealRepository {
           grasas: Value(item.grasas * ratio),
           carbohidratos: Value(item.carbohidratos * ratio),
           proteinas: Value(item.proteinas * ratio),
+          grasasSaturadas: Value(_escalar(item.grasasSaturadas, ratio)),
+          azucares: Value(_escalar(item.azucares, ratio)),
+          sal: Value(_escalar(item.sal, ratio)),
         ),
       );
     });
   }
+
+  static double? _escalar(double? v, double ratio) =>
+      v == null ? null : v * ratio;
 
   @override
   Future<void> updateMealName(int id, String name) async {

@@ -59,14 +59,14 @@ void main() {
     await tester.tap(find.text('Empezar con frutas y verduras'));
     // La carga del asset (grande) decodifica en otro isolate: tiempo real.
     for (var i = 0; i < 100; i++) {
-      if (find.text('Agregar Ingesta').evaluate().isNotEmpty) break;
+      if (find.text('Registrar ingesta de...').evaluate().isNotEmpty) break;
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
-    expect(find.text('Agregar Ingesta'), findsOneWidget);
+    expect(find.text('Registrar ingesta de...'), findsOneWidget);
     final foods = (await tester.runAsync(
       () => FoodRepositoryImpl(db).search('', limit: 1000),
     ))!;
@@ -106,7 +106,7 @@ void main() {
       );
       await pump(tester);
       expect(find.text('Tus alimentos, en el centro de todo'), findsNothing);
-      expect(find.text('Agregar Ingesta'), findsOneWidget);
+      expect(find.text('Registrar ingesta de...'), findsOneWidget);
 
       final aviso = find.text(
         'Se añadieron 229 frutas, verduras y hortalizas a tus alimentos.',
@@ -133,7 +133,7 @@ void main() {
     );
     await pump(tester);
     final container = ProviderScope.containerOf(
-      tester.element(find.text('Agregar Ingesta')),
+      tester.element(find.text('Registrar ingesta de...')),
     );
     final aviso = find.text(
       'Se añadieron 229 frutas, verduras y hortalizas a tus alimentos.',
@@ -166,7 +166,7 @@ void main() {
     // Recargarlo otra vez (la lista ya está) no repite el aviso: el estado de
     // carga conserva el 229 anterior y no debe contar.
     ScaffoldMessenger.of(
-      tester.element(find.text('Agregar Ingesta')),
+      tester.element(find.text('Registrar ingesta de...')),
     ).removeCurrentSnackBar();
     await tester.pump();
     expect(aviso, findsNothing);
@@ -188,7 +188,7 @@ void main() {
       () => FoodRepositoryImpl(db).saveFood(const Food(nombre: 'Pan')),
     );
     await pump(tester);
-    expect(find.text('Agregar Ingesta'), findsOneWidget);
+    expect(find.text('Registrar ingesta de...'), findsOneWidget);
     await esperar(tester, vueltas: 20);
     expect((await alimentos(tester)).map((f) => f.nombre), ['Pan']);
     await tester.pumpWidget(const SizedBox());
@@ -199,7 +199,7 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('Empezar vacío'));
     await tester.pumpAndSettle();
-    expect(find.text('Agregar Ingesta'), findsOneWidget);
+    expect(find.text('Registrar ingesta de...'), findsOneWidget);
     // Se respeta la elección: tampoco se añade sola la lista de frutas.
     await esperar(tester, vueltas: 20);
     expect(await alimentos(tester), isEmpty);

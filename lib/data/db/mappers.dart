@@ -174,6 +174,9 @@ MealItem mealItemFromRow(ItemComidaRow r) => MealItem(
   carbohidratos: r.carbohidratos,
   proteinas: r.proteinas,
   kcal: r.kcal,
+  grasasSaturadas: r.grasasSaturadas,
+  azucares: r.azucares,
+  sal: r.sal,
 );
 
 /// Texto opcional: '' → null.

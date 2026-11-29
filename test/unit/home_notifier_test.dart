@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:cal_counter/data/db/app_database.dart';
 import 'package:cal_counter/data/repositories/meal_repository_impl.dart';
+import 'package:cal_counter/domain/entities/food.dart';
 import 'package:cal_counter/domain/entities/meal_item.dart';
+import 'package:cal_counter/domain/entities/nutrition_facts.dart';
 import 'package:cal_counter/domain/repositories/meal_repository.dart';
+import 'package:cal_counter/domain/usecases/add_food_to_meal.dart';
 import 'package:cal_counter/presentation/providers/home_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -97,5 +100,71 @@ void main() {
     await settle();
     expect(notifier.state.meals, isEmpty);
     expect(await repo.getMealsByDate(today), isEmpty);
+  });
+
+  test('saturadas, azúcares y sal: se guardan escalados, null se mantiene y '
+      'el día suma solo los conocidos', () async {
+    final today = DateTime(2024, 6, 1);
+    final mealId = await repo.createMeal('Comida_1', today);
+    final add = AddFoodToMeal(repo);
+    const yogur = Food(
+      nombre: 'Yogur',
+      nutricion: NutritionFacts(
+        kcal: 60,
+        proteinas: 4,
+        grasas: 3,
+        grasasSaturadas: 2,
+        carbohidratos: 5,
+        azucares: 4.5,
+        sal: 0.1,
+      ),
+    );
+    const pan = Food(
+      nombre: 'Pan',
+      nutricion: NutritionFacts(
+        kcal: 250,
+        proteinas: 8,
+        grasas: 1,
+        carbohidratos: 50,
+        sal: 1.2,
+      ),
+    );
+    await add(mealId: mealId, food: yogur, quantity: 125);
+    await add(mealId: mealId, food: pan, quantity: 50);
+
+    final items = await repo.getMealItems(mealId);
+    expect(items[0].grasasSaturadas, closeTo(2.5, 1e-9));
+    expect(items[0].azucares, closeTo(5.625, 1e-9));
+    expect(items[0].sal, closeTo(0.125, 1e-9));
+    expect(items[1].grasasSaturadas, isNull);
+    expect(items[1].azucares, isNull);
+    expect(items[1].sal, closeTo(0.6, 1e-9));
+
+    // Editar la cantidad escala también los opcionales (y null sigue null).
+    await repo.updateMealItem(items[0].id!, 250);
+    await repo.updateMealItem(items[1].id!, 100);
+    final editados = await repo.getMealItems(mealId);
+    expect(editados[0].grasasSaturadas, closeTo(5, 1e-9));
+    expect(editados[1].azucares, isNull);
+    expect(editados[1].sal, closeTo(1.2, 1e-9));
+
+    final notifier = HomeNotifier(repo, now: () => today);
+    addTearDown(notifier.dispose);
+    await settle();
+    expect(notifier.state.saturadas.total, closeTo(5, 1e-9));
+    expect(notifier.state.saturadas.sinDato, 1);
+    expect(notifier.state.azucares.conDato, 1);
+    expect(notifier.state.sal.total, closeTo(1.45, 1e-9));
+    expect(notifier.state.sal.sinDato, 0);
+  });
+
+  test('PartialTotal distingue sin datos de cero', () {
+    expect(PartialTotal.of(const []).sinDatos, isFalse);
+    expect(PartialTotal.of(const [null, null]).sinDatos, isTrue);
+    final t = PartialTotal.of(const [1.5, null, 0]);
+    expect(t.total, 1.5);
+    expect(t.conDato, 2);
+    expect(t.sinDato, 1);
+    expect(t.sinDatos, isFalse);
   });
 }

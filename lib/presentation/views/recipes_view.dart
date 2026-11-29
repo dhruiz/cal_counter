@@ -11,6 +11,7 @@ import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/services/recipe_ideas.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/settings_action.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/recipe_card.dart';
 import 'recipe_detail_view.dart';
@@ -326,6 +327,7 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
               icon: const Icon(Icons.lightbulb_outline),
               onPressed: _suggest,
             ),
+          const SettingsAction(),
           PopupMenuButton<String>(
             onSelected: _onMenu,
             itemBuilder: (_) => const [

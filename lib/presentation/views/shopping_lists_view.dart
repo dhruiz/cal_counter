@@ -4,6 +4,7 @@ import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../providers/shopping_provider.dart';
+import '../widgets/settings_action.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import 'price_history_view.dart';
@@ -130,6 +131,7 @@ class ShoppingListsView extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const PriceHistoryView()),
             ),
           ),
+          const SettingsAction(),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

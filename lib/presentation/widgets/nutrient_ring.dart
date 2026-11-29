@@ -2,83 +2,58 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/styles.dart';
 
-/// Anillo de progreso para un nutriente: muestra gráficamente el porcentaje
-/// consumido respecto al objetivo diario, junto con consumido/objetivo y
-/// restante en valores absolutos. Si se supera el objetivo, el tramo
-/// excedente se sobreescribe en rojo sobre el anillo.
+/// Anillo de progreso de diámetro fijo ([size]) con el porcentaje consumido
+/// respecto al objetivo en el centro. Si se supera el objetivo, el tramo
+/// excedente se dibuja en rojo sobre el anillo y el porcentaje se pone rojo.
 class NutrientRing extends StatelessWidget {
-  final String label;
   final double consumed;
   final double target;
-  final String unit;
   final Color color;
+  final double size;
+
+  /// Grosor del trazo respecto al diámetro.
+  final double strokeFraction;
+
+  /// Estilo del porcentaje (por defecto, proporcional al tamaño).
+  final TextStyle? percentStyle;
 
   const NutrientRing({
     super.key,
-    required this.label,
     required this.consumed,
     required this.target,
-    required this.unit,
     required this.color,
+    this.size = 64,
+    this.strokeFraction = 0.09,
+    this.percentStyle,
   });
 
   @override
   Widget build(BuildContext context) {
     final double progress = target > 0 ? consumed / target : 0;
-    final double remaining = target - consumed;
-    final bool over = remaining < 0;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppStyles.paddingSmall),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FittedBox(
+    final bool over = target > 0 && consumed > target;
+    final base =
+        percentStyle ??
+        TextStyle(fontSize: size * 0.22, fontWeight: FontWeight.w600);
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _RingPainter(
+          progress: progress,
+          color: color,
+          trackColor: color.withValues(alpha: 0.14),
+          strokeFraction: strokeFraction,
+        ),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(size * strokeFraction + 2),
+            child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                label,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                target > 0 ? '${(progress * 100).round()} %' : '—',
+                style: base.copyWith(color: over ? AppStyles.ringOver : null),
               ),
             ),
-            const SizedBox(height: AppStyles.paddingSmall),
-            AspectRatio(
-              aspectRatio: 1,
-              child: CustomPaint(
-                painter: _RingPainter(
-                  progress: progress,
-                  color: color,
-                  trackColor: color.withValues(alpha: 0.15),
-                ),
-                child: Center(
-                  child: Text(
-                    target > 0 ? '${(progress * 100).round()}%' : '—',
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: over ? AppStyles.ringOver : null,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppStyles.paddingSmall),
-            Text(
-              '${consumed.toStringAsFixed(0)} / ${target.toStringAsFixed(0)} $unit',
-              style: textTheme.bodySmall,
-            ),
-            Text(
-              over
-                  ? 'Exceso: ${(-remaining).toStringAsFixed(0)} $unit'
-                  : 'Restante: ${remaining.toStringAsFixed(0)} $unit',
-              style: textTheme.bodySmall?.copyWith(
-                color: over ? AppStyles.ringOver : null,
-                fontWeight: over ? FontWeight.bold : null,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -89,23 +64,26 @@ class _RingPainter extends CustomPainter {
   final double progress;
   final Color color;
   final Color trackColor;
+  final double strokeFraction;
 
   _RingPainter({
     required this.progress,
     required this.color,
     required this.trackColor,
+    required this.strokeFraction,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double stroke = size.shortestSide * 0.12;
+    final double stroke = size.shortestSide * strokeFraction;
     final Offset center = size.center(Offset.zero);
     final double radius = (size.shortestSide - stroke) / 2;
     final Rect rect = Rect.fromCircle(center: center, radius: radius);
 
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke;
+      ..strokeWidth = stroke
+      ..isAntiAlias = true;
 
     // Pista de fondo (lo restante)
     paint.color = trackColor;
@@ -134,5 +112,6 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.color != color ||
-      oldDelegate.trackColor != trackColor;
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.strokeFraction != strokeFraction;
 }
