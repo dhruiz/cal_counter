@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/entities/food.dart';
 import '../../domain/entities/shopping_list.dart';
+import '../../domain/services/package_content.dart';
 import '../../domain/repositories/shopping_list_repository.dart';
 import '../db/app_database.dart';
 import '../db/mappers.dart';
@@ -70,9 +72,14 @@ class ShoppingListRepositoryImpl implements ShoppingListRepository {
         'SELECT i.*, c.presentacion_id AS c_presentacion, '
         'c.unidades AS c_unidades, c.precio_cent AS c_precio, '
         'c.peso_g AS c_peso, a.categoria_id AS a_categoria, '
+        'a.unidad AS a_unidad, ec.nombre AS c_tienda, '
+        'pc.descripcion AS p_desc, pc.contenido AS p_cont, '
+        'pc.unidad AS p_unidad, '
         '(SELECT c2.precio_cent $_refSub) AS ref_precio, '
         '(SELECT e2.nombre $_refSub) AS ref_tienda '
         'FROM items_lista i LEFT JOIN compras c ON c.id = i.compra_id '
+        'LEFT JOIN establecimientos ec ON ec.id = c.establecimiento_id '
+        'LEFT JOIN presentaciones pc ON pc.id = c.presentacion_id '
         'LEFT JOIN alimentos a ON a.id = i.alimento_id '
         'WHERE i.lista_id = ? '
         'ORDER BY i.comprado ASC, i.orden ASC, i.id ASC',
@@ -87,6 +94,8 @@ class ShoppingListRepositoryImpl implements ShoppingListRepository {
       )
       .map((r) {
         final row = db.itemsLista.map(r.data);
+        final ua = r.readNullable<String>('a_unidad');
+        final unidad = ua == null ? null : FoodUnit.fromClave(ua);
         return ShoppingItem(
           id: row.id,
           listaId: row.listaId,
@@ -104,8 +113,27 @@ class ShoppingListRepositoryImpl implements ShoppingListRepository {
           categoriaId: r.readNullable<int>('a_categoria'),
           precioReferenciaCent: r.readNullable<int>('ref_precio'),
           establecimientoReferencia: r.readNullable<String>('ref_tienda'),
+          unidadAlimento: unidad,
+          envase: _envase(r, unidad),
+          tiendaCompra: r.readNullable<String>('c_tienda'),
         );
       });
+
+  /// "Cartón · 18 uds." de la presentación comprada (null sin compra).
+  static String? _envase(QueryRow r, FoodUnit? unidad) {
+    if (r.readNullable<int>('c_presentacion') == null) return null;
+    final desc = (r.readNullable<String>('p_desc') ?? '').trim();
+    final c = r.readNullable<double>('p_cont');
+    final contenido = c == null || c <= 0
+        ? null
+        : formatContenido(
+            c,
+            ContentUnit.fromClave(r.readNullable<String>('p_unidad')) ??
+                ContentUnit.of(unidad ?? FoodUnit.g),
+          );
+    final partes = [if (desc.isNotEmpty) desc, ?contenido];
+    return partes.isEmpty ? null : partes.join(' · ');
+  }
 
   @override
   Stream<List<ShoppingItem>> watchItems(int listaId) => _items(listaId).watch();

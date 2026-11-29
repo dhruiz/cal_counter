@@ -10,6 +10,7 @@ import '../../domain/errors/domain_errors.dart';
 import '../../domain/services/aisle_grouping.dart';
 import '../../domain/services/barcode.dart';
 import '../../domain/services/cart_matching.dart';
+import '../../domain/services/package_content.dart';
 import '../../domain/services/scale_barcode.dart';
 import '../../domain/usecases/food_registration.dart';
 import '../../domain/usecases/scale_labels.dart';
@@ -319,6 +320,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
       if (food.marca.isNotEmpty) food.marca,
       if ((presentacion?.descripcion ?? '').isNotEmpty)
         presentacion!.descripcion,
+      if (presentacion != null) ?packageContentText(presentacion, food.unidad),
     ].join(' · ');
 
     final res = await CartPriceSheet.show(
@@ -380,6 +382,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
           codigoBarras: code,
           descripcion: res.presentacion,
           contenido: res.contenido,
+          unidad: res.unidadContenido,
         ),
       );
     } on DuplicateBarcodeException catch (e) {
@@ -555,7 +558,10 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
               peso != null
                   ? '${(peso / 1000).toStringAsFixed(3).replaceAll('.', ',')} kg'
                         '${kilo == null ? '' : ' · ${AppUtils.formatPrecioCent(kilo)}/kg'}'
-                  : '${AppUtils.formatPrecioCent(precio)} / ud.',
+                  : [
+                      if (item.envase != null) item.envase!,
+                      '${AppUtils.formatPrecioCent(precio)} / ud.',
+                    ].join(' · '),
             ),
       trailing: Text(
         precio == null ? '—' : AppUtils.formatPrecioCent(item.subtotalCent!),

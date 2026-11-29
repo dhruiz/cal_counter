@@ -11,10 +11,12 @@ import '../../domain/errors/domain_errors.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../../domain/services/barcode.dart';
 import '../../domain/services/money.dart';
+import '../../domain/services/package_content.dart';
 import '../providers/foods_provider.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
 import '../widgets/category_widgets.dart';
+import '../widgets/content_field.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
@@ -537,92 +539,17 @@ class _PackagesCard extends ConsumerWidget {
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, FoodPackage p) async {
-    final res = await showDialog<(String, List<String>)>(
+    final res = await showDialog<_PackageEdit>(
       context: context,
-      builder: (_) => DialogControllers(
-        iniciales: [
-          p.codigoBarras ?? '',
-          p.descripcion,
-          p.contenido == null ? '' : AppUtils.formatNumero(p.contenido!),
-        ],
-        builder: (ctx, c) {
-          final codeCtrl = c[0];
-          final descCtrl = c[1];
-          final contCtrl = c[2];
-          return AlertDialog(
-            title: Text(p.id == null ? 'Nueva presentación' : 'Presentación'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: descCtrl,
-                  autofocus: p.id == null,
-                  decoration: const InputDecoration(
-                    labelText: 'Descripción',
-                    hintText: 'Brick 1 L, pack 6 × 125 g, granel...',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: contCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: 'Contenido neto total',
-                    suffixText: food.u,
-                    helperText: 'Para comparar el precio por kg o litro',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: codeCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Código de barras (opcional)',
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              if (p.id != null)
-                TextButton(
-                  onPressed: () =>
-                      Navigator.pop(ctx, ('delete', const <String>[])),
-                  child: const Text('Eliminar'),
-                ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, (
-                  'save',
-                  [codeCtrl.text, descCtrl.text, contCtrl.text],
-                )),
-                child: const Text('Guardar'),
-              ),
-            ],
-          );
-        },
-      ),
+      builder: (_) => _PackageDialog(food: food, inicial: p),
     );
     if (res == null) return;
     final repo = ref.read(foodRepositoryProvider);
-    final v = res.$2;
     try {
-      if (res.$1 == 'delete') {
+      if (res.borrar) {
         await repo.deletePackage(p.id!);
-      } else if (res.$1 == 'save') {
-        await repo.savePackage(
-          p.copyWith(
-            codigoBarras: v[0],
-            clearCodigo: normalizeBarcode(v[0]) == null,
-            descripcion: v[1],
-            contenido: parseDecimal(v[2]),
-            clearContenido: parseDecimal(v[2]) == null,
-          ),
-        );
+      } else {
+        await repo.savePackage(res.presentacion!);
       }
     } on DuplicateBarcodeException catch (e) {
       if (context.mounted) {
@@ -679,22 +606,21 @@ class _PackagesCard extends ConsumerWidget {
             subtitle: Text(
               [
                 if (p.codigoBarras != null) p.codigoBarras!,
-                if (p.contenido != null)
-                  '${AppUtils.formatNumero(p.contenido!)} ${food.u}',
+                ?packageContentText(p, food.unidad),
               ].join(' · '),
             ),
             trailing: () {
               final l = last(p.id!);
               if (l == null) return null;
-              final kilo = l.precioPorKiloCent;
+              final pref = l.precioReferencia;
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(AppUtils.formatPrecioCent(l.compra.precioCent)),
-                  if (kilo != null)
+                  if (pref != null)
                     Text(
-                      '${AppUtils.formatPrecioCent(kilo)}/${food.unidad == FoodUnit.ml ? 'L' : 'kg'}',
+                      '${AppUtils.formatPrecioCent(pref.cent)}/${pref.unidad}',
                       style: AppStyles.labelText,
                     ),
                 ],
@@ -875,6 +801,116 @@ class _RecipeSourceCard extends ConsumerWidget {
             icon: Icons.info_outline,
             text: aproximadoMotivo(receta),
           ),
+      ],
+    );
+  }
+}
+
+/// Resultado de [_PackageDialog]: la presentación editada o borrarla.
+class _PackageEdit {
+  final FoodPackage? presentacion;
+  final bool borrar;
+
+  const _PackageEdit.guardar(FoodPackage this.presentacion) : borrar = false;
+  const _PackageEdit.borrar() : presentacion = null, borrar = true;
+}
+
+/// Alta o edición de una presentación: descripción, contenido con su unidad
+/// (g/kg, ml/L o uds.) y código de barras.
+class _PackageDialog extends StatefulWidget {
+  final Food food;
+  final FoodPackage inicial;
+
+  const _PackageDialog({required this.food, required this.inicial});
+
+  @override
+  State<_PackageDialog> createState() => _PackageDialogState();
+}
+
+class _PackageDialogState extends State<_PackageDialog> {
+  late final _code = TextEditingController(
+    text: widget.inicial.codigoBarras ?? '',
+  );
+  late final _desc = TextEditingController(text: widget.inicial.descripcion);
+  late final _content = ContentInput(
+    contenido: widget.inicial.contenido,
+    base: widget.inicial.unidadEfectiva(widget.food.unidad),
+  );
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _desc.dispose();
+    _content.dispose();
+    super.dispose();
+  }
+
+  void _guardar() {
+    final contenido = _content.contenido;
+    Navigator.pop(
+      context,
+      _PackageEdit.guardar(
+        widget.inicial.copyWith(
+          codigoBarras: _code.text,
+          clearCodigo: normalizeBarcode(_code.text) == null,
+          descripcion: _desc.text,
+          contenido: contenido,
+          clearContenido: contenido == null,
+          unidad: ContentUnit.ud,
+          clearUnidad:
+              contenido == null || _content.unidadBase != ContentUnit.ud,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.inicial;
+    return AlertDialog(
+      title: Text(p.id == null ? 'Nueva presentación' : 'Presentación'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _desc,
+              autofocus: p.id == null,
+              decoration: const InputDecoration(
+                labelText: 'Descripción',
+                hintText: 'Brick 1 L, cartón 18 huevos, granel...',
+              ),
+            ),
+            const SizedBox(height: 12),
+            ContentField(
+              input: _content,
+              unidadAlimento: widget.food.unidad,
+              label: 'Contenido neto total',
+              helperText: 'Para comparar el precio por kg, litro o unidad',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _code,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Código de barras (opcional)',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        if (p.id != null)
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(context, const _PackageEdit.borrar()),
+            child: const Text('Eliminar'),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        ElevatedButton(onPressed: _guardar, child: const Text('Guardar')),
       ],
     );
   }

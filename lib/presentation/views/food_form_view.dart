@@ -15,6 +15,7 @@ import '../../domain/usecases/food_registration.dart';
 import '../providers/foods_provider.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/category_widgets.dart';
+import '../widgets/content_field.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/form_scroll.dart';
 import '../widgets/label_reader.dart';
@@ -80,7 +81,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
   late final TextEditingController _notesCtrl;
   late final TextEditingController _codeCtrl;
   late final TextEditingController _packCtrl;
-  late final TextEditingController _contentCtrl;
+  final _content = ContentInput();
   late final Map<Nutrient, TextEditingController> _nutrientCtrls;
   late FoodType _tipo;
   late FoodUnit _unidad;
@@ -118,7 +119,6 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
     _notesCtrl = TextEditingController(text: f?.notas ?? '');
     _codeCtrl = TextEditingController(text: widget.codigoBarras ?? '');
     _packCtrl = TextEditingController();
-    _contentCtrl = TextEditingController();
     _nutrientCtrls = {
       for (final n in Nutrient.values)
         n: TextEditingController(text: _fmt(f?.nutricion[n])),
@@ -154,11 +154,11 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
       _notesCtrl,
       _codeCtrl,
       _packCtrl,
-      _contentCtrl,
       ..._nutrientCtrls.values,
     ]) {
       c.dispose();
     }
+    _content.dispose();
     super.dispose();
   }
 
@@ -183,10 +183,10 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
         final v = res.nutricion[n];
         if (v != null) _nutrientCtrls[n]!.text = _fmt(v);
       }
-      if (res.contenido != null && _contentCtrl.text.trim().isEmpty) {
-        _contentCtrl.text = _fmt(res.contenido);
-      }
       if (res.unidad != null) _unidad = FoodUnit.fromClave(res.unidad);
+      if (res.contenido != null && _content.text.text.trim().isEmpty) {
+        _content.set(res.contenido!, ContentUnit.of(_unidad));
+      }
       _origen = NutritionSource.etiquetaOcr;
     });
     ScaffoldMessenger.of(context).showSnackBar(
@@ -268,7 +268,8 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
           presentacion: PackageDraft(
             codigoBarras: _codeCtrl.text,
             descripcion: _packCtrl.text,
-            contenido: parseDecimal(_contentCtrl.text),
+            contenido: _content.contenido,
+            unidad: _content.unidadBase,
           ),
         );
       } else {
@@ -533,15 +534,9 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 2,
-                      child: TextFormField(
-                        controller: _contentCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Contenido',
-                          suffixText: _unidad.clave,
-                        ),
+                      child: ContentField(
+                        input: _content,
+                        unidadAlimento: _unidad,
                       ),
                     ),
                   ],

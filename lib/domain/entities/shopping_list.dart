@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'food.dart';
+
 /// Lista de compra con contadores para el listado.
 class ShoppingList extends Equatable {
   final int? id;
@@ -57,6 +59,16 @@ class ShoppingItem extends Equatable {
   final int? precioReferenciaCent;
   final String? establecimientoReferencia;
 
+  /// Unidad del alimento vinculado (solo lectura).
+  final FoodUnit? unidadAlimento;
+
+  /// Envase de la compra enlazada para mostrar ("Cartón · 18 uds.").
+  final String? envase;
+
+  /// Tienda de la compra enlazada (solo lectura): el carrito y los totales
+  /// se separan por tienda.
+  final String? tiendaCompra;
+
   const ShoppingItem({
     this.id,
     required this.listaId,
@@ -74,6 +86,9 @@ class ShoppingItem extends Equatable {
     this.categoriaId,
     this.precioReferenciaCent,
     this.establecimientoReferencia,
+    this.unidadAlimento,
+    this.envase,
+    this.tiendaCompra,
   });
 
   /// Está en el carrito con una compra registrada.
@@ -114,6 +129,9 @@ class ShoppingItem extends Equatable {
       categoriaId: categoriaId,
       precioReferenciaCent: precioReferenciaCent,
       establecimientoReferencia: establecimientoReferencia,
+      unidadAlimento: unidadAlimento,
+      envase: clearCompra ? null : envase,
+      tiendaCompra: clearCompra ? null : tiendaCompra,
     );
   }
 
@@ -135,5 +153,8 @@ class ShoppingItem extends Equatable {
     categoriaId,
     precioReferenciaCent,
     establecimientoReferencia,
+    unidadAlimento,
+    envase,
+    tiendaCompra,
   ];
 }

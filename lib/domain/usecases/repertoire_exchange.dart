@@ -259,6 +259,7 @@ class ImportRepertoire {
               codigoBarras: code,
               descripcion: p.descripcion,
               contenido: p.contenido,
+              unidad: p.unidad,
             ),
           );
         }

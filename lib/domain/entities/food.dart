@@ -37,6 +37,30 @@ enum FoodUnit {
       clave == 'ml' ? FoodUnit.ml : FoodUnit.g;
 }
 
+/// Unidad del contenido de una presentación (v4). [ud] = unidades (un
+/// cartón de 18 huevos). Null en la presentación = la unidad del alimento.
+enum ContentUnit {
+  g('g'),
+  ml('ml'),
+  ud('ud');
+
+  final String clave;
+
+  const ContentUnit(this.clave);
+
+  /// Null si no es una clave conocida.
+  static ContentUnit? fromClave(String? clave) {
+    for (final u in values) {
+      if (u.clave == clave) return u;
+    }
+    return null;
+  }
+
+  /// La que corresponde a la unidad de un alimento.
+  static ContentUnit of(FoodUnit u) =>
+      u == FoodUnit.ml ? ContentUnit.ml : ContentUnit.g;
+}
+
 /// Alimento del repertorio: el núcleo de la app. Recetas, compras, listas y
 /// comidas apuntan a él.
 class Food extends Equatable {
@@ -196,8 +220,12 @@ class FoodPackage extends Equatable {
   final String? codigoBarras;
   final String descripcion;
 
-  /// Contenido neto total en la unidad del alimento (g o ml).
+  /// Contenido neto total en [unidad] (por defecto, la del alimento).
   final double? contenido;
+
+  /// Unidad de [contenido]: null = la del alimento (g o ml); `ud` para
+  /// unidades ("Cartón 18 huevos").
+  final ContentUnit? unidad;
   final bool archivado;
 
   const FoodPackage({
@@ -207,8 +235,16 @@ class FoodPackage extends Equatable {
     this.codigoBarras,
     this.descripcion = '',
     this.contenido,
+    this.unidad,
     this.archivado = false,
   });
+
+  /// Unidad real del contenido para un alimento medido en [alimento].
+  ContentUnit unidadEfectiva(FoodUnit alimento) =>
+      unidad ?? ContentUnit.of(alimento);
+
+  /// El contenido se cuenta en unidades (no en g/ml).
+  bool get enUnidades => unidad == ContentUnit.ud;
 
   FoodPackage copyWith({
     int? id,
@@ -218,6 +254,8 @@ class FoodPackage extends Equatable {
     String? descripcion,
     double? contenido,
     bool clearContenido = false,
+    ContentUnit? unidad,
+    bool clearUnidad = false,
     bool? archivado,
   }) {
     return FoodPackage(
@@ -227,6 +265,7 @@ class FoodPackage extends Equatable {
       codigoBarras: clearCodigo ? null : (codigoBarras ?? this.codigoBarras),
       descripcion: descripcion ?? this.descripcion,
       contenido: clearContenido ? null : (contenido ?? this.contenido),
+      unidad: clearUnidad ? null : (unidad ?? this.unidad),
       archivado: archivado ?? this.archivado,
     );
   }
@@ -239,6 +278,7 @@ class FoodPackage extends Equatable {
     codigoBarras,
     descripcion,
     contenido,
+    unidad,
     archivado,
   ];
 }

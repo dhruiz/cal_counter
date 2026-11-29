@@ -23,7 +23,8 @@ PackageSuggestion? suggestPackage(
   double? mejorSobra;
   for (final p in presentaciones) {
     final c = p.contenido;
-    if (p.archivado || c == null || c <= 0) continue;
+    // En unidades no se compara con un mínimo en g o ml.
+    if (p.archivado || p.enUnidades || c == null || c <= 0) continue;
     var n = (minimo / c).ceil();
     if (n < 1) n = 1;
     final sobra = n * c - minimo;

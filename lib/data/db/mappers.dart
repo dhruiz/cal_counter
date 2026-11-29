@@ -108,6 +108,7 @@ FoodPackage packageFromRow(PresentacionRow r) => FoodPackage(
   codigoBarras: r.codigoBarras,
   descripcion: r.descripcion,
   contenido: r.contenido,
+  unidad: ContentUnit.fromClave(r.unidad),
   archivado: r.archivado,
 );
 

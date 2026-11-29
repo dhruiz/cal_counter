@@ -8,6 +8,7 @@ import '../../domain/entities/food.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../../domain/services/aisle_grouping.dart';
 import '../../domain/services/ingredient_matcher.dart';
+import '../../domain/services/package_content.dart';
 import '../../domain/services/package_suggestion.dart';
 import '../providers/foods_provider.dart';
 import '../providers/shopping_provider.dart';
@@ -417,7 +418,8 @@ class _ShoppingListDetailViewState
     final p = s.presentacion;
     final nombre = p.descripcion.trim().isNotEmpty
         ? p.descripcion.trim()
-        : 'envase de ${AppUtils.formatNumero(p.contenido!)}';
+        : 'envase de '
+              '${packageContentText(p, item.unidadAlimento ?? FoodUnit.g)}';
     return '$texto → ${s.unidades} × $nombre';
   }
 
@@ -429,6 +431,7 @@ class _ShoppingListDetailViewState
         minimo
       else if ((item.cantidad ?? '').isNotEmpty)
         item.cantidad!,
+      if (item.comprado && item.envase != null) item.envase!,
       if (item.comprado && item.precioCent != null)
         '${item.unidades} × ${AppUtils.formatPrecioCent(item.precioCent!)} = '
             '${AppUtils.formatPrecioCent(item.subtotalCent!)}'

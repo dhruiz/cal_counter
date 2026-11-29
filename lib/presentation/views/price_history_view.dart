@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/styles.dart';
 import '../../core/utils.dart';
-import '../../domain/entities/food.dart';
 import '../../domain/services/dates.dart';
 import '../providers/purchases_provider.dart';
 import '../widgets/empty_state.dart';
@@ -78,7 +77,7 @@ class PriceHistoryView extends ConsumerWidget {
               itemBuilder: (ctx, index) {
                 if (index == 0) return const _SpendingCard();
                 final r = records[index - 1];
-                final kilo = r.precioPorKiloCent;
+                final pref = r.precioReferencia;
                 return ListTile(
                   title: Row(
                     children: [
@@ -111,10 +110,10 @@ class PriceHistoryView extends ConsumerWidget {
                         AppUtils.formatPrecioCent(r.compra.precioCent),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      if (kilo != null)
+                      if (pref != null)
                         Text(
-                          '${AppUtils.formatPrecioCent(kilo)}/'
-                          '${r.alimento.unidad == FoodUnit.ml ? 'L' : 'kg'}',
+                          '${AppUtils.formatPrecioCent(pref.cent)}/'
+                          '${pref.unidad}',
                           style: AppStyles.labelText,
                         ),
                     ],

@@ -111,9 +111,32 @@ class PurchaseRecord extends Equatable {
     if (peso != null && peso > 0) {
       return (compra.totalCent * 1000 / peso).round();
     }
+    // Contenido en unidades (cartón de 18 huevos): no hay precio por kg.
+    if (presentacion.enUnidades) return null;
     final c = presentacion.contenido;
     if (c == null || c <= 0) return null;
     return (compra.precioCent * 1000 / c).round();
+  }
+
+  /// Precio por unidad (céntimos) si el contenido va en unidades.
+  int? get precioPorUnidadCent {
+    if (!presentacion.enUnidades || (compra.pesoG ?? 0) > 0) return null;
+    final c = presentacion.contenido;
+    if (c == null || c <= 0) return null;
+    return (compra.precioCent / c).round();
+  }
+
+  /// Precio de referencia para comparar: por kg, por litro o por unidad.
+  /// Null si no se conoce el contenido.
+  ({int cent, String unidad})? get precioReferencia {
+    final ud = precioPorUnidadCent;
+    if (ud != null) return (cent: ud, unidad: 'ud.');
+    final kilo = precioPorKiloCent;
+    if (kilo == null) return null;
+    final enLitros =
+        (compra.pesoG ?? 0) <= 0 &&
+        presentacion.unidadEfectiva(alimento.unidad) == ContentUnit.ml;
+    return (cent: kilo, unidad: enLitros ? 'L' : 'kg');
   }
 
   @override
