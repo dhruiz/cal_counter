@@ -570,6 +570,7 @@ class FoodRepositoryImpl implements FoodRepository {
         contenido: Value(
           (package.contenido ?? 0) > 0 ? package.contenido : null,
         ),
+        unidad: Value(package.unidad?.clave),
         archivado: Value(package.archivado),
         actualizado: Value(now),
       );

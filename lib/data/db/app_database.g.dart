@@ -1990,6 +1990,16 @@ class $PresentacionesTable extends Presentaciones
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _unidadMeta = const VerificationMeta('unidad');
+  @override
+  late final GeneratedColumn<String> unidad = GeneratedColumn<String>(
+    'unidad',
+    aliasedName,
+    true,
+    check: () => unidad.isIn(['g', 'ml', 'ud']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2001,6 +2011,7 @@ class $PresentacionesTable extends Presentaciones
     archivado,
     creado,
     actualizado,
+    unidad,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2082,6 +2093,12 @@ class $PresentacionesTable extends Presentaciones
     } else if (isInserting) {
       context.missing(_actualizadoMeta);
     }
+    if (data.containsKey('unidad')) {
+      context.handle(
+        _unidadMeta,
+        unidad.isAcceptableOrUnknown(data['unidad']!, _unidadMeta),
+      );
+    }
     return context;
   }
 
@@ -2127,6 +2144,10 @@ class $PresentacionesTable extends Presentaciones
         DriftSqlType.string,
         data['${effectivePrefix}actualizado'],
       )!,
+      unidad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unidad'],
+      ),
     );
   }
 
@@ -2146,6 +2167,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
   final bool archivado;
   final String creado;
   final String actualizado;
+  final String? unidad;
   const PresentacionRow({
     required this.id,
     required this.uuid,
@@ -2156,6 +2178,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
     required this.archivado,
     required this.creado,
     required this.actualizado,
+    this.unidad,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2173,6 +2196,9 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
     map['archivado'] = Variable<bool>(archivado);
     map['creado'] = Variable<String>(creado);
     map['actualizado'] = Variable<String>(actualizado);
+    if (!nullToAbsent || unidad != null) {
+      map['unidad'] = Variable<String>(unidad);
+    }
     return map;
   }
 
@@ -2191,6 +2217,9 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
       archivado: Value(archivado),
       creado: Value(creado),
       actualizado: Value(actualizado),
+      unidad: unidad == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unidad),
     );
   }
 
@@ -2209,6 +2238,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
       archivado: serializer.fromJson<bool>(json['archivado']),
       creado: serializer.fromJson<String>(json['creado']),
       actualizado: serializer.fromJson<String>(json['actualizado']),
+      unidad: serializer.fromJson<String?>(json['unidad']),
     );
   }
   @override
@@ -2224,6 +2254,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
       'archivado': serializer.toJson<bool>(archivado),
       'creado': serializer.toJson<String>(creado),
       'actualizado': serializer.toJson<String>(actualizado),
+      'unidad': serializer.toJson<String?>(unidad),
     };
   }
 
@@ -2237,6 +2268,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
     bool? archivado,
     String? creado,
     String? actualizado,
+    Value<String?> unidad = const Value.absent(),
   }) => PresentacionRow(
     id: id ?? this.id,
     uuid: uuid ?? this.uuid,
@@ -2247,6 +2279,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
     archivado: archivado ?? this.archivado,
     creado: creado ?? this.creado,
     actualizado: actualizado ?? this.actualizado,
+    unidad: unidad.present ? unidad.value : this.unidad,
   );
   PresentacionRow copyWithCompanion(PresentacionesCompanion data) {
     return PresentacionRow(
@@ -2267,6 +2300,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
       actualizado: data.actualizado.present
           ? data.actualizado.value
           : this.actualizado,
+      unidad: data.unidad.present ? data.unidad.value : this.unidad,
     );
   }
 
@@ -2281,7 +2315,8 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
           ..write('contenido: $contenido, ')
           ..write('archivado: $archivado, ')
           ..write('creado: $creado, ')
-          ..write('actualizado: $actualizado')
+          ..write('actualizado: $actualizado, ')
+          ..write('unidad: $unidad')
           ..write(')'))
         .toString();
   }
@@ -2297,6 +2332,7 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
     archivado,
     creado,
     actualizado,
+    unidad,
   );
   @override
   bool operator ==(Object other) =>
@@ -2310,7 +2346,8 @@ class PresentacionRow extends DataClass implements Insertable<PresentacionRow> {
           other.contenido == this.contenido &&
           other.archivado == this.archivado &&
           other.creado == this.creado &&
-          other.actualizado == this.actualizado);
+          other.actualizado == this.actualizado &&
+          other.unidad == this.unidad);
 }
 
 class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
@@ -2323,6 +2360,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
   final Value<bool> archivado;
   final Value<String> creado;
   final Value<String> actualizado;
+  final Value<String?> unidad;
   const PresentacionesCompanion({
     this.id = const Value.absent(),
     this.uuid = const Value.absent(),
@@ -2333,6 +2371,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
     this.archivado = const Value.absent(),
     this.creado = const Value.absent(),
     this.actualizado = const Value.absent(),
+    this.unidad = const Value.absent(),
   });
   PresentacionesCompanion.insert({
     this.id = const Value.absent(),
@@ -2344,6 +2383,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
     this.archivado = const Value.absent(),
     required String creado,
     required String actualizado,
+    this.unidad = const Value.absent(),
   }) : uuid = Value(uuid),
        alimentoId = Value(alimentoId),
        creado = Value(creado),
@@ -2358,6 +2398,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
     Expression<bool>? archivado,
     Expression<String>? creado,
     Expression<String>? actualizado,
+    Expression<String>? unidad,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2369,6 +2410,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
       if (archivado != null) 'archivado': archivado,
       if (creado != null) 'creado': creado,
       if (actualizado != null) 'actualizado': actualizado,
+      if (unidad != null) 'unidad': unidad,
     });
   }
 
@@ -2382,6 +2424,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
     Value<bool>? archivado,
     Value<String>? creado,
     Value<String>? actualizado,
+    Value<String?>? unidad,
   }) {
     return PresentacionesCompanion(
       id: id ?? this.id,
@@ -2393,6 +2436,7 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
       archivado: archivado ?? this.archivado,
       creado: creado ?? this.creado,
       actualizado: actualizado ?? this.actualizado,
+      unidad: unidad ?? this.unidad,
     );
   }
 
@@ -2426,6 +2470,9 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
     if (actualizado.present) {
       map['actualizado'] = Variable<String>(actualizado.value);
     }
+    if (unidad.present) {
+      map['unidad'] = Variable<String>(unidad.value);
+    }
     return map;
   }
 
@@ -2440,7 +2487,8 @@ class PresentacionesCompanion extends UpdateCompanion<PresentacionRow> {
           ..write('contenido: $contenido, ')
           ..write('archivado: $archivado, ')
           ..write('creado: $creado, ')
-          ..write('actualizado: $actualizado')
+          ..write('actualizado: $actualizado, ')
+          ..write('unidad: $unidad')
           ..write(')'))
         .toString();
   }
@@ -6387,6 +6435,40 @@ class $ItemsComidaTable extends ItemsComida
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _grasasSaturadasMeta = const VerificationMeta(
+    'grasasSaturadas',
+  );
+  @override
+  late final GeneratedColumn<double> grasasSaturadas = GeneratedColumn<double>(
+    'grasas_saturadas',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(grasasSaturadas).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _azucaresMeta = const VerificationMeta(
+    'azucares',
+  );
+  @override
+  late final GeneratedColumn<double> azucares = GeneratedColumn<double>(
+    'azucares',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(azucares).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _salMeta = const VerificationMeta('sal');
+  @override
+  late final GeneratedColumn<double> sal = GeneratedColumn<double>(
+    'sal',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(sal).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6398,6 +6480,9 @@ class $ItemsComidaTable extends ItemsComida
     proteinas,
     grasas,
     carbohidratos,
+    grasasSaturadas,
+    azucares,
+    sal,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6479,6 +6564,27 @@ class $ItemsComidaTable extends ItemsComida
     } else if (isInserting) {
       context.missing(_carbohidratosMeta);
     }
+    if (data.containsKey('grasas_saturadas')) {
+      context.handle(
+        _grasasSaturadasMeta,
+        grasasSaturadas.isAcceptableOrUnknown(
+          data['grasas_saturadas']!,
+          _grasasSaturadasMeta,
+        ),
+      );
+    }
+    if (data.containsKey('azucares')) {
+      context.handle(
+        _azucaresMeta,
+        azucares.isAcceptableOrUnknown(data['azucares']!, _azucaresMeta),
+      );
+    }
+    if (data.containsKey('sal')) {
+      context.handle(
+        _salMeta,
+        sal.isAcceptableOrUnknown(data['sal']!, _salMeta),
+      );
+    }
     return context;
   }
 
@@ -6524,6 +6630,18 @@ class $ItemsComidaTable extends ItemsComida
         DriftSqlType.double,
         data['${effectivePrefix}carbohidratos'],
       )!,
+      grasasSaturadas: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grasas_saturadas'],
+      ),
+      azucares: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}azucares'],
+      ),
+      sal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sal'],
+      ),
     );
   }
 
@@ -6543,6 +6661,9 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
   final double proteinas;
   final double grasas;
   final double carbohidratos;
+  final double? grasasSaturadas;
+  final double? azucares;
+  final double? sal;
   const ItemComidaRow({
     required this.id,
     required this.comidaId,
@@ -6553,6 +6674,9 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
     required this.proteinas,
     required this.grasas,
     required this.carbohidratos,
+    this.grasasSaturadas,
+    this.azucares,
+    this.sal,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6568,6 +6692,15 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
     map['proteinas'] = Variable<double>(proteinas);
     map['grasas'] = Variable<double>(grasas);
     map['carbohidratos'] = Variable<double>(carbohidratos);
+    if (!nullToAbsent || grasasSaturadas != null) {
+      map['grasas_saturadas'] = Variable<double>(grasasSaturadas);
+    }
+    if (!nullToAbsent || azucares != null) {
+      map['azucares'] = Variable<double>(azucares);
+    }
+    if (!nullToAbsent || sal != null) {
+      map['sal'] = Variable<double>(sal);
+    }
     return map;
   }
 
@@ -6584,6 +6717,13 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
       proteinas: Value(proteinas),
       grasas: Value(grasas),
       carbohidratos: Value(carbohidratos),
+      grasasSaturadas: grasasSaturadas == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grasasSaturadas),
+      azucares: azucares == null && nullToAbsent
+          ? const Value.absent()
+          : Value(azucares),
+      sal: sal == null && nullToAbsent ? const Value.absent() : Value(sal),
     );
   }
 
@@ -6602,6 +6742,9 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
       proteinas: serializer.fromJson<double>(json['proteinas']),
       grasas: serializer.fromJson<double>(json['grasas']),
       carbohidratos: serializer.fromJson<double>(json['carbohidratos']),
+      grasasSaturadas: serializer.fromJson<double?>(json['grasasSaturadas']),
+      azucares: serializer.fromJson<double?>(json['azucares']),
+      sal: serializer.fromJson<double?>(json['sal']),
     );
   }
   @override
@@ -6617,6 +6760,9 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
       'proteinas': serializer.toJson<double>(proteinas),
       'grasas': serializer.toJson<double>(grasas),
       'carbohidratos': serializer.toJson<double>(carbohidratos),
+      'grasasSaturadas': serializer.toJson<double?>(grasasSaturadas),
+      'azucares': serializer.toJson<double?>(azucares),
+      'sal': serializer.toJson<double?>(sal),
     };
   }
 
@@ -6630,6 +6776,9 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
     double? proteinas,
     double? grasas,
     double? carbohidratos,
+    Value<double?> grasasSaturadas = const Value.absent(),
+    Value<double?> azucares = const Value.absent(),
+    Value<double?> sal = const Value.absent(),
   }) => ItemComidaRow(
     id: id ?? this.id,
     comidaId: comidaId ?? this.comidaId,
@@ -6640,6 +6789,11 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
     proteinas: proteinas ?? this.proteinas,
     grasas: grasas ?? this.grasas,
     carbohidratos: carbohidratos ?? this.carbohidratos,
+    grasasSaturadas: grasasSaturadas.present
+        ? grasasSaturadas.value
+        : this.grasasSaturadas,
+    azucares: azucares.present ? azucares.value : this.azucares,
+    sal: sal.present ? sal.value : this.sal,
   );
   ItemComidaRow copyWithCompanion(ItemsComidaCompanion data) {
     return ItemComidaRow(
@@ -6656,6 +6810,11 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
       carbohidratos: data.carbohidratos.present
           ? data.carbohidratos.value
           : this.carbohidratos,
+      grasasSaturadas: data.grasasSaturadas.present
+          ? data.grasasSaturadas.value
+          : this.grasasSaturadas,
+      azucares: data.azucares.present ? data.azucares.value : this.azucares,
+      sal: data.sal.present ? data.sal.value : this.sal,
     );
   }
 
@@ -6670,7 +6829,10 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
           ..write('kcal: $kcal, ')
           ..write('proteinas: $proteinas, ')
           ..write('grasas: $grasas, ')
-          ..write('carbohidratos: $carbohidratos')
+          ..write('carbohidratos: $carbohidratos, ')
+          ..write('grasasSaturadas: $grasasSaturadas, ')
+          ..write('azucares: $azucares, ')
+          ..write('sal: $sal')
           ..write(')'))
         .toString();
   }
@@ -6686,6 +6848,9 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
     proteinas,
     grasas,
     carbohidratos,
+    grasasSaturadas,
+    azucares,
+    sal,
   );
   @override
   bool operator ==(Object other) =>
@@ -6699,7 +6864,10 @@ class ItemComidaRow extends DataClass implements Insertable<ItemComidaRow> {
           other.kcal == this.kcal &&
           other.proteinas == this.proteinas &&
           other.grasas == this.grasas &&
-          other.carbohidratos == this.carbohidratos);
+          other.carbohidratos == this.carbohidratos &&
+          other.grasasSaturadas == this.grasasSaturadas &&
+          other.azucares == this.azucares &&
+          other.sal == this.sal);
 }
 
 class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
@@ -6712,6 +6880,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
   final Value<double> proteinas;
   final Value<double> grasas;
   final Value<double> carbohidratos;
+  final Value<double?> grasasSaturadas;
+  final Value<double?> azucares;
+  final Value<double?> sal;
   const ItemsComidaCompanion({
     this.id = const Value.absent(),
     this.comidaId = const Value.absent(),
@@ -6722,6 +6893,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
     this.proteinas = const Value.absent(),
     this.grasas = const Value.absent(),
     this.carbohidratos = const Value.absent(),
+    this.grasasSaturadas = const Value.absent(),
+    this.azucares = const Value.absent(),
+    this.sal = const Value.absent(),
   });
   ItemsComidaCompanion.insert({
     this.id = const Value.absent(),
@@ -6733,6 +6907,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
     required double proteinas,
     required double grasas,
     required double carbohidratos,
+    this.grasasSaturadas = const Value.absent(),
+    this.azucares = const Value.absent(),
+    this.sal = const Value.absent(),
   }) : comidaId = Value(comidaId),
        nombre = Value(nombre),
        cantidad = Value(cantidad),
@@ -6750,6 +6927,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
     Expression<double>? proteinas,
     Expression<double>? grasas,
     Expression<double>? carbohidratos,
+    Expression<double>? grasasSaturadas,
+    Expression<double>? azucares,
+    Expression<double>? sal,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6761,6 +6941,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
       if (proteinas != null) 'proteinas': proteinas,
       if (grasas != null) 'grasas': grasas,
       if (carbohidratos != null) 'carbohidratos': carbohidratos,
+      if (grasasSaturadas != null) 'grasas_saturadas': grasasSaturadas,
+      if (azucares != null) 'azucares': azucares,
+      if (sal != null) 'sal': sal,
     });
   }
 
@@ -6774,6 +6957,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
     Value<double>? proteinas,
     Value<double>? grasas,
     Value<double>? carbohidratos,
+    Value<double?>? grasasSaturadas,
+    Value<double?>? azucares,
+    Value<double?>? sal,
   }) {
     return ItemsComidaCompanion(
       id: id ?? this.id,
@@ -6785,6 +6971,9 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
       proteinas: proteinas ?? this.proteinas,
       grasas: grasas ?? this.grasas,
       carbohidratos: carbohidratos ?? this.carbohidratos,
+      grasasSaturadas: grasasSaturadas ?? this.grasasSaturadas,
+      azucares: azucares ?? this.azucares,
+      sal: sal ?? this.sal,
     );
   }
 
@@ -6818,6 +7007,15 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
     if (carbohidratos.present) {
       map['carbohidratos'] = Variable<double>(carbohidratos.value);
     }
+    if (grasasSaturadas.present) {
+      map['grasas_saturadas'] = Variable<double>(grasasSaturadas.value);
+    }
+    if (azucares.present) {
+      map['azucares'] = Variable<double>(azucares.value);
+    }
+    if (sal.present) {
+      map['sal'] = Variable<double>(sal.value);
+    }
     return map;
   }
 
@@ -6832,7 +7030,10 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
           ..write('kcal: $kcal, ')
           ..write('proteinas: $proteinas, ')
           ..write('grasas: $grasas, ')
-          ..write('carbohidratos: $carbohidratos')
+          ..write('carbohidratos: $carbohidratos, ')
+          ..write('grasasSaturadas: $grasasSaturadas, ')
+          ..write('azucares: $azucares, ')
+          ..write('sal: $sal')
           ..write(')'))
         .toString();
   }
@@ -8890,6 +9091,7 @@ typedef $$PresentacionesTableCreateCompanionBuilder =
       Value<bool> archivado,
       required String creado,
       required String actualizado,
+      Value<String?> unidad,
     });
 typedef $$PresentacionesTableUpdateCompanionBuilder =
     PresentacionesCompanion Function({
@@ -8902,6 +9104,7 @@ typedef $$PresentacionesTableUpdateCompanionBuilder =
       Value<bool> archivado,
       Value<String> creado,
       Value<String> actualizado,
+      Value<String?> unidad,
     });
 
 final class $$PresentacionesTableReferences
@@ -9014,6 +9217,11 @@ class $$PresentacionesTableFilterComposer
 
   ColumnFilters<String> get actualizado => $composableBuilder(
     column: $table.actualizado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unidad => $composableBuilder(
+    column: $table.unidad,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9140,6 +9348,11 @@ class $$PresentacionesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get unidad => $composableBuilder(
+    column: $table.unidad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$AlimentosTableOrderingComposer get alimentoId {
     final $$AlimentosTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9202,6 +9415,9 @@ class $$PresentacionesTableAnnotationComposer
     column: $table.actualizado,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get unidad =>
+      $composableBuilder(column: $table.unidad, builder: (column) => column);
 
   $$AlimentosTableAnnotationComposer get alimentoId {
     final $$AlimentosTableAnnotationComposer composer = $composerBuilder(
@@ -9320,6 +9536,7 @@ class $$PresentacionesTableTableManager
                 Value<bool> archivado = const Value.absent(),
                 Value<String> creado = const Value.absent(),
                 Value<String> actualizado = const Value.absent(),
+                Value<String?> unidad = const Value.absent(),
               }) => PresentacionesCompanion(
                 id: id,
                 uuid: uuid,
@@ -9330,6 +9547,7 @@ class $$PresentacionesTableTableManager
                 archivado: archivado,
                 creado: creado,
                 actualizado: actualizado,
+                unidad: unidad,
               ),
           createCompanionCallback:
               ({
@@ -9342,6 +9560,7 @@ class $$PresentacionesTableTableManager
                 Value<bool> archivado = const Value.absent(),
                 required String creado,
                 required String actualizado,
+                Value<String?> unidad = const Value.absent(),
               }) => PresentacionesCompanion.insert(
                 id: id,
                 uuid: uuid,
@@ -9352,6 +9571,7 @@ class $$PresentacionesTableTableManager
                 archivado: archivado,
                 creado: creado,
                 actualizado: actualizado,
+                unidad: unidad,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -13435,6 +13655,9 @@ typedef $$ItemsComidaTableCreateCompanionBuilder =
       required double proteinas,
       required double grasas,
       required double carbohidratos,
+      Value<double?> grasasSaturadas,
+      Value<double?> azucares,
+      Value<double?> sal,
     });
 typedef $$ItemsComidaTableUpdateCompanionBuilder =
     ItemsComidaCompanion Function({
@@ -13447,6 +13670,9 @@ typedef $$ItemsComidaTableUpdateCompanionBuilder =
       Value<double> proteinas,
       Value<double> grasas,
       Value<double> carbohidratos,
+      Value<double?> grasasSaturadas,
+      Value<double?> azucares,
+      Value<double?> sal,
     });
 
 final class $$ItemsComidaTableReferences
@@ -13529,6 +13755,21 @@ class $$ItemsComidaTableFilterComposer
 
   ColumnFilters<double> get carbohidratos => $composableBuilder(
     column: $table.carbohidratos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get grasasSaturadas => $composableBuilder(
+    column: $table.grasasSaturadas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get azucares => $composableBuilder(
+    column: $table.azucares,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sal => $composableBuilder(
+    column: $table.sal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13623,6 +13864,21 @@ class $$ItemsComidaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get grasasSaturadas => $composableBuilder(
+    column: $table.grasasSaturadas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get azucares => $composableBuilder(
+    column: $table.azucares,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sal => $composableBuilder(
+    column: $table.sal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ComidasTableOrderingComposer get comidaId {
     final $$ComidasTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13701,6 +13957,17 @@ class $$ItemsComidaTableAnnotationComposer
     column: $table.carbohidratos,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get grasasSaturadas => $composableBuilder(
+    column: $table.grasasSaturadas,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get azucares =>
+      $composableBuilder(column: $table.azucares, builder: (column) => column);
+
+  GeneratedColumn<double> get sal =>
+      $composableBuilder(column: $table.sal, builder: (column) => column);
 
   $$ComidasTableAnnotationComposer get comidaId {
     final $$ComidasTableAnnotationComposer composer = $composerBuilder(
@@ -13786,6 +14053,9 @@ class $$ItemsComidaTableTableManager
                 Value<double> proteinas = const Value.absent(),
                 Value<double> grasas = const Value.absent(),
                 Value<double> carbohidratos = const Value.absent(),
+                Value<double?> grasasSaturadas = const Value.absent(),
+                Value<double?> azucares = const Value.absent(),
+                Value<double?> sal = const Value.absent(),
               }) => ItemsComidaCompanion(
                 id: id,
                 comidaId: comidaId,
@@ -13796,6 +14066,9 @@ class $$ItemsComidaTableTableManager
                 proteinas: proteinas,
                 grasas: grasas,
                 carbohidratos: carbohidratos,
+                grasasSaturadas: grasasSaturadas,
+                azucares: azucares,
+                sal: sal,
               ),
           createCompanionCallback:
               ({
@@ -13808,6 +14081,9 @@ class $$ItemsComidaTableTableManager
                 required double proteinas,
                 required double grasas,
                 required double carbohidratos,
+                Value<double?> grasasSaturadas = const Value.absent(),
+                Value<double?> azucares = const Value.absent(),
+                Value<double?> sal = const Value.absent(),
               }) => ItemsComidaCompanion.insert(
                 id: id,
                 comidaId: comidaId,
@@ -13818,6 +14094,9 @@ class $$ItemsComidaTableTableManager
                 proteinas: proteinas,
                 grasas: grasas,
                 carbohidratos: carbohidratos,
+                grasasSaturadas: grasasSaturadas,
+                azucares: azucares,
+                sal: sal,
               ),
           withReferenceMapper: (p0) => p0
               .map(

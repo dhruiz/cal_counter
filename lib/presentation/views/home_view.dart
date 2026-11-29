@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/styles.dart';
+import '../../domain/entities/meal_item.dart';
 import '../providers/home_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/nutrient_ring.dart';
-import 'settings_view.dart';
+import '../widgets/settings_action.dart';
 import 'search_view.dart';
 import 'day_management_view.dart';
 
@@ -136,49 +137,30 @@ class _HomeViewState extends ConsumerState<HomeView> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final homeState = ref.watch(homeProvider);
-
-    // Targets (fórmula única en UserSettings)
-    final double targetKcal = settings.kcalTarget.toDouble();
-    final double targetProt = settings.proteinsRequired;
-    final double targetFats = settings.fatsRequired;
-    final double targetCarbs = settings.carbsRequired;
-
-    // Consumed
-    final double consumedKcal = homeState.totalKcal;
-    final double consumedProt = homeState.totalProteins;
-    final double consumedFats = homeState.totalFats;
-    final double consumedCarbs = homeState.totalCarbs;
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Calorías'),
         backgroundColor: AppStyles.primary,
         foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: 'Configuración',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsView()),
-              );
-            },
-          ),
-        ],
+        actions: const [SettingsAction()],
       ),
       body: homeState.isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(AppStyles.paddingMedium),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (homeState.error != null)
                     Card(
-                      color: Theme.of(context).colorScheme.errorContainer,
+                      color: Colors.red.withValues(alpha: 0.1),
                       child: ListTile(
-                        leading: const Icon(Icons.error_outline),
+                        leading: const Icon(
+                          Icons.error_outline,
+                          color: Colors.red,
+                        ),
                         title: Text(homeState.error!),
                         trailing: TextButton(
                           onPressed: () =>
@@ -187,92 +169,82 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         ),
                       ),
                     ),
-                  _buildSectionTitle('Progreso Diario'),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: NutrientRing(
-                          label: 'Calorías',
-                          consumed: consumedKcal,
-                          target: targetKcal,
-                          unit: 'kcal',
-                          color: AppStyles.ringKcal,
-                        ),
+                  Text(
+                    'Balance nutricional del día',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _fechaLarga(homeState.selectedDate),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _SummaryCard(
+                    kcal: homeState.totalKcal,
+                    kcalTarget: settings.kcalTarget.toDouble(),
+                    macros: [
+                      _Macro(
+                        'Proteínas',
+                        homeState.totalProteins,
+                        settings.proteinsRequired,
+                        AppStyles.ringProt,
                       ),
-                      const SizedBox(width: AppStyles.paddingSmall),
-                      Expanded(
-                        child: NutrientRing(
-                          label: 'Grasas',
-                          consumed: consumedFats,
-                          target: targetFats,
-                          unit: 'g',
-                          color: AppStyles.ringFats,
-                        ),
+                      _Macro(
+                        'Grasas',
+                        homeState.totalFats,
+                        settings.fatsRequired,
+                        AppStyles.ringFats,
+                      ),
+                      _Macro(
+                        'Carbohidratos',
+                        homeState.totalCarbs,
+                        settings.carbsRequired,
+                        AppStyles.ringCarbs,
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppStyles.paddingSmall),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: NutrientRing(
-                          label: 'Carbohidratos',
-                          consumed: consumedCarbs,
-                          target: targetCarbs,
-                          unit: 'g',
-                          color: AppStyles.ringCarbs,
-                        ),
-                      ),
-                      const SizedBox(width: AppStyles.paddingSmall),
-                      Expanded(
-                        child: NutrientRing(
-                          label: 'Proteínas',
-                          consumed: consumedProt,
-                          target: targetProt,
-                          unit: 'g',
-                          color: AppStyles.ringProt,
-                        ),
-                      ),
+                  const SizedBox(height: 12),
+                  _OtherNutrientsCard(
+                    sinAlguno: homeState.mealItems.values
+                        .expand((l) => l)
+                        .where(
+                          (i) =>
+                              i.grasasSaturadas == null ||
+                              i.azucares == null ||
+                              i.sal == null,
+                        )
+                        .length,
+                    filas: [
+                      ('Grasas saturadas', homeState.saturadas),
+                      ('Azúcares', homeState.azucares),
+                      ('Sal', homeState.sal),
                     ],
                   ),
-                  const SizedBox(height: AppStyles.paddingLarge),
-
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const SearchView()),
-                      );
-                    },
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    style: _botonGrande(theme),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SearchView()),
+                    ),
                     icon: const Icon(Icons.add),
-                    label: const Text('Agregar Ingesta'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppStyles.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(fontSize: 18),
-                    ),
+                    label: const Text('Registrar ingesta de...'),
                   ),
-                  const SizedBox(height: AppStyles.paddingMedium),
-
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const DayManagementView(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.restaurant_menu),
-                    label: const Text('Gestionar Día'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppStyles.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      textStyle: const TextStyle(fontSize: 18),
+                  const SizedBox(height: 10),
+                  FilledButton.tonalIcon(
+                    style: _botonGrande(theme),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DayManagementView(),
+                      ),
                     ),
+                    icon: const Icon(Icons.restaurant_menu),
+                    label: const Text('Gestionar ingestas del día'),
                   ),
                 ],
               ),
@@ -280,14 +252,234 @@ class _HomeViewState extends ConsumerState<HomeView> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppStyles.paddingSmall),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
+  static ButtonStyle _botonGrande(ThemeData theme) => FilledButton.styleFrom(
+    minimumSize: const Size.fromHeight(48),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    textStyle: theme.textTheme.labelLarge?.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    ),
+  );
+
+  static final DateFormat _fechaFormato = DateFormat("EEEE, d 'de' MMMM", 'es');
+
+  /// "Domingo, 29 de noviembre".
+  static String _fechaLarga(DateTime d) {
+    final s = _fechaFormato.format(d);
+    return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+  }
+}
+
+/// Un macronutriente con su objetivo diario.
+class _Macro {
+  final String nombre;
+  final double consumido;
+  final double objetivo;
+  final Color color;
+
+  const _Macro(this.nombre, this.consumido, this.objetivo, this.color);
+}
+
+final NumberFormat _entero = NumberFormat('#,##0', 'es');
+
+String _fmt(double v) => _entero.format(v.round());
+
+/// Resumen: calorías con su anillo y los tres macronutrientes debajo.
+class _SummaryCard extends StatelessWidget {
+  final double kcal;
+  final double kcalTarget;
+  final List<_Macro> macros;
+
+  const _SummaryCard({
+    required this.kcal,
+    required this.kcalTarget,
+    required this.macros,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final resto = kcalTarget - kcal;
+    final exceso = resto < 0;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                NutrientRing(
+                  consumed: kcal,
+                  target: kcalTarget,
+                  color: AppStyles.ringKcal,
+                  size: 112,
+                  strokeFraction: 0.08,
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Calorías',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: _fmt(kcal),
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            TextSpan(
+                              text: ' / ${_fmt(kcalTarget)} kcal',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        exceso
+                            ? 'Exceso: ${_fmt(-resto)} kcal'
+                            : 'Quedan ${_fmt(resto)} kcal',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: exceso ? AppStyles.ringOver : null,
+                          fontWeight: exceso ? FontWeight.w600 : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(height: 1),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final m in macros) Expanded(child: _MacroTile(m)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MacroTile extends StatelessWidget {
+  final _Macro macro;
+
+  const _MacroTile(this.macro);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final resto = macro.objetivo - macro.consumido;
+    final exceso = resto < 0;
+    return Column(
+      children: [
+        NutrientRing(
+          consumed: macro.consumido,
+          target: macro.objetivo,
+          color: macro.color,
+          size: 64,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          macro.nombre,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '${_fmt(macro.consumido)} / ${_fmt(macro.objetivo)} g',
+          style: theme.textTheme.bodySmall,
+        ),
+        Text(
+          exceso ? 'Exceso: ${_fmt(-resto)} g' : 'Quedan ${_fmt(resto)} g',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: exceso ? AppStyles.ringOver : muted,
+            fontWeight: exceso ? FontWeight.w600 : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Grasas saturadas, azúcares y sal: solo suman los alimentos que los dan.
+class _OtherNutrientsCard extends StatelessWidget {
+  final List<(String, PartialTotal)> filas;
+
+  /// Alimentos del día a los que les falta alguno de estos datos.
+  final int sinAlguno;
+
+  const _OtherNutrientsCard({required this.filas, required this.sinAlguno});
+
+  static final NumberFormat _dos = NumberFormat('#,##0.00', 'es');
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < filas.length; i++) ...[
+              if (i > 0) const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${filas[i].$1}:',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  Text(
+                    filas[i].$2.sinDatos
+                        ? '—'
+                        : '${_dos.format(filas[i].$2.total)} g',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (sinAlguno > 0) ...[
+              const SizedBox(height: 10),
+              Text(
+                sinAlguno == 1
+                    ? '1 alimento del día no indica alguno de estos datos: '
+                          'el total solo suma los que sí.'
+                    : '$sinAlguno alimentos del día no indican alguno de '
+                          'estos datos: el total solo suma los que sí.',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ],
+          ],
         ),
       ),
     );

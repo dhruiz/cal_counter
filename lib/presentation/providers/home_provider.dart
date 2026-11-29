@@ -33,6 +33,11 @@ class HomeState {
   final double totalProteins;
   final double totalFats;
   final double totalCarbs;
+
+  /// Nutrientes opcionales del día (solo suman los alimentos que los dan).
+  final PartialTotal saturadas;
+  final PartialTotal azucares;
+  final PartialTotal sal;
   final bool isLoading;
 
   /// Mensaje si la última carga falló (null si fue bien).
@@ -46,6 +51,9 @@ class HomeState {
     this.totalProteins = 0,
     this.totalFats = 0,
     this.totalCarbs = 0,
+    this.saturadas = const PartialTotal(),
+    this.azucares = const PartialTotal(),
+    this.sal = const PartialTotal(),
     this.isLoading = false,
     this.error,
   });
@@ -58,6 +66,9 @@ class HomeState {
     double? totalProteins,
     double? totalFats,
     double? totalCarbs,
+    PartialTotal? saturadas,
+    PartialTotal? azucares,
+    PartialTotal? sal,
     bool? isLoading,
     String? error,
     bool clearError = false,
@@ -70,6 +81,9 @@ class HomeState {
       totalProteins: totalProteins ?? this.totalProteins,
       totalFats: totalFats ?? this.totalFats,
       totalCarbs: totalCarbs ?? this.totalCarbs,
+      saturadas: saturadas ?? this.saturadas,
+      azucares: azucares ?? this.azucares,
+      sal: sal ?? this.sal,
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
     );
@@ -116,6 +130,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
         c += i.carbohidratos;
       }
     }
+    final todos = [for (final m in day) ...m.items];
     state = state.copyWith(
       meals: [for (final m in day) m.meal],
       mealItems: items,
@@ -123,6 +138,9 @@ class HomeNotifier extends StateNotifier<HomeState> {
       totalProteins: p,
       totalFats: f,
       totalCarbs: c,
+      saturadas: PartialTotal.of(todos.map((i) => i.grasasSaturadas)),
+      azucares: PartialTotal.of(todos.map((i) => i.azucares)),
+      sal: PartialTotal.of(todos.map((i) => i.sal)),
       isLoading: false,
       clearError: true,
     );

@@ -10,7 +10,9 @@ import '../../domain/errors/domain_errors.dart';
 import '../../domain/services/aisle_grouping.dart';
 import '../../domain/services/barcode.dart';
 import '../../domain/services/cart_matching.dart';
+import '../../domain/services/package_content.dart';
 import '../../domain/services/scale_barcode.dart';
+import '../../domain/services/store_totals.dart';
 import '../../domain/usecases/food_registration.dart';
 import '../../domain/usecases/scale_labels.dart';
 import '../providers/foods_provider.dart';
@@ -34,7 +36,57 @@ class CartModeView extends ConsumerStatefulWidget {
   final int listaId;
   final CartScannerBuilder? scannerBuilder;
 
-  const CartModeView({super.key, required this.listaId, this.scannerBuilder});
+  /// Tienda ya elegida (si no, se pregunta al entrar).
+  final String? tienda;
+
+  const CartModeView({
+    super.key,
+    required this.listaId,
+    this.scannerBuilder,
+    this.tienda,
+  });
+
+  /// Modo carrito sin lista: basta con la tienda. Se crea una lista
+  /// «Tienda · fecha» con lo que se compre (para ver su total); si se sale
+  /// sin comprar nada, se borra.
+  static Future<void> startWithoutList(
+    BuildContext context,
+    WidgetRef ref, {
+    CartScannerBuilder? scannerBuilder,
+  }) async {
+    List<String> tiendas;
+    try {
+      tiendas = await ref.read(purchaseRepositoryProvider).getStoreNames();
+    } catch (_) {
+      tiendas = const [];
+    }
+    if (!context.mounted) return;
+    final tienda = await askStore(
+      context,
+      tiendas: tiendas,
+      inicial: tiendas.isEmpty ? null : tiendas.first,
+    );
+    if (tienda == null || !context.mounted) return;
+    // Se leen antes de salir de la pantalla (el ref puede no valer luego).
+    final actions = ref.read(shoppingListsActionsProvider);
+    final repo = ref.read(shoppingListRepositoryProvider);
+    final listaId = await actions.create(
+      '$tienda · ${AppUtils.formatFecha(DateTime.now())}',
+    );
+    if (!context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CartModeView(
+          listaId: listaId,
+          tienda: tienda,
+          scannerBuilder: scannerBuilder,
+        ),
+      ),
+    );
+    final items = await repo.getItems(listaId);
+    if (items.isEmpty) await actions.delete(listaId);
+  }
 
   @override
   ConsumerState<CartModeView> createState() => _CartModeViewState();
@@ -59,7 +111,21 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _chooseStore());
+    _tienda = widget.tienda;
+    if (_tienda == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _chooseStore());
+    }
+  }
+
+  /// Tienda donde ya se compró [alimentoId] dentro de esta lista, si es
+  /// otra distinta de la actual (null si no).
+  String? _compradoEnOtra(List<ShoppingItem> items, int? alimentoId) {
+    for (final i in items) {
+      if (i.alimentoId == alimentoId && boughtElsewhere(i, _tienda)) {
+        return i.tiendaCompra;
+      }
+    }
+    return null;
   }
 
   Future<void> _chooseStore() async {
@@ -256,7 +322,10 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
         : null;
     final lectura = readScaleLabel(label, formato, precioKiloCent: kilo);
     final items = ref.read(shoppingItemsProvider(widget.listaId)).items;
-    final target = findItemForFood(items, match.alimento);
+    final target = findItemForFood(items, match.alimento, tienda: _tienda);
+    final otra = target == null
+        ? _compradoEnOtra(items, match.alimento.id)
+        : null;
     final peso = lectura.pesoG;
     if (!mounted) return;
     final res = await CartPriceSheet.show(
@@ -278,7 +347,9 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                 target.texto != match.alimento.nombre
             ? target.texto
             : null,
-        fueraDeLista: target == null,
+        fueraDeLista: target == null && otra == null,
+        compradoEn: otra,
+        tiendaActual: _tienda,
       ),
     );
     if (res == null || !mounted) return;
@@ -307,9 +378,12 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
     final items = ref.read(shoppingItemsProvider(widget.listaId)).items;
     ShoppingItem? target;
     if (itemId != null) {
-      target = items.where((i) => i.id == itemId).firstOrNull;
+      target = items
+          .where((i) => i.id == itemId && !boughtElsewhere(i, _tienda))
+          .firstOrNull;
     }
-    target ??= findItemForFood(items, food);
+    target ??= findItemForFood(items, food, tienda: _tienda);
+    final otra = target == null ? _compradoEnOtra(items, food.id) : null;
     final enCarrito = target != null && target.enCarrito;
     final last = await ref
         .read(purchaseRepositoryProvider)
@@ -319,6 +393,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
       if (food.marca.isNotEmpty) food.marca,
       if ((presentacion?.descripcion ?? '').isNotEmpty)
         presentacion!.descripcion,
+      if (presentacion != null) ?packageContentText(presentacion, food.unidad),
     ].join(' · ');
 
     final res = await CartPriceSheet.show(
@@ -335,7 +410,9 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
             target != null && !target.comprado && target.texto != food.nombre
             ? target.texto
             : null,
-        fueraDeLista: target == null,
+        fueraDeLista: target == null && otra == null,
+        compradoEn: otra,
+        tiendaActual: _tienda,
       ),
     );
     if (res == null || !mounted) return;
@@ -380,6 +457,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
           codigoBarras: code,
           descripcion: res.presentacion,
           contenido: res.contenido,
+          unidad: res.unidadContenido,
         ),
       );
     } on DuplicateBarcodeException catch (e) {
@@ -463,6 +541,15 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
 
   Future<void> _finish(ShoppingItemsState state) async {
     final pendientesNuevos = _nuevos.length;
+    final tienda = _tienda!;
+    final articulos = state.articulosEnTienda(tienda);
+    final sinPrecio = state
+        .compradosEn(tienda)
+        .where((i) => i.compraId == null)
+        .length;
+    final otras = state.totalesPorTienda
+        .where((t) => !sameStore(t.tienda, tienda))
+        .toList();
     final action = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -472,21 +559,33 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppUtils.formatPrecioCent(state.totalCarritoCent),
+              AppUtils.formatPrecioCent(state.totalTiendaCent(tienda)),
               style: Theme.of(
                 ctx,
               ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             Text(
-              '${state.articulosEnCarrito} '
-              '${state.articulosEnCarrito == 1 ? 'artículo' : 'artículos'} '
-              'en $_tienda',
+              '$articulos ${articulos == 1 ? 'artículo' : 'artículos'} '
+              'en $tienda',
             ),
-            if (state.compradosSinPrecio > 0)
+            if (sinPrecio > 0)
               Text(
-                '${state.compradosSinPrecio} marcados sin precio (no suman)',
+                '$sinPrecio marcados sin precio (no suman)',
                 style: const TextStyle(color: AppStyles.semaphOrange),
               ),
+            if (otras.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final t in otras)
+                Text(
+                  'En ${t.tienda}: ${AppUtils.formatPrecioCent(t.totalCent)}',
+                  style: AppStyles.labelText,
+                ),
+              Text(
+                'Total de la lista: '
+                '${AppUtils.formatPrecioCent(state.totalCarritoCent)}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
             if (state.pendientes.isNotEmpty)
               Text('Quedan ${state.pendientes.length} pendientes en la lista.'),
             if (pendientesNuevos > 0)
@@ -555,7 +654,10 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
               peso != null
                   ? '${(peso / 1000).toStringAsFixed(3).replaceAll('.', ',')} kg'
                         '${kilo == null ? '' : ' · ${AppUtils.formatPrecioCent(kilo)}/kg'}'
-                  : '${AppUtils.formatPrecioCent(precio)} / ud.',
+                  : [
+                      if (item.envase != null) item.envase!,
+                      '${AppUtils.formatPrecioCent(precio)} / ud.',
+                    ].join(' · '),
             ),
       trailing: Text(
         precio == null ? '—' : AppUtils.formatPrecioCent(item.subtotalCent!),
@@ -568,7 +670,22 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(shoppingItemsProvider(widget.listaId));
-    final comprados = state.comprados;
+    final tienda = _tienda;
+    // El carrito es el de la tienda actual; lo de otras tiendas va aparte.
+    final comprados = tienda == null
+        ? state.comprados
+        : state.compradosEn(tienda);
+    final fuera = tienda == null
+        ? const <ShoppingItem>[]
+        : state.compradosFueraDe(tienda);
+    final otras = tienda == null
+        ? const <StoreTotal>[]
+        : state.totalesPorTienda
+              .where((t) => !sameStore(t.tienda, tienda))
+              .toList();
+    final articulos = tienda == null
+        ? state.articulosEnCarrito
+        : state.articulosEnTienda(tienda);
     final pendientes = state.pendientes;
     final theme = Theme.of(context);
 
@@ -585,7 +702,15 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                 avatar: const Icon(Icons.storefront_outlined, size: 18),
                 label: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 140),
-                  child: Text(_tienda!, overflow: TextOverflow.ellipsis),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(_tienda!, overflow: TextOverflow.ellipsis),
+                      ),
+                      const Icon(Icons.arrow_drop_down, size: 18),
+                    ],
+                  ),
                 ),
                 tooltip: 'Cambiar de tienda',
                 onPressed: _chooseStore,
@@ -629,9 +754,16 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'En el carrito · ${state.articulosEnCarrito} '
-                                '${state.articulosEnCarrito == 1 ? 'artículo' : 'artículos'}',
+                                'En el carrito · $articulos '
+                                '${articulos == 1 ? 'artículo' : 'artículos'}',
                               ),
+                              if (otras.isNotEmpty)
+                                Text(
+                                  'En otras tiendas: ${otras.map((t) => '${t.tienda} ${AppUtils.formatPrecioCent(t.totalCent)}').join(' · ')}',
+                                  style: AppStyles.labelText,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               if (pendientes.isNotEmpty)
                                 Text(
                                   'Te faltan ${pendientes.length}'
@@ -642,7 +774,11 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                           ),
                         ),
                         Text(
-                          AppUtils.formatPrecioCent(state.totalCarritoCent),
+                          AppUtils.formatPrecioCent(
+                            tienda == null
+                                ? state.totalCarritoCent
+                                : state.totalTiendaCent(tienda),
+                          ),
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -666,6 +802,28 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                           ),
                         ),
                       ...comprados.map(_cartTile),
+                      if (fuera.isNotEmpty)
+                        ExpansionTile(
+                          leading: const Icon(Icons.storefront_outlined),
+                          title: Text(
+                            'Comprado en otras tiendas (${fuera.length})',
+                          ),
+                          children: [
+                            for (final i in fuera)
+                              ListTile(
+                                dense: true,
+                                title: Text(i.texto),
+                                subtitle: Text(i.tiendaCompra ?? ''),
+                                trailing: Text(
+                                  i.subtotalCent == null
+                                      ? '—'
+                                      : AppUtils.formatPrecioCent(
+                                          i.subtotalCent!,
+                                        ),
+                                ),
+                              ),
+                          ],
+                        ),
                       if (pendientes.isNotEmpty)
                         ExpansionTile(
                           initiallyExpanded: comprados.isEmpty,

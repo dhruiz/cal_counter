@@ -7,6 +7,8 @@ import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../../domain/repositories/shopping_list_repository.dart';
+import '../../domain/services/cart_matching.dart';
+import '../../domain/services/store_totals.dart';
 import '../../domain/usecases/add_ingredients_to_shopping_list.dart';
 import 'core_providers.dart';
 
@@ -79,6 +81,26 @@ class ShoppingItemsState {
       pendientes.where((i) => i.precioReferenciaCent == null).length;
 
   bool get hayCarrito => comprados.any((i) => i.compraId != null);
+
+  /// Lo pagado en cada tienda (un "ticket" por tienda).
+  List<StoreTotal> get totalesPorTienda => totalsByStore(items);
+
+  /// Comprados en [tienda] (y los marcados a mano sin compra).
+  List<ShoppingItem> compradosEn(String tienda) =>
+      comprados.where((i) => !boughtElsewhere(i, tienda)).toList();
+
+  /// Comprados en otras tiendas.
+  List<ShoppingItem> compradosFueraDe(String tienda) =>
+      comprados.where((i) => boughtElsewhere(i, tienda)).toList();
+
+  /// Total del carrito en [tienda] (céntimos).
+  int totalTiendaCent(String tienda) =>
+      compradosEn(tienda).fold(0, (sum, i) => sum + (i.subtotalCent ?? 0));
+
+  /// Unidades en el carrito de [tienda].
+  int articulosEnTienda(String tienda) => compradosEn(
+    tienda,
+  ).fold(0, (sum, i) => sum + (i.compraId == null ? 1 : i.unidades));
 }
 
 /// Artículos de una lista concreta (observa la base de datos).

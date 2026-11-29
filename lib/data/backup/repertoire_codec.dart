@@ -16,7 +16,7 @@ import '../../domain/errors/domain_errors.dart';
 ///    "notas",
 ///    "porciones": [{"nombre", "gramos"}],
 ///    "presentaciones": [{"uuid", "codigo_barras", "descripcion",
-///      "contenido"}]}],
+///      "contenido", "unidad" (solo si no es la del alimento: "ud")}]}],
 ///  "recetas": [{"uuid", "nombre", ..., "ingredientes": [{"texto",
 ///    "alimento_uuid", "cantidad", "unidad", "opcional", "nota"}]}]}
 /// ```
@@ -86,6 +86,7 @@ class RepertoireCodec {
               if (p.codigoBarras != null) 'codigo_barras': p.codigoBarras,
               if (p.descripcion.isNotEmpty) 'descripcion': p.descripcion,
               if (p.contenido != null) 'contenido': p.contenido,
+              if (p.unidad != null) 'unidad': p.unidad!.clave,
             },
         ],
     };
@@ -222,6 +223,7 @@ class RepertoireCodec {
                   : _str(p['codigo_barras']),
               descripcion: _str(p['descripcion']),
               contenido: _num(p['contenido']),
+              unidad: ContentUnit.fromClave(_str(p['unidad'])),
             ),
       ],
     );

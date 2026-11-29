@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/styles.dart';
 import '../../core/utils.dart';
+import '../../domain/entities/cooking_pot.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/services/ingredient_text.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/cooking_pot_widgets.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/final_weight_dialog.dart';
 import '../widgets/food_widgets.dart';
@@ -24,18 +26,38 @@ class CookModeView extends ConsumerStatefulWidget {
   /// Escala de las cantidades (×2 = el doble de todo).
   final double factor;
 
-  const CookModeView({super.key, required this.recipeId, this.factor = 1});
+  /// Recipiente elegido antes de empezar (null = sin recipiente: se pesa
+  /// aparte).
+  final CookingPot? recipiente;
 
+  const CookModeView({
+    super.key,
+    required this.recipeId,
+    this.factor = 1,
+    this.recipiente,
+  });
+
+  /// Antes de empezar pregunta en qué recipiente se va a cocinar (para
+  /// descontarlo al pesar la preparación terminada). Si se cancela, no se
+  /// abre.
   static Future<void> open(
     BuildContext context,
     int recipeId, {
     double factor = 1,
-  }) => Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => CookModeView(recipeId: recipeId, factor: factor),
-    ),
-  );
+  }) async {
+    final eleccion = await ChoosePotSheet.show(context);
+    if (eleccion == null || !context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CookModeView(
+          recipeId: recipeId,
+          factor: factor,
+          recipiente: eleccion.recipiente,
+        ),
+      ),
+    );
+  }
 
   @override
   ConsumerState<CookModeView> createState() => _CookModeViewState();
@@ -45,6 +67,13 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
   final _pages = PageController();
   final Set<int> _preparados = {};
   int _page = 0;
+  late CookingPot? _recipiente = widget.recipiente;
+
+  Future<void> _cambiarRecipiente() async {
+    final eleccion = await ChoosePotSheet.show(context, inicial: _recipiente);
+    if (eleccion == null || !mounted) return;
+    setState(() => _recipiente = eleccion.recipiente);
+  }
 
   @override
   void dispose() {
@@ -122,6 +151,29 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
                     'de la receta.',
               ),
             ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.soup_kitchen_outlined),
+                title: Text(
+                  _recipiente == null
+                      ? 'Sin recipiente'
+                      : 'Recipiente: ${potLabel(_recipiente!)}',
+                ),
+                subtitle: Text(
+                  _recipiente == null
+                      ? 'Pesarás la preparación aparte'
+                      : 'Se descontará al pesar la preparación',
+                ),
+                trailing: TextButton(
+                  onPressed: _cambiarRecipiente,
+                  child: const Text('Cambiar'),
+                ),
+              ),
+            ),
+          ),
           const SectionTitle('Ingredientes'),
           for (var i = 0; i < r.ingredientes.length; i++)
             CheckboxListTile(
@@ -188,6 +240,8 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
                 ref,
                 r,
                 factor: widget.factor,
+                recipiente: _recipiente,
+                conRecipiente: _recipiente != null,
               ),
               icon: const Icon(Icons.scale_outlined),
               label: Text(
@@ -200,8 +254,7 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Text(
-              'Pésala recién hecha (descontando la olla): así la tabla de su '
-              'alimento es exacta.',
+              'Pésala recién hecha: así la tabla de su alimento es exacta.',
               textAlign: TextAlign.center,
               style: AppStyles.labelText,
             ),
@@ -239,15 +292,18 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
                 icon: const Icon(Icons.chevron_left),
                 label: const Text('Anterior'),
               ),
-              const Spacer(),
-              Text(
-                _page == 0
-                    ? 'Ingredientes'
-                    : (_page <= pasos.length
-                          ? 'Paso $_page de ${pasos.length}'
-                          : 'Fin'),
+              Expanded(
+                child: Text(
+                  _page == 0
+                      ? 'Ingredientes'
+                      : (_page <= pasos.length
+                            ? 'Paso $_page de ${pasos.length}'
+                            : 'Fin'),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const Spacer(),
               FilledButton.icon(
                 onPressed: _page >= total - 1 ? _finish : () => _go(_page + 1),
                 icon: Icon(

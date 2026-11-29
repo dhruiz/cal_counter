@@ -108,6 +108,7 @@ FoodPackage packageFromRow(PresentacionRow r) => FoodPackage(
   codigoBarras: r.codigoBarras,
   descripcion: r.descripcion,
   contenido: r.contenido,
+  unidad: ContentUnit.fromClave(r.unidad),
   archivado: r.archivado,
 );
 
@@ -174,6 +175,9 @@ MealItem mealItemFromRow(ItemComidaRow r) => MealItem(
   carbohidratos: r.carbohidratos,
   proteinas: r.proteinas,
   kcal: r.kcal,
+  grasasSaturadas: r.grasasSaturadas,
+  azucares: r.azucares,
+  sal: r.sal,
 );
 
 /// Texto opcional: '' → null.

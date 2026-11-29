@@ -11,10 +11,14 @@ class PackageDraft {
   final String descripcion;
   final double? contenido;
 
+  /// Unidad del contenido (null = la del alimento).
+  final ContentUnit? unidad;
+
   const PackageDraft({
     this.codigoBarras,
     this.descripcion = '',
     this.contenido,
+    this.unidad,
   });
 
   bool get vacia =>
@@ -22,6 +26,13 @@ class PackageDraft {
       descripcion.trim().isEmpty &&
       (contenido ?? 0) <= 0;
 }
+
+/// Solo se guarda la unidad si hay contenido y no es la del alimento por
+/// defecto (g/ml se guardan como null).
+ContentUnit? _unidad(PackageDraft p) =>
+    (p.contenido ?? 0) > 0 && p.unidad == ContentUnit.ud
+    ? ContentUnit.ud
+    : null;
 
 /// Alta mínima EN LA TIENDA: nombre, marca y presentación (con el código
 /// escaneado). Nunca pide la tabla nutricional: el alimento queda pendiente
@@ -77,6 +88,7 @@ class RegisterFoodInStore {
           codigoBarras: presentacion.codigoBarras,
           descripcion: presentacion.descripcion,
           contenido: presentacion.contenido,
+          unidad: _unidad(presentacion),
         ),
       );
       final food = await foods.getFood(alimentoId);
@@ -113,6 +125,7 @@ class SaveFoodWithPackage {
             codigoBarras: p.codigoBarras,
             descripcion: p.descripcion,
             contenido: p.contenido,
+            unidad: _unidad(p),
           ),
         );
       }

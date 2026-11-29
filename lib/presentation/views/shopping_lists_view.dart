@@ -6,6 +6,8 @@ import '../../domain/entities/shopping_list.dart';
 import '../providers/shopping_provider.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/settings_action.dart';
+import 'cart_mode_view.dart';
 import 'price_history_view.dart';
 import 'shopping_list_detail_view.dart';
 
@@ -123,6 +125,11 @@ class ShoppingListsView extends ConsumerWidget {
         foregroundColor: Colors.white,
         actions: [
           IconButton(
+            tooltip: 'Modo carrito sin lista',
+            icon: const Icon(Icons.shopping_cart_checkout),
+            onPressed: () => CartModeView.startWithoutList(context, ref),
+          ),
+          IconButton(
             tooltip: 'Historial de precios',
             icon: const Icon(Icons.query_stats),
             onPressed: () => Navigator.push(
@@ -130,6 +137,7 @@ class ShoppingListsView extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const PriceHistoryView()),
             ),
           ),
+          const SettingsAction(),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -146,12 +154,18 @@ class ShoppingListsView extends ConsumerWidget {
               title: 'Aún no tienes listas',
               message:
                   'Crea una lista y ve añadiendo lo que necesitas, o lleva '
-                  'los ingredientes que te faltan desde una receta.',
+                  'los ingredientes que te faltan desde una receta. También '
+                  'puedes ir de compras sin lista: solo con elegir la tienda.',
               actions: [
                 ElevatedButton.icon(
                   onPressed: () => _create(context, ref),
                   icon: const Icon(Icons.add),
                   label: const Text('Crear mi primera lista'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => CartModeView.startWithoutList(context, ref),
+                  icon: const Icon(Icons.shopping_cart_checkout),
+                  label: const Text('Ir de compras sin lista'),
                 ),
               ],
             )

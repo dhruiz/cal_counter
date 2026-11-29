@@ -8,7 +8,9 @@ import '../../domain/entities/food.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../../domain/services/aisle_grouping.dart';
 import '../../domain/services/ingredient_matcher.dart';
+import '../../domain/services/package_content.dart';
 import '../../domain/services/package_suggestion.dart';
+import '../../domain/services/store_totals.dart';
 import '../providers/foods_provider.dart';
 import '../providers/shopping_provider.dart';
 import '../widgets/cart_price_sheet.dart';
@@ -144,31 +146,55 @@ class _ShoppingListDetailViewState
     }
   }
 
+  /// Aviso «… comprado · Añadir precio» visible (para quitarlo al salir).
+  Object? _avisoPrecio;
+
   Future<void> _toggle(ShoppingItem item) async {
     final comprado = !item.comprado;
     await _notifier.setBought(item, comprado);
     if (!mounted || !comprado) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    final aviso = Object();
+    _avisoPrecio = aviso;
+    messenger
+        .showSnackBar(
+          SnackBar(
+            content: Text('${item.texto} comprado'),
+            // Con acción, un SnackBar no se cierra solo: aquí sí.
+            persist: false,
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: 'Añadir precio',
+              onPressed: () {
+                // La lista ya no está abierta: el aviso solo se cierra.
+                if (!mounted) return;
+                final current = ref
+                    .read(shoppingItemsProvider(widget.listaId))
+                    .items
+                    .where((i) => i.id == item.id)
+                    .firstOrNull;
+                if (current != null) _askPrice(current);
+              },
+            ),
+          ),
+        )
+        .closed
+        .then((_) {
+          if (_avisoPrecio == aviso) _avisoPrecio = null;
+        });
+  }
+
+  /// Al salir de la lista se quita su aviso «Añadir precio» (el SnackBar es
+  /// de toda la app y se quedaba en las demás pantallas sin funcionar).
+  void _quitarAvisoPrecio() {
+    if (_avisoPrecio == null) return;
+    _avisoPrecio = null;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${item.texto} comprado'),
-        action: SnackBarAction(
-          label: 'Añadir precio',
-          onPressed: () {
-            final current = ref
-                .read(shoppingItemsProvider(widget.listaId))
-                .items
-                .where((i) => i.id == item.id)
-                .firstOrNull;
-            if (current != null) _askPrice(current);
-          },
-        ),
-      ),
-    );
   }
 
   Future<void> _openCartMode() async {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _quitarAvisoPrecio();
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => CartModeView(listaId: widget.listaId)),
@@ -417,7 +443,8 @@ class _ShoppingListDetailViewState
     final p = s.presentacion;
     final nombre = p.descripcion.trim().isNotEmpty
         ? p.descripcion.trim()
-        : 'envase de ${AppUtils.formatNumero(p.contenido!)}';
+        : 'envase de '
+              '${packageContentText(p, item.unidadAlimento ?? FoodUnit.g)}';
     return '$texto → ${s.unidades} × $nombre';
   }
 
@@ -429,6 +456,7 @@ class _ShoppingListDetailViewState
         minimo
       else if ((item.cantidad ?? '').isNotEmpty)
         item.cantidad!,
+      if (item.comprado && item.envase != null) item.envase!,
       if (item.comprado && item.precioCent != null)
         '${item.unidades} × ${AppUtils.formatPrecioCent(item.precioCent!)} = '
             '${AppUtils.formatPrecioCent(item.subtotalCent!)}'
@@ -491,137 +519,145 @@ class _ShoppingListDetailViewState
     final pendientes = state.pendientes;
     final comprados = state.comprados;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(list?.nombre ?? 'Lista de compra'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            tooltip: 'Modo carrito',
-            icon: const Icon(Icons.qr_code_scanner),
-            onPressed: _openCartMode,
-          ),
-          PopupMenuButton<String>(
-            onSelected: (v) => _onMenu(v, list),
-            itemBuilder: (_) => [
-              CheckedPopupMenuItem(
-                value: 'pasillos',
-                checked: _porPasillos,
-                child: const Text('Agrupar por pasillos'),
-              ),
-              PopupMenuItem(
-                value: 'orden',
-                child: Text(
-                  _tienda == null
-                      ? 'Orden de pasillos: general'
-                      : 'Orden de pasillos: $_tienda',
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _quitarAvisoPrecio();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(list?.nombre ?? 'Lista de compra'),
+          backgroundColor: AppStyles.primary,
+          foregroundColor: Colors.white,
+          actions: [
+            IconButton(
+              tooltip: 'Modo carrito',
+              icon: const Icon(Icons.qr_code_scanner),
+              onPressed: _openCartMode,
+            ),
+            PopupMenuButton<String>(
+              onSelected: (v) => _onMenu(v, list),
+              itemBuilder: (_) => [
+                CheckedPopupMenuItem(
+                  value: 'pasillos',
+                  checked: _porPasillos,
+                  child: const Text('Agrupar por pasillos'),
                 ),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'copy',
-                child: Text('Copiar como texto'),
-              ),
-              const PopupMenuItem(
-                value: 'uncheck',
-                child: Text('Desmarcar todo'),
-              ),
-              const PopupMenuItem(
-                value: 'clear',
-                child: Text('Quitar comprados'),
-              ),
-              const PopupMenuItem(
-                value: 'rename',
-                child: Text('Renombrar lista'),
-              ),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Text('Eliminar lista'),
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _addCtrl,
-                    focusNode: _addFocus,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.done,
-                    decoration: const InputDecoration(
-                      hintText: 'Añadir artículo (ej: 2 L de leche)',
-                      isDense: true,
-                    ),
-                    onSubmitted: (_) => _addText(),
+                PopupMenuItem(
+                  value: 'orden',
+                  child: Text(
+                    _tienda == null
+                        ? 'Orden de pasillos: general'
+                        : 'Orden de pasillos: $_tienda',
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Añadir',
-                  icon: const Icon(Icons.add_circle, color: AppStyles.primary),
-                  onPressed: _addText,
+                const PopupMenuDivider(),
+                const PopupMenuItem(
+                  value: 'copy',
+                  child: Text('Copiar como texto'),
                 ),
-                IconButton(
-                  tooltip: 'Añadir desde mis alimentos',
-                  icon: const Icon(Icons.kitchen_outlined),
-                  onPressed: _addFood,
+                const PopupMenuItem(
+                  value: 'uncheck',
+                  child: Text('Desmarcar todo'),
+                ),
+                const PopupMenuItem(
+                  value: 'clear',
+                  child: Text('Quitar comprados'),
+                ),
+                const PopupMenuItem(
+                  value: 'rename',
+                  child: Text('Renombrar lista'),
+                ),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Text('Eliminar lista'),
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.items.isEmpty
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(AppStyles.paddingLarge),
-                      child: Text(
-                        'Lista vacía. Escribe arriba lo que necesitas, '
-                        'añade alimentos guardados o abre el modo carrito '
-                        'en el súper.',
-                        textAlign: TextAlign.center,
+          ],
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _addCtrl,
+                      focusNode: _addFocus,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        hintText: 'Añadir artículo (ej: 2 L de leche)',
+                        isDense: true,
                       ),
+                      onSubmitted: (_) => _addText(),
                     ),
-                  )
-                : ListView(
-                    children: [
-                      ..._pendientesAgrupados(pendientes),
-                      if (comprados.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  ),
+                  IconButton(
+                    tooltip: 'Añadir',
+                    icon: const Icon(
+                      Icons.add_circle,
+                      color: AppStyles.primary,
+                    ),
+                    onPressed: _addText,
+                  ),
+                  IconButton(
+                    tooltip: 'Añadir desde mis alimentos',
+                    icon: const Icon(Icons.kitchen_outlined),
+                    onPressed: _addFood,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: state.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : state.items.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(AppStyles.paddingLarge),
+                        child: Text(
+                          'Lista vacía. Escribe arriba lo que necesitas, '
+                          'añade alimentos guardados o abre el modo carrito '
+                          'en el súper.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      children: [
+                        ..._pendientesAgrupados(pendientes),
+                        if (comprados.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                            child: Text(
+                              'Comprados (${comprados.length})',
+                              style: AppStyles.labelText,
+                            ),
+                          ),
+                        ...comprados.map(_itemTile),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 12, 16, 88),
                           child: Text(
-                            'Comprados (${comprados.length})',
+                            'Toca para marcar · mantén pulsado para editar · '
+                            'desliza a la izquierda para borrar',
                             style: AppStyles.labelText,
                           ),
                         ),
-                      ...comprados.map(_itemTile),
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 12, 16, 88),
-                        child: Text(
-                          'Toca para marcar · mantén pulsado para editar · '
-                          'desliza a la izquierda para borrar',
-                          style: AppStyles.labelText,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
+                      ],
+                    ),
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'modo_carrito',
+          onPressed: _openCartMode,
+          icon: const Icon(Icons.shopping_cart_checkout),
+          label: const Text('Modo carrito'),
+        ),
+        bottomNavigationBar: _totalsBar(state),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'modo_carrito',
-        onPressed: _openCartMode,
-        icon: const Icon(Icons.shopping_cart_checkout),
-        label: const Text('Modo carrito'),
-      ),
-      bottomNavigationBar: _totalsBar(state),
     );
   }
 
@@ -629,20 +665,38 @@ class _ShoppingListDetailViewState
   Widget? _totalsBar(ShoppingItemsState state) {
     final hayEstimado = state.estimadoPendienteCent > 0;
     if (!state.hayCarrito && !hayEstimado) return null;
+    final tickets = state.totalesPorTienda;
+    final sinPrecio = state.compradosSinPrecio > 0
+        ? ' · ${state.compradosSinPrecio} sin precio'
+        : '';
     Widget row(String label, int cents, {bool bold = false}) {
-      return Row(
-        children: [
-          Expanded(child: Text(label)),
-          Text(
-            AppUtils.formatPrecioCent(cents),
-            style: TextStyle(
-              fontSize: bold ? 18 : 15,
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 1),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: bold
+                    ? const TextStyle(fontWeight: FontWeight.w600)
+                    : null,
+              ),
             ),
-          ),
-        ],
+            Text(
+              AppUtils.formatPrecioCent(cents),
+              style: TextStyle(
+                fontSize: bold ? 18 : 15,
+                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
       );
     }
+
+    String art(int n) => '$n ${n == 1 ? 'art.' : 'arts.'}';
 
     return Material(
       elevation: 4,
@@ -653,12 +707,43 @@ class _ShoppingListDetailViewState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              row(
-                'En el carrito (${state.articulosEnCarrito})'
-                '${state.compradosSinPrecio > 0 ? ' · ${state.compradosSinPrecio} sin precio' : ''}',
-                state.totalCarritoCent,
-                bold: true,
-              ),
+              if (tickets.length <= 1)
+                row(
+                  tickets.isEmpty
+                      ? 'En el carrito (${state.articulosEnCarrito})$sinPrecio'
+                      : 'En ${tickets.single.tienda} '
+                            '(${state.articulosEnCarrito})$sinPrecio',
+                  state.totalCarritoCent,
+                  bold: true,
+                )
+              else ...[
+                // Un total por tienda: cada una es un ticket distinto.
+                if (tickets.length <= 3)
+                  for (final t in tickets)
+                    row('${t.tienda} · ${art(t.articulos)}', t.totalCent)
+                else
+                  InkWell(
+                    onTap: () => _verTickets(tickets),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Comprado en ${tickets.length} tiendas',
+                            style: const TextStyle(
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.expand_less),
+                      ],
+                    ),
+                  ),
+                row(
+                  'Total (${state.articulosEnCarrito})$sinPrecio',
+                  state.totalCarritoCent,
+                  bold: true,
+                ),
+              ],
               if (hayEstimado)
                 row(
                   'Falta por comprar (estimado)'
@@ -671,4 +756,34 @@ class _ShoppingListDetailViewState
       ),
     );
   }
+
+  /// Totales de cada tienda (cuando son muchas para la barra).
+  Future<void> _verTickets(
+    List<StoreTotal> tickets,
+  ) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          Text('Total por tienda', style: Theme.of(ctx).textTheme.titleLarge),
+          for (final t in tickets)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.storefront_outlined),
+              title: Text(t.tienda),
+              subtitle: Text(
+                '${t.articulos} ${t.articulos == 1 ? 'artículo' : 'artículos'}',
+              ),
+              trailing: Text(
+                AppUtils.formatPrecioCent(t.totalCent),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

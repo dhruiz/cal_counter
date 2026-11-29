@@ -1,10 +1,12 @@
 import 'package:cal_counter/data/db/app_database.dart';
 import 'package:cal_counter/data/parsers/recipe_text_codec.dart';
 import 'package:cal_counter/data/repositories/food_repository_impl.dart';
+import 'package:cal_counter/data/repositories/meal_repository_impl.dart';
 import 'package:cal_counter/data/repositories/purchase_repository_impl.dart';
 import 'package:cal_counter/data/repositories/recipe_repository_impl.dart';
 import 'package:cal_counter/data/repositories/shopping_list_repository_impl.dart';
 import 'package:cal_counter/domain/entities/food.dart';
+import 'package:cal_counter/domain/entities/meal_item.dart';
 import 'package:cal_counter/domain/entities/nutrition_facts.dart';
 import 'package:cal_counter/domain/entities/purchase.dart';
 import 'package:cal_counter/domain/entities/recipe.dart';
@@ -266,7 +268,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Agregar Ingesta'));
+    await tester.tap(find.text('Registrar ingesta de...'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'huevo');
     await tester.pump(const Duration(milliseconds: 300));
@@ -279,10 +281,10 @@ void main() {
     await tester.tap(find.text('Ok'));
     await tester.pumpAndSettle();
     // Vuelve a Calorías con el día actualizado solo.
-    expect(find.text('Agregar Ingesta'), findsOneWidget);
+    expect(find.text('Registrar ingesta de...'), findsOneWidget);
     expect(find.textContaining('86'), findsWidgets); // 143 × 0,6 ≈ 86 kcal
 
-    await tester.tap(find.text('Agregar Ingesta'));
+    await tester.tap(find.text('Registrar ingesta de...'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'tomate');
     await tester.pump(const Duration(milliseconds: 300));
@@ -292,6 +294,59 @@ void main() {
     expect(find.text('Falta la tabla nutricional'), findsOneWidget);
     await tester.tap(find.text('Ahora no'));
     await tester.pumpAndSettle();
+    await unmount(tester);
+  });
+
+  testWidgets('calorías: balance del día con saturadas, azúcares y sal', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final meals = MealRepositoryImpl(db);
+      final id = await meals.createMeal('Comida_1', DateTime.now());
+      await meals.addItemToMeal(
+        MealItem(
+          mealId: id,
+          alimento: 'Yogur',
+          cantidad: 125,
+          grasas: 3.75,
+          carbohidratos: 6.25,
+          proteinas: 5,
+          kcal: 75,
+          grasasSaturadas: 2.5,
+          azucares: 5.625,
+        ),
+      );
+      await meals.addItemToMeal(
+        MealItem(
+          mealId: id,
+          alimento: 'Pan',
+          cantidad: 50,
+          grasas: 0.5,
+          carbohidratos: 25,
+          proteinas: 4,
+          kcal: 125,
+          sal: 0.6,
+        ),
+      );
+    });
+    await pumpApp(tester);
+    expect(find.text('Balance nutricional del día'), findsOneWidget);
+    expect(find.text('Grasas saturadas:'), findsOneWidget);
+    expect(find.text('2,50 g'), findsOneWidget);
+    expect(find.text('5,63 g'), findsOneWidget);
+    expect(find.text('0,60 g'), findsOneWidget);
+    expect(
+      find.textContaining('no indican alguno de estos datos'),
+      findsOneWidget,
+    );
+    expect(find.text('Gestionar ingestas del día'), findsOneWidget);
+
+    // El engranaje de Ajustes está en las cuatro pestañas.
+    for (final pestana in ['Alimentos', 'Recetas', 'Compras', 'Calorías']) {
+      await tester.tap(find.text(pestana).last);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Ajustes').hitTestable(), findsOneWidget);
+    }
     await unmount(tester);
   });
 
@@ -453,7 +508,8 @@ void main() {
     ))!;
     expect(compras.length, 3);
     expect(find.textContaining('1 × 1,05 € = 1,05 €'), findsOneWidget);
-    expect(find.text('En el carrito (2) · 1 sin precio'), findsOneWidget);
+    // Una sola tienda: la barra la nombra.
+    expect(find.text('En Súper Centro (2) · 1 sin precio'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Tomates 1 kg');
     await tester.testTextInput.receiveAction(TextInputAction.done);

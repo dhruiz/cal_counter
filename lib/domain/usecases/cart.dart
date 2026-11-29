@@ -8,13 +8,16 @@ import '../repositories/shopping_list_repository.dart';
 import '../repositories/transaction_runner.dart';
 import '../services/cart_matching.dart';
 import '../services/dates.dart';
+import '../services/store_totals.dart';
 import 'register_purchase.dart';
 
 /// Modo carrito: mete un alimento en el carrito de una lista y registra la
 /// compra en el historial, todo en una transacción.
 ///
 /// - Si ya estaba en el carrito, suma [unidades] a la misma compra (y
-///   corrige el precio si cambió); no crea otra fila en `compras`.
+///   corrige el precio si cambió); no crea otra fila en `compras`. Solo si
+///   esa compra es de la misma tienda: lo comprado en otra tienda queda en
+///   su compra y aquí se registra otra (cada tienda, su total).
 /// - Si no, registra la compra y marca como comprado el artículo
 ///   correspondiente ([findItemForFood], o [itemId] si se indica),
 ///   vinculándolo al alimento; si no estaba en la lista, lo añade ya
@@ -71,15 +74,18 @@ class AddToCart {
       ShoppingItem? target;
       if (itemId != null) {
         for (final i in items) {
-          if (i.id == itemId) target = i;
+          if (i.id == itemId && !boughtElsewhere(i, tienda)) target = i;
         }
       }
-      target ??= findItemForFood(items, alimento);
+      target ??= findItemForFood(items, alimento, tienda: tienda);
 
       // 1. Ya en el carrito: más unidades sobre la misma compra.
       if (target != null && target.comprado && target.compraId != null) {
         final compra = await purchases.getPurchase(target.compraId!);
-        if (compra != null) {
+        if (compra != null && !sameStore(compra.establecimiento, tienda)) {
+          // Comprado en otra tienda: esa compra no se toca.
+          target = null;
+        } else if (compra != null) {
           await purchases.updatePurchase(
             alPeso
                 ? Purchase(

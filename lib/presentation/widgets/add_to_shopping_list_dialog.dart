@@ -5,6 +5,7 @@ import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/usecases/add_ingredients_to_shopping_list.dart';
 import '../../domain/services/ingredient_matcher.dart';
+import '../../domain/services/ingredient_text.dart';
 import '../providers/shopping_provider.dart';
 
 /// Diálogo para llevar ingredientes de una receta a una lista de compra
@@ -50,6 +51,46 @@ class AddToShoppingListDialog extends ConsumerStatefulWidget {
       ),
     );
     if (msg != null) messenger.showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  /// Lleva los ingredientes de [receta] (escalados a [factor]) a una lista.
+  /// Por defecto van marcados todos salvo los básicos. [alimentos] son los
+  /// alimentos vinculados ya cargados (si no, se leen).
+  static Future<void> showForRecipe(
+    BuildContext context,
+    WidgetRef ref,
+    Recipe receta, {
+    double factor = 1,
+    Set<String>? preseleccionados,
+    Map<int, Food>? alimentos,
+  }) async {
+    final foods =
+        alimentos ??
+        await ref.read(foodRepositoryProvider).getFoodsByIds({
+          for (final i in receta.ingredientes)
+            if (i.alimentoId != null) i.alimentoId!,
+        });
+    if (!context.mounted) return;
+    await show(
+      context,
+      ingredientes: receta.ingredientes,
+      preseleccionados: preseleccionados,
+      factor: factor,
+      textos: [
+        for (final ing in receta.ingredientes)
+          scaledIngredientText(
+            texto: ing.texto,
+            factor: factor,
+            nombreAlimento: ing.alimentoId == null
+                ? null
+                : foods[ing.alimentoId]?.nombre,
+            cantidad: ing.cantidad,
+            unidad: ing.unidad,
+            nota: ing.nota,
+            opcional: ing.opcional,
+          ),
+      ],
+    );
   }
 
   @override

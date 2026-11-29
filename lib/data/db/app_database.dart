@@ -40,9 +40,11 @@ class AppDatabase extends _$AppDatabase {
   /// v1: esquema inicial. v2: categorías y orden de pasillos, etiquetas de
   /// báscula por tienda y peso real de las compras. v3: recetas como
   /// alimentos (tabla aproximada, nota de ingrediente, última preparación),
-  /// artículos que no son alimentos y cantidad mínima en las listas.
+  /// artículos que no son alimentos y cantidad mínima en las listas. v4:
+  /// grasas saturadas, azúcares y sal en lo comido y unidad del contenido de
+  /// las presentaciones.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +77,25 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(recetas, recetas.ultimaPreparacion);
         await m.addColumn(ingredientesReceta, ingredientesReceta.nota);
         await m.addColumn(itemsLista, itemsLista.cantidadMinima);
+      }
+      if (from < 4) {
+        await m.addColumn(itemsComida, itemsComida.grasasSaturadas);
+        await m.addColumn(itemsComida, itemsComida.azucares);
+        await m.addColumn(itemsComida, itemsComida.sal);
+        await m.addColumn(presentaciones, presentaciones.unidad);
+        // Lo ya registrado toma los datos de su alimento (cantidad en g o
+        // ml, tabla por 100). Es una aproximación si la tabla cambió desde
+        // entonces, pero lo comido solo vive hasta que se exporta el día.
+        await customStatement('''
+          UPDATE items_comida SET
+            grasas_saturadas = (SELECT a.grasas_saturadas * items_comida.cantidad / 100.0
+              FROM alimentos a WHERE a.id = items_comida.alimento_id),
+            azucares = (SELECT a.azucares * items_comida.cantidad / 100.0
+              FROM alimentos a WHERE a.id = items_comida.alimento_id),
+            sal = (SELECT a.sal * items_comida.cantidad / 100.0
+              FROM alimentos a WHERE a.id = items_comida.alimento_id)
+          WHERE alimento_id IS NOT NULL
+        ''');
       }
     },
     beforeOpen: (details) async {

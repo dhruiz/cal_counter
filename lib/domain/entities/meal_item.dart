@@ -15,6 +15,11 @@ class MealItem extends Equatable {
   final double proteinas;
   final double kcal;
 
+  /// Opcionales (v4): null si el alimento no tenía el dato (≠ 0).
+  final double? grasasSaturadas;
+  final double? azucares;
+  final double? sal;
+
   const MealItem({
     this.id,
     required this.mealId,
@@ -25,6 +30,9 @@ class MealItem extends Equatable {
     required this.carbohidratos,
     required this.proteinas,
     required this.kcal,
+    this.grasasSaturadas,
+    this.azucares,
+    this.sal,
   });
 
   @override
@@ -38,5 +46,38 @@ class MealItem extends Equatable {
     carbohidratos,
     proteinas,
     kcal,
+    grasasSaturadas,
+    azucares,
+    sal,
   ];
+}
+
+/// Suma de un nutriente que no todos los alimentos indican: el total de los
+/// que lo tienen y cuántos no lo tienen.
+class PartialTotal extends Equatable {
+  final double total;
+  final int conDato;
+  final int sinDato;
+
+  const PartialTotal({this.total = 0, this.conDato = 0, this.sinDato = 0});
+
+  factory PartialTotal.of(Iterable<double?> valores) {
+    var total = 0.0;
+    var con = 0, sin = 0;
+    for (final v in valores) {
+      if (v == null) {
+        sin++;
+      } else {
+        total += v;
+        con++;
+      }
+    }
+    return PartialTotal(total: total, conDato: con, sinDato: sin);
+  }
+
+  /// Ningún alimento registrado indica el dato (pero hay alimentos).
+  bool get sinDatos => conDato == 0 && sinDato > 0;
+
+  @override
+  List<Object?> get props => [total, conDato, sinDato];
 }

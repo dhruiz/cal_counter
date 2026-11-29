@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/styles.dart';
 import '../../core/utils.dart';
+import '../../domain/entities/food.dart';
 import '../../domain/entities/purchase.dart';
 import '../../domain/services/category_guesser.dart';
 import '../../domain/services/money.dart';
+import 'content_field.dart';
 import 'food_widgets.dart';
 
 /// Resultado de [CartPriceSheet].
@@ -45,6 +47,11 @@ class CartPriceSheet extends StatefulWidget {
   /// Texto del artículo de la lista que se marcará, si es distinto del nombre.
   final String? marcaraItem;
   final bool fueraDeLista;
+
+  /// Ya se compró en otra tienda dentro de esta lista: se añade aparte como
+  /// compra de [tiendaActual].
+  final String? compradoEn;
+  final String? tiendaActual;
   final bool edicion;
 
   /// Si no es null, se pide también la tienda (fuera del modo carrito).
@@ -65,6 +72,8 @@ class CartPriceSheet extends StatefulWidget {
     this.yaEnCarrito = 0,
     this.marcaraItem,
     this.fueraDeLista = false,
+    this.compradoEn,
+    this.tiendaActual,
     this.edicion = false,
     this.tiendas,
     this.tiendaInicial,
@@ -174,6 +183,15 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
                   color: AppStyles.semaphOrange,
                   icon: Icons.playlist_add,
                   text: 'Este producto no está en tu lista de compra.',
+                ),
+              if (widget.compradoEn != null)
+                InfoBanner(
+                  color: AppStyles.semaphBlue,
+                  icon: Icons.storefront_outlined,
+                  text:
+                      'Ya lo compraste en ${widget.compradoEn}: se añade '
+                      'aparte como compra de '
+                      '${widget.tiendaActual ?? 'esta tienda'}.',
                 ),
               if (widget.marcaraItem != null)
                 InfoBanner(
@@ -314,7 +332,12 @@ class NewProductResult {
   final String marca;
   final String presentacion;
   final double? contenido;
+
+  /// Unidad del alimento ('g' o 'ml').
   final String unidad;
+
+  /// Unidad del contenido de la presentación (null = la del alimento).
+  final ContentUnit? unidadContenido;
   final int precioCent;
   final int unidades;
 
@@ -331,6 +354,7 @@ class NewProductResult {
     this.presentacion = '',
     this.contenido,
     this.unidad = 'g',
+    this.unidadContenido,
     required this.precioCent,
     required this.unidades,
     this.esAlimento = true,
@@ -364,10 +388,16 @@ class _NewProductSheetState extends State<NewProductSheet> {
   final _nameCtrl = TextEditingController();
   final _brandCtrl = TextEditingController();
   final _packCtrl = TextEditingController();
-  final _contentCtrl = TextEditingController();
+  final _content = ContentInput();
   final _priceCtrl = TextEditingController();
-  String _unidad = 'g';
   int _unidades = 1;
+
+  /// ml o L hacen el alimento en ml; g, kg o uds. lo dejan en g.
+  String get _unidadAlimento =>
+      _content.unidadBase == ContentUnit.ml ? 'ml' : 'g';
+
+  ContentUnit? get _unidadContenido =>
+      _content.unidadBase == ContentUnit.ud ? ContentUnit.ud : null;
 
   /// Elección del usuario (null = lo que sugiere el nombre).
   bool? _esAlimentoElegido;
@@ -377,15 +407,10 @@ class _NewProductSheetState extends State<NewProductSheet> {
 
   @override
   void dispose() {
-    for (final c in [
-      _nameCtrl,
-      _brandCtrl,
-      _packCtrl,
-      _contentCtrl,
-      _priceCtrl,
-    ]) {
+    for (final c in [_nameCtrl, _brandCtrl, _packCtrl, _priceCtrl]) {
       c.dispose();
     }
+    _content.dispose();
     super.dispose();
   }
 
@@ -404,8 +429,9 @@ class _NewProductSheetState extends State<NewProductSheet> {
         NewProductResult(
           nombre: '',
           presentacion: _packCtrl.text.trim(),
-          contenido: parseDecimal(_contentCtrl.text),
-          unidad: _unidad,
+          contenido: _content.contenido,
+          unidad: _unidadAlimento,
+          unidadContenido: _unidadContenido,
           precioCent: precio,
           unidades: _unidades,
           otraPresentacion: true,
@@ -420,8 +446,9 @@ class _NewProductSheetState extends State<NewProductSheet> {
         nombre: _nameCtrl.text.trim(),
         marca: _brandCtrl.text.trim(),
         presentacion: _packCtrl.text.trim(),
-        contenido: parseDecimal(_contentCtrl.text),
-        unidad: _unidad,
+        contenido: _content.contenido,
+        unidad: _unidadAlimento,
+        unidadContenido: _unidadContenido,
         precioCent: precio!,
         unidades: _unidades,
         esAlimento: _esAlimento,
@@ -507,28 +534,7 @@ class _NewProductSheetState extends State<NewProductSheet> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      controller: _contentCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(labelText: 'Contenido'),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: DropdownButton<String>(
-                      value: _unidad,
-                      items: const [
-                        DropdownMenuItem(value: 'g', child: Text('g')),
-                        DropdownMenuItem(value: 'ml', child: Text('ml')),
-                      ],
-                      onChanged: (v) => setState(() => _unidad = v ?? 'g'),
-                    ),
-                  ),
+                  Expanded(flex: 3, child: ContentField(input: _content)),
                 ],
               ),
               const SizedBox(height: 12),

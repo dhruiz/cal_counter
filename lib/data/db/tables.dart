@@ -108,6 +108,10 @@ class Presentaciones extends Table {
   BoolColumn get archivado => boolean().withDefault(const Constant(false))();
   TextColumn get creado => text()();
   TextColumn get actualizado => text()();
+  // v4: unidad del contenido. NULL = la del alimento (g o ml); 'ud' =
+  // unidades (cartón de 18 huevos).
+  TextColumn get unidad =>
+      text().nullable().check(unidad.isIn(['g', 'ml', 'ud']))();
 }
 
 /// Tiendas, con el formato aprendido de sus etiquetas de báscula (v2).
@@ -288,4 +292,10 @@ class ItemsComida extends Table {
   RealColumn get proteinas => real()();
   RealColumn get grasas => real()();
   RealColumn get carbohidratos => real()();
+  // v4: ya escalados, como los demás. NULL = el alimento no tenía el dato.
+  RealColumn get grasasSaturadas =>
+      real().nullable().check(grasasSaturadas.isBiggerOrEqualValue(0))();
+  RealColumn get azucares =>
+      real().nullable().check(azucares.isBiggerOrEqualValue(0))();
+  RealColumn get sal => real().nullable().check(sal.isBiggerOrEqualValue(0))();
 }

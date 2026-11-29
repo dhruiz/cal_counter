@@ -10,11 +10,11 @@ import '../../domain/repositories/food_repository.dart';
 import '../providers/foods_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
+import '../widgets/settings_action.dart';
 import 'barcode_scanner_view.dart';
 import 'food_detail_view.dart';
 import 'food_flows.dart';
 import 'food_form_view.dart';
-import 'settings_view.dart';
 
 /// Pestaña "Alimentos": el repertorio, núcleo de recetas, compras y
 /// calorías. Búsqueda por texto o código, filtros y pendientes de completar.
@@ -124,14 +124,7 @@ class _FoodsViewState extends ConsumerState<FoodsView> {
             icon: const Icon(Icons.qr_code_scanner),
             onPressed: _scan,
           ),
-          IconButton(
-            tooltip: 'Ajustes y datos',
-            icon: const Icon(Icons.settings),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const SettingsView()),
-            ),
-          ),
+          const SettingsAction(),
         ],
       ),
       body: Column(
