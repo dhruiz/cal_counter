@@ -98,12 +98,24 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
   static const _esperaMismoCodigo = Duration(milliseconds: 2500);
 
   String? _tienda;
-  bool _busy = false;
   String? _lastCode;
   DateTime? _lastAt;
 
   /// Alimentos dados de alta en esta compra (pendientes de completar).
   final Set<int> _nuevos = {};
+
+  /// Atendiendo un código o un artículo: no se aceptan otros códigos y la
+  /// cámara se pausa (no lee ni vibra mientras se escribe en la hoja).
+  bool _ocupado = false;
+  bool get _busy => _ocupado;
+  set _busy(bool v) {
+    if (v == _ocupado) return;
+    if (mounted) {
+      setState(() => _ocupado = v);
+    } else {
+      _ocupado = v;
+    }
+  }
 
   ShoppingItemsNotifier get _notifier =>
       ref.read(shoppingItemsProvider(widget.listaId).notifier);
@@ -171,6 +183,8 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
       return;
     }
     _busy = true;
+    // Vibra solo con los códigos que se atienden (no con los repetidos).
+    HapticFeedback.mediumImpact();
     try {
       if (isVariableMeasure(code)) {
         await _onScaleLabel(code);
@@ -734,6 +748,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                       widget.scannerBuilder?.call(context, _onCode) ??
                       BarcodeScannerPanel(
                         onCode: _onCode,
+                        activo: !_busy,
                         compacto: true,
                         instrucciones: 'Escanea cada producto al meterlo',
                       ),
