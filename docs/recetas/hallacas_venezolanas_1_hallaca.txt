@@ -1,0 +1,61 @@
+# Receta para importar en la app: Recetas → menú ⋮ → Importar desde archivo
+# (o copiar el texto y usar «Pegar texto»).
+# Es la receta de 100 hallacas con todas las cantidades divididas entre 100.
+# Fuente: https://recetas.elperiodico.com/receta-de-hallacas-venezolanas-65881.html
+
+RECETA: Hallacas venezolanas (1 hallaca)
+CATEGORÍA: Plato principal
+PORCIONES: 1
+TIEMPO: 4 h
+
+INGREDIENTES:
+- 40 gramos de carne de res (para el guiso)
+- 40 gramos de cochino (cerdo, para el guiso)
+- 7,5 ml de vino (1/100 de botella de 750 ml, para el guiso)
+- 15 gramos de papelón (para el guiso)
+- 1,5 gramos de alcaparras (para el guiso)
+- 1,2 gramos de harina de maíz (para el guiso)
+- 7,2 ml de aceite de onoto (unas 1½ cucharaditas, para el guiso)
+- 25 gramos de cebolla (para el guiso)
+- 18 gramos de ajoporro (para el guiso)
+- 9 gramos de cebollín (para el guiso)
+- 3 gramos de pimentón rojo (para el guiso)
+- 3 gramos de pimentón verde (para el guiso)
+- 0,12 ajíes dulces (para el guiso)
+- Vinagre al gusto (para el guiso)
+- 0,04 pastillas de caldo (para el guiso)
+- Condimentos al gusto (sal, pimienta, cilantro, perejil, entre otros; para el guiso)
+- 7,2 ml de aceite (unas 1½ cucharaditas, para la masa)
+- 0,09 cucharadas de semillas de onoto (soperas, para la masa)
+- 90 gramos de harina de maíz precocida (para la masa)
+- 120 ml de agua (para la masa)
+- 0,24 pimentones (cortados en tiritas, para adornar)
+- 1 aceituna rellena (para adornar)
+- 0,12 cebollas (en ruedas, para adornar) (opcional)
+- 4 gramos de uvas pasas (para adornar)
+- 45 gramos de pollo (hervido y desmechado, para adornar)
+- 14,4 ml de aceite (unas 3 cucharaditas, para armar)
+- 0,09 cucharadas de semillas de onoto (soperas, para armar)
+- 90 gramos de hojas de plátano (asadas y limpias, para armar)
+
+PREPARACIÓN:
+1. Toda hallaca comienza por la preparación del guiso. Para ello, corta la carne de res y la de cerdo en porciones grandes.
+2. Pica el ají dulce, los pimentones, los ajoporros y las cebollas del guiso en pequeños cubitos. Aprovecha también para picar las hierbas que utilices opcionalmente, como el perejil y el cilantro.
+3. Pon a sofreír la cebolla, las alcaparras, el ají dulce, el pimentón y el ajoporro en una olla muy grande. Agrega las carnes del guiso, así como el papelón, el vinagre y el vino, y pon todo a hervir en agua durante al menos unas 2 horas para que los sabores se concentren bien. Salpimienta al gusto. Cuando la cocción esté acabando, mezcla la harina de maíz con agua y viértela en la preparación para que espese.
+4. Mientras se termina de cocinar el guiso, prepara la masa de las hallacas con harina de maíz. Mezcla el aceite y las semillas de onoto (achote) en una olla, calienta, cuela y reserva. Vierte el agua en una olla y añade la harina de maíz, así como el aceite con el onoto. Amasa muy bien hasta que la masa quede uniforme, suave y con buen color.
+5. Una vez tengas listos el guiso y la masa, ¡es hora de armar las hallacas! Toma una hoja de plátano grande y esparce en ella una cucharadita de aceite de onoto. Ahora, extiende una bolita de la masa de la hallaca hasta que te quede delgada. El grosor de la hallaca depende del gusto de cada persona, pero te recomendamos que no queden tan gruesas o el sabor del relleno se perderá.
+6. Agrega los ingredientes. Primero, añade el guiso y, luego, decora tu hallaca con las aceitunas, las pasas, la cebolla, el pimentón y la gallina ya hervida y desmechada.
+7. Cierra cada hallaca doblando la hoja de plátano por la mitad de forma horizontal y, posteriormente, dobla una segunda vez con la hoja que sobre. Toma los extremos verticales de la hoja y dóblalos sobre la hallaca. Envuelve la hallaca con otras hojas de plátano más pequeñas para reforzarla.
+8. Amarra las hallacas haciendo un nudo con forma de cuadrícula.
+9. En una olla grande, pon a cocinar las hallacas venezolanas por unos 40 minutos aproximadamente. Sácalas, déjalas reposar unos 10 minutos y disfruta.
+
+NOTAS:
+Cantidades de la receta original de 100 hallacas divididas entre 100. Supuestos para pasar a ml: 1 botella de vino = 750 ml y 1 taza = 240 ml.
+Peso final: el de una hallaca cocida sin las hojas (o el de las 100 dividido entre 100).
+Dificultad media · Coste medio · Recetas para Navidad · Recetas venezolanas.
+Utensilios: sartén, olla y cuerda de algodón.
+Trucos de la receta original:
+- Si prefieres, también puedes añadir ajo al guiso.
+- Lava las hojas de plátano antes de usarlas.
+- Guarda las hallacas restantes en el congelador y, antes de consumirlas, descongélalas en agua hirviendo unos 20 minutos.
+Fuente: recetas.elperiodico.com/receta-de-hallacas-venezolanas-65881.html
