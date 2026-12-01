@@ -3,13 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/styles.dart';
+import '../../core/utils.dart';
 import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
+import '../../domain/errors/domain_errors.dart';
 import '../../domain/services/ingredient_matcher.dart';
 import '../../domain/services/ingredient_text.dart';
+import '../../domain/services/money.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
+import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/recipe_nutrition_card.dart';
 import 'cook_mode_view.dart';
@@ -393,23 +397,159 @@ String _texto(RecipeIngredient ing, Map<int, Food> alimentos, double factor) {
 
 /// Escala de la receta: por raciones si se conocen, si no por factor
 /// (×½, ×1, ×1½, ×2...). Las cantidades, la lista de compra y el modo
-/// cocina la usan.
+/// cocina la usan. Tocando la etiqueta se escribe el número directamente, y
+/// con una escala distinta de la original se puede guardar como receta
+/// nueva.
 class _ScaleControl extends ConsumerWidget {
   final Recipe receta;
   final double factor;
 
   const _ScaleControl({required this.receta, required this.factor});
 
+  int? get _porciones {
+    final p = receta.porciones;
+    return p != null && p > 0 ? p : null;
+  }
+
+  /// Raciones con la escala actual (null si la receta no las indica).
+  int? get _raciones {
+    final p = _porciones;
+    return p == null ? null : (factor * p).round();
+  }
+
+  static String _racionesTexto(int n) => '$n ${n == 1 ? 'ración' : 'raciones'}';
+
+  /// Escribe las raciones (o el factor, si la receta no tiene raciones).
+  Future<void> _escribir(BuildContext context, WidgetRef ref) async {
+    final porciones = _porciones;
+    final actual = porciones == null ? formatQuantity(factor) : '${_raciones!}';
+    final valor = await showDialog<double>(
+      context: context,
+      builder: (_) => DialogControllers(
+        iniciales: [actual],
+        builder: (ctx, c) {
+          void aplicar() {
+            final texto = c[0].text.trim();
+            final v = porciones == null
+                ? parseDecimal(texto)
+                : int.tryParse(texto)?.toDouble();
+            if (v != null && v > 0) Navigator.pop(ctx, v);
+          }
+
+          return AlertDialog(
+            title: Text(porciones == null ? 'Escala' : 'Cantidades para'),
+            content: TextField(
+              key: const Key('escala_valor'),
+              controller: c[0],
+              autofocus: true,
+              keyboardType: porciones == null
+                  ? const TextInputType.numberWithOptions(decimal: true)
+                  : TextInputType.number,
+              inputFormatters: [
+                porciones == null
+                    ? AppUtils.decimalInputFormatter
+                    : FilteringTextInputFormatter.digitsOnly,
+              ],
+              decoration: InputDecoration(
+                labelText: porciones == null ? 'Multiplicar por' : 'Raciones',
+                prefixText: porciones == null ? '×' : null,
+                helperText: porciones == null
+                    ? null
+                    : 'La receta original es para '
+                          '${_racionesTexto(porciones)}.',
+              ),
+              onSubmitted: (_) => aplicar(),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(onPressed: aplicar, child: const Text('Aplicar')),
+            ],
+          );
+        },
+      ),
+    );
+    if (valor == null) return;
+    ref.read(recipeScaleProvider(receta.id!).notifier).state = porciones == null
+        ? valor
+        : valor / porciones;
+  }
+
+  /// Guarda la receta con la escala actual como una receta aparte y la abre.
+  Future<void> _guardarCopia(BuildContext context, WidgetRef ref) async {
+    final raciones = _raciones;
+    final escala = raciones == null
+        ? '×${formatQuantity(factor)}'
+        : _racionesTexto(raciones);
+    final nombre = await showDialog<String>(
+      context: context,
+      builder: (_) => DialogControllers(
+        iniciales: ['${receta.nombre} ($escala)'],
+        builder: (ctx, c) {
+          void guardar() {
+            final n = c[0].text.trim();
+            if (n.isNotEmpty) Navigator.pop(ctx, n);
+          }
+
+          return AlertDialog(
+            title: const Text('Guardar como receta nueva'),
+            content: TextField(
+              key: const Key('nombre_copia'),
+              controller: c[0],
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: 'Nombre',
+                helperText:
+                    'Una receta aparte con las cantidades para $escala. '
+                    'La original no cambia.',
+                helperMaxLines: 3,
+              ),
+              onSubmitted: (_) => guardar(),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(onPressed: guardar, child: const Text('Guardar')),
+            ],
+          );
+        },
+      ),
+    );
+    if (nombre == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      final id = await ref.read(saveScaledRecipeCopyProvider)(
+        receta,
+        factor: factor,
+        nombre: nombre,
+      );
+      messenger.showSnackBar(
+        SnackBar(content: Text('Receta «$nombre» guardada')),
+      );
+      navigator.pushReplacement(
+        MaterialPageRoute(builder: (_) => RecipeDetailView(recipeId: id)),
+      );
+    } on ValidationException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.mensaje)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(recipeScaleProvider(receta.id!).notifier);
-    final porciones = receta.porciones;
+    final porciones = _porciones;
     final String etiqueta;
     final double? menos;
     final double mas;
-    if (porciones != null && porciones > 0) {
-      final n = (factor * porciones).round();
-      etiqueta = '$n ${n == 1 ? 'ración' : 'raciones'}';
+    if (porciones != null) {
+      final n = _raciones!;
+      etiqueta = _racionesTexto(n);
       menos = n > 1 ? (n - 1) / porciones : null;
       mas = (n + 1) / porciones;
     } else {
@@ -430,17 +570,32 @@ class _ScaleControl extends ConsumerWidget {
             icon: const Icon(Icons.remove_circle_outline),
             onPressed: menos == null ? null : () => notifier.state = menos!,
           ),
-          Text(etiqueta, key: const Key('escala_receta')),
+          Tooltip(
+            message: porciones == null
+                ? 'Escribir la escala'
+                : 'Escribir las raciones',
+            child: TextButton(
+              onPressed: () => _escribir(context, ref),
+              child: Text(etiqueta, key: const Key('escala_receta')),
+            ),
+          ),
           IconButton(
             tooltip: 'Más',
             icon: const Icon(Icons.add_circle_outline),
             onPressed: () => notifier.state = mas,
           ),
-          if (factor != 1)
+          if (factor != 1) ...[
             TextButton(
               onPressed: () => notifier.state = 1,
               child: const Text('Original'),
             ),
+            TextButton.icon(
+              key: const Key('guardar_escalada'),
+              onPressed: () => _guardarCopia(context, ref),
+              icon: const Icon(Icons.save_as_outlined),
+              label: const Text('Guardar como receta nueva'),
+            ),
+          ],
         ],
       ),
     );

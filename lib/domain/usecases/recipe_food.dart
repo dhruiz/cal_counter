@@ -8,6 +8,7 @@ import '../repositories/transaction_runner.dart';
 import '../services/ingredient_matcher.dart';
 import '../services/nutrition_calculator.dart';
 import '../services/quantity_parser.dart';
+import '../services/recipe_scaling.dart';
 
 /// Propuesta de vínculo para una línea de ingrediente.
 class IngredientLinkSuggestion {
@@ -401,6 +402,59 @@ class SaveRecipe {
     });
     await sync();
     return id;
+  }
+}
+
+/// Guarda como receta nueva la receta escalada (×[factor]): cantidades,
+/// textos de los ingredientes y peso final multiplicados (`scaleRecipe`),
+/// con [nombre] (único, lo comprueba `SaveRecipe`) y sin historial: ni
+/// favorita ni última preparación. La original no cambia. Su alimento
+/// («Nombre · Receta») lo crea `SaveRecipe`. Devuelve el id nuevo.
+class SaveScaledRecipeCopy {
+  final FoodRepository foods;
+  final SaveRecipe save;
+
+  SaveScaledRecipeCopy(this.foods, this.save);
+
+  Future<int> call(
+    Recipe receta, {
+    required double factor,
+    required String nombre,
+  }) async {
+    if (!(factor > 0) || factor.isInfinite) {
+      throw const ValidationException('La escala debe ser mayor que 0.');
+    }
+    final alimentos = await foods.getFoodsByIds({
+      for (final i in receta.ingredientes)
+        if (i.alimentoId != null) i.alimentoId!,
+    });
+    final escalada = scaleRecipe(
+      receta,
+      factor,
+      nombres: {for (final e in alimentos.entries) e.key: e.value.nombre},
+    );
+    return save(
+      Recipe(
+        nombre: nombre,
+        categoria: receta.categoria,
+        porciones: escalada.porciones,
+        tiempoMin: receta.tiempoMin,
+        ingredientes: [
+          for (final i in escalada.ingredientes)
+            RecipeIngredient(
+              texto: i.texto,
+              alimentoId: i.alimentoId,
+              cantidad: i.cantidad,
+              unidad: i.unidad,
+              opcional: i.opcional,
+              nota: i.nota,
+            ),
+        ],
+        elaboracion: receta.elaboracion,
+        notas: receta.notas,
+        pesoFinalG: escalada.pesoFinalG,
+      ),
+    );
   }
 }
 
