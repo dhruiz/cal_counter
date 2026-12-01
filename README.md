@@ -36,7 +36,7 @@ Cuatro pestañas (`MainShell`, `NavigationBar` + `IndexedStack`):
 
 **Ajustes**: el engranaje del AppBar de cada pestaña (`SettingsAction`) abre un menú con:
 
-- **Guía de uso** (`UserGuideView`): todas las funciones de cada pantalla, con un índice que lleva al título de cada apartado y un botón para volver al índice. El contenido está en `user_guide_content.dart` (secciones → temas → puntos «acción: explicación»); los símbolos que Roboto no incluye (⋮, ⚙, ↑, →, ⚠, ✕) se dibujan con el icono de la app.
+- **Guía de uso** (`UserGuideView`): todas las funciones de cada pantalla, con un índice que lleva al título de cada apartado y un botón para volver al índice. El contenido está en `user_guide_content.dart` (secciones → temas → puntos «acción: explicación»); los símbolos que Roboto no incluye (⋮, ⚙, ↑, →, ⚠, ✕) se dibujan con el icono de la app. Para replicarla en otro proyecto: [`docs/PROMPT_GUIA_DE_USO.md`](docs/PROMPT_GUIA_DE_USO.md).
 - **Datos y respaldos**: compartir el repertorio, respaldo completo, TSV, importar `.db` antiguos y añadir la lista de frutas y verduras.
 - **Categorías y pasillos**: crear, renombrar, borrar y ordenar las categorías arrastrando; orden general u orden propio de cada tienda.
 - **Recipientes de cocina**: ollas y sartenes con su peso en vacío.
