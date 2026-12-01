@@ -5,19 +5,24 @@ import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/user_settings.dart';
 import '../providers/settings_provider.dart';
-import '../providers/theme_provider.dart';
-import 'categories_view.dart';
-import 'cooking_pots_view.dart';
-import 'data_view.dart';
+import '../widgets/form_scroll.dart';
 
-class SettingsView extends ConsumerStatefulWidget {
-  const SettingsView({super.key});
+/// Ajustes → Datos personales: peso, altura, edad, % de grasa, sexo,
+/// actividad y objetivo de peso (calculan las kcal objetivo) y los objetivos
+/// de macronutrientes.
+class PersonalDataView extends ConsumerStatefulWidget {
+  const PersonalDataView({super.key});
+
+  static Future<void> open(BuildContext context) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const PersonalDataView()),
+  );
 
   @override
-  ConsumerState<SettingsView> createState() => _SettingsViewState();
+  ConsumerState<PersonalDataView> createState() => _PersonalDataViewState();
 }
 
-class _SettingsViewState extends ConsumerState<SettingsView> {
+class _PersonalDataViewState extends ConsumerState<PersonalDataView> {
   final _formKey = GlobalKey<FormState>();
 
   // Existing controllers
@@ -137,178 +142,127 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   }
 
   void _save() {
-    if (_formKey.currentState!.validate()) {
-      final newSettings = UserSettings(
-        weightKg: _decimal(_weightController)!,
-        kcalTarget: int.parse(_kcalController.text),
-        proteinsPerKg: _decimal(_proteinsController)!,
-        fatsPerKg: _decimal(_fatsController)!,
-        tolerancePercent: int.parse(_toleranceController.text),
-        bodyFatPercent: _decimal(_bodyFatController),
-        heightCm: _decimal(_heightController)!,
-        age: int.parse(_ageController.text),
-        sex: _selectedSex,
-        activityFactor: _selectedActivity,
-        goal: _selectedGoal,
-        adjustmentPercent: int.tryParse(_adjustmentController.text) ?? 0,
-      );
-
-      ref.read(settingsProvider.notifier).updateSettings(newSettings);
-      Navigator.pop(context);
+    if (!_formKey.currentState!.validate()) {
+      // Lleva a la vista el primer campo con error.
+      revealFirstFormError(_formKey);
+      return;
     }
+    final newSettings = UserSettings(
+      weightKg: _decimal(_weightController)!,
+      kcalTarget: int.parse(_kcalController.text),
+      proteinsPerKg: _decimal(_proteinsController)!,
+      fatsPerKg: _decimal(_fatsController)!,
+      tolerancePercent: int.parse(_toleranceController.text),
+      bodyFatPercent: _decimal(_bodyFatController),
+      heightCm: _decimal(_heightController)!,
+      age: int.parse(_ageController.text),
+      sex: _selectedSex,
+      activityFactor: _selectedActivity,
+      goal: _selectedGoal,
+      adjustmentPercent: int.tryParse(_adjustmentController.text) ?? 0,
+    );
+
+    ref.read(settingsProvider.notifier).updateSettings(newSettings);
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeProvider);
-    // Con "seguir al sistema" el interruptor refleja el tema que se ve.
-    final isDarkMode = ThemeNotifier.isDarkFor(
-      themeMode,
-      MediaQuery.platformBrightnessOf(context),
-    );
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Configuración'),
+        title: const Text('Datos personales'),
         backgroundColor: AppStyles.primary,
         foregroundColor: Colors.white,
-        actions: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(isDarkMode ? Icons.dark_mode : Icons.light_mode, size: 20),
-              Switch(
-                value: isDarkMode,
-                onChanged: (value) {
-                  ref.read(themeProvider.notifier).setDark(value);
-                },
-                activeThumbColor: Colors.white,
-              ),
-            ],
-          ),
-        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(AppStyles.paddingMedium),
         child: Form(
           key: _formKey,
-          child: ListView(
-            children: [
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.import_export),
-                  title: const Text('Datos y respaldos'),
-                  subtitle: const Text(
-                    'Compartir repertorio, respaldo completo, importar',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const DataView()),
-                  ),
+          // SingleChildScrollView (no ListView): así se validan también los
+          // campos que no están en pantalla.
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildSectionTitle('Tus datos'),
+                _buildTextField(
+                  controller: _weightController,
+                  label: 'Peso (kg)',
+                  isDecimal: true,
+                  onValueChanged: _recalculateTDEE,
                 ),
-              ),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.category_outlined),
-                  title: const Text('Categorías y pasillos'),
-                  subtitle: const Text(
-                    'Secciones del súper y orden de recorrido por tienda',
+                _buildTextField(
+                  controller: _heightController,
+                  label: 'Altura (cm)',
+                  isDecimal: true,
+                  onValueChanged: _recalculateTDEE,
+                ),
+                _buildTextField(
+                  controller: _ageController,
+                  label: 'Edad (años)',
+                  isDecimal: false,
+                  onValueChanged: _recalculateTDEE,
+                ),
+                _buildTextField(
+                  controller: _bodyFatController,
+                  label: '% Grasa Corporal (opcional)',
+                  isDecimal: true,
+                  isRequired: false,
+                  isBodyFat: true,
+                  onValueChanged: _recalculateTDEE,
+                ),
+                const SizedBox(height: AppStyles.paddingSmall),
+
+                // Sex selector
+                _buildSexSelector(),
+                const SizedBox(height: AppStyles.paddingSmall),
+
+                // Activity factor dropdown
+                _buildActivityDropdown(),
+                const SizedBox(height: AppStyles.paddingMedium),
+
+                // Weight goal selector (recálculo automático de TDEE)
+                _buildGoalSelector(),
+                const SizedBox(height: AppStyles.paddingLarge),
+
+                _buildSectionTitle('Objetivos'),
+                _buildTextField(
+                  controller: _kcalController,
+                  label: 'Kcal Objetivo',
+                  isDecimal: false,
+                ),
+                _buildTextField(
+                  controller: _proteinsController,
+                  label: 'Proteínas (g/kg)',
+                  isDecimal: true,
+                ),
+                _buildTextField(
+                  controller: _fatsController,
+                  label: 'Grasas (g/kg)',
+                  isDecimal: true,
+                ),
+                _buildTextField(
+                  controller: _toleranceController,
+                  label: 'Tolerancia (%)',
+                  isDecimal: false,
+                  isTolerance: true,
+                ),
+
+                const SizedBox(height: AppStyles.paddingLarge),
+                _buildCalculatedValues(),
+
+                const SizedBox(height: AppStyles.paddingLarge),
+                ElevatedButton(
+                  onPressed: _save,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppStyles.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => CategoriesView.open(context),
+                  child: const Text('Aceptar', style: TextStyle(fontSize: 18)),
                 ),
-              ),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.soup_kitchen_outlined),
-                  title: const Text('Recipientes de cocina'),
-                  subtitle: const Text(
-                    'Ollas y sartenes con su peso en vacío, para descontarlas '
-                    'al pesar lo que cocinas',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => CookingPotsView.open(context),
-                ),
-              ),
-              _buildSectionTitle('Datos Personales'),
-              _buildTextField(
-                controller: _weightController,
-                label: 'Peso (kg)',
-                isDecimal: true,
-                onValueChanged: _recalculateTDEE,
-              ),
-              _buildTextField(
-                controller: _heightController,
-                label: 'Altura (cm)',
-                isDecimal: true,
-                onValueChanged: _recalculateTDEE,
-              ),
-              _buildTextField(
-                controller: _ageController,
-                label: 'Edad (años)',
-                isDecimal: false,
-                onValueChanged: _recalculateTDEE,
-              ),
-              _buildTextField(
-                controller: _bodyFatController,
-                label: '% Grasa Corporal (opcional)',
-                isDecimal: true,
-                isRequired: false,
-                isBodyFat: true,
-                onValueChanged: _recalculateTDEE,
-              ),
-              const SizedBox(height: AppStyles.paddingSmall),
-
-              // Sex selector
-              _buildSexSelector(),
-              const SizedBox(height: AppStyles.paddingSmall),
-
-              // Activity factor dropdown
-              _buildActivityDropdown(),
-              const SizedBox(height: AppStyles.paddingMedium),
-
-              // Weight goal selector (recálculo automático de TDEE)
-              _buildGoalSelector(),
-              const SizedBox(height: AppStyles.paddingLarge),
-
-              _buildSectionTitle('Objetivos'),
-              _buildTextField(
-                controller: _kcalController,
-                label: 'Kcal Objetivo',
-                isDecimal: false,
-              ),
-              _buildTextField(
-                controller: _proteinsController,
-                label: 'Proteínas (g/kg)',
-                isDecimal: true,
-              ),
-              _buildTextField(
-                controller: _fatsController,
-                label: 'Grasas (g/kg)',
-                isDecimal: true,
-              ),
-              _buildTextField(
-                controller: _toleranceController,
-                label: 'Tolerancia (%)',
-                isDecimal: false,
-                isTolerance: true,
-              ),
-
-              const SizedBox(height: AppStyles.paddingLarge),
-              _buildCalculatedValues(),
-
-              const SizedBox(height: AppStyles.paddingLarge),
-              ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppStyles.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: const Text('Aceptar', style: TextStyle(fontSize: 18)),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -377,6 +331,8 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
   Widget _buildActivityDropdown() {
     return DropdownButtonFormField<double>(
       initialValue: _selectedActivity,
+      // Ocupa el ancho del campo y recorta el texto en pantallas estrechas.
+      isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Factor de Actividad',
         border: OutlineInputBorder(),
@@ -569,7 +525,10 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodyLarge),
+          Flexible(
+            child: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+          ),
+          const SizedBox(width: 8),
           Text(
             value,
             style: Theme.of(
