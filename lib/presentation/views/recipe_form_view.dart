@@ -8,7 +8,9 @@ import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/errors/domain_errors.dart';
 import '../../domain/services/ingredient_matcher.dart';
+import '../../domain/services/ingredient_text.dart';
 import '../../domain/services/money.dart';
+import '../../domain/services/recipe_scaling.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/final_weight_dialog.dart';
 import '../widgets/food_widgets.dart';
@@ -199,15 +201,69 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
     );
   }
 
+  /// Al cambiar las porciones de una receta guardada: true = ajustar las
+  /// cantidades, false = solo cambiar el número, null = cancelar.
+  Future<bool?> _preguntarAjuste(int antes, int ahora) {
+    final porciones = '$ahora ${ahora == 1 ? 'porción' : 'porciones'}';
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Ajustar las cantidades?'),
+        content: Text(
+          'Has cambiado las porciones de $antes a $ahora. ¿Ajusto también '
+          'las cantidades de los ingredientes y el peso final '
+          '(×${formatQuantity(ahora / antes)})?\n\n'
+          'Si solo cambias el número, los mismos ingredientes se reparten '
+          'entre $porciones y cambia lo que aporta cada una.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Solo cambiar el número'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ajustar cantidades'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       // Lleva a la vista el primer campo que falta (de arriba abajo).
       await revealFirstFormError(_formKey);
       return;
     }
+    var receta = _recipe();
+    final antes = widget.recipe?.porciones;
+    final ahora = receta.porciones;
+    if (antes != null &&
+        antes > 0 &&
+        ahora != null &&
+        ahora > 0 &&
+        ahora != antes) {
+      final ajustar = await _preguntarAjuste(antes, ahora);
+      if (ajustar == null || !mounted) return;
+      if (ajustar) {
+        // No se toca el formulario: si el guardado falla, se vuelve a
+        // preguntar sobre las cantidades sin escalar.
+        receta = scaleRecipe(
+          receta,
+          ahora / antes,
+          nombres: {for (final e in _foods.entries) e.key: e.value.nombre},
+          porciones: ahora,
+        );
+      }
+    }
     setState(() => _saving = true);
     try {
-      final id = await ref.read(recipesProvider.notifier).save(_recipe());
+      final id = await ref.read(recipesProvider.notifier).save(receta);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,

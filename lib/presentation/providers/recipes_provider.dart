@@ -45,6 +45,13 @@ final saveRecipeProvider = Provider<SaveRecipe>(
   ),
 );
 
+final saveScaledRecipeCopyProvider = Provider<SaveScaledRecipeCopy>(
+  (ref) => SaveScaledRecipeCopy(
+    ref.watch(foodRepositoryProvider),
+    ref.watch(saveRecipeProvider),
+  ),
+);
+
 final setRecipeFinalWeightProvider = Provider<SetRecipeFinalWeight>(
   (ref) => SetRecipeFinalWeight(
     ref.watch(recipeRepositoryProvider),
