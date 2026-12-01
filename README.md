@@ -34,10 +34,14 @@ Cuatro pestañas (`MainShell`, `NavigationBar` + `IndexedStack`):
 | **Recetas** | Cada receta es **un alimento más** («Nombre · Receta», por 100 g) que se mantiene al día solo y se apunta en Calorías por gramos. Ingredientes elegidos **desde el buscador** (como en el contador) con su cantidad; **peso final** al terminar (descontando la olla) para una tabla exacta, o **aproximada** con aviso mientras falte; **escalar raciones** y llevarlas a la lista de compra como mínimo; **ideas** («Sugiéreme algo», ordenar por lo que hace tiempo que no preparas, filtrar por categoría); búsqueda por los ingredientes que tienes; modo cocina; importar desde texto/plantilla/JSON/CSV. |
 | **Compras** | Listas de compra con precio de referencia y **agrupadas por pasillos** (orden general o el de una tienda), cantidades **mínimas** de las recetas con el envase que las cubre, **modo carrito** con o sin lista (escanear lo que metes en el carrito con total en vivo **por tienda**, incluidas las **etiquetas de báscula** de los frescos al peso), artículos que **no son alimentos** (limpieza, higiene...) con su historial, e historial de precios exportable con el **gasto por categoría**. |
 
-**Ajustes**:
+**Ajustes**: el engranaje del AppBar de cada pestaña (`SettingsAction`) abre un menú con:
 
+- **Guía de uso** (`UserGuideView`): todas las funciones de cada pantalla, con un índice que lleva al título de cada apartado y un botón para volver al índice. El contenido está en `user_guide_content.dart` (secciones → temas → puntos «acción: explicación»); los símbolos que Roboto no incluye (⋮, ⚙, ↑, →, ⚠, ✕) se dibujan con el icono de la app.
 - **Datos y respaldos**: compartir el repertorio, respaldo completo, TSV, importar `.db` antiguos y añadir la lista de frutas y verduras.
 - **Categorías y pasillos**: crear, renombrar, borrar y ordenar las categorías arrastrando; orden general u orden propio de cada tienda.
+- **Recipientes de cocina**: ollas y sartenes con su peso en vacío.
+- **Datos personales** (`PersonalDataView`): datos para el TDEE y objetivos de macronutrientes.
+- **Tema oscuro**: casilla para activarlo o desactivarlo.
 
 ---
 
@@ -309,7 +313,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - `grasas = peso × g/kg`
   - **carbohidratos = residuo calórico**: `(kcalObjetivo − (proteinas·4 + grasas·9)) / 4`, nunca negativo
   - Una sola implementación: getters `proteinsRequired`, `fatsRequired` y `carbsRequired` de `UserSettings`.
-- **TDEE** (`SettingsView`):
+- **TDEE** (`PersonalDataView`, Ajustes → Datos personales):
   - Con % de grasa corporal válido: **Katch-McArdle**, `TMB = 370 + 21,6 × masa magra` (el sexo no interviene y su selector se deshabilita).
   - Si no: **Mifflin-St Jeor**, `10·peso + 6,25·altura − 5·edad + (5 | −161)`.
   - `TDEE = TMB × factor de actividad`.
@@ -389,6 +393,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - `add_food_popup_test.dart`: "Nueva comida" no reutiliza un `Comida_N` existente y la cantidad acepta coma decimal.
   - `recipes_v3_widget_test.dart`: peso final con olla guardada, aviso de tabla aproximada en el contador, escala de raciones hasta la lista de compra e ideas (sugerir, «La he preparado hoy», ordenar).
   - `non_food_widget_test.dart`: filtro «No alimentarios», fuera del contador y alta sin tabla nutricional.
+  - `user_guide_widget_test.dart`: menú del engranaje (abre cada pantalla y cambia el tema), contenido de la guía (identificadores únicos y símbolos con icono) y cada apartado del índice lleva su título arriba; el botón ↑ vuelve al índice.
   - `recipe_scaling_widget_test.dart`: cambiar las porciones en el formulario (ajustar cantidades, solo el número o cancelar), escribir las raciones en el detalle y «Guardar como receta nueva» (y con un nombre repetido).
   - `recipes_fixes_widget_test.dart`: el formulario de recetas lleva al campo que falta, recipientes de cocina (gestión, elección al cocinar y descuento), peso final con olla desde el formulario y ficha del alimento de una receta.
   - `shopping_fixes_widget_test.dart`: contenido en unidades, modo carrito sin lista, aviso «Añadir precio», totales por tienda en la lista y en el carrito, y borrado en el historial de precios.
