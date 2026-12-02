@@ -480,11 +480,13 @@ const List<GuideSection> guiaDeUso = [
                 'la lista de compra, con la marca «Ignorado en el cálculo».',
           ),
           GuideItem(
-            'Cantidades para...',
-            'Escala la receta solo para verla: «−» y «+», o toca el número '
-                'para escribir las raciones. «Original» vuelve a la receta tal '
-                'cual. Lo usan el modo cocina, la lista de compra y el peso '
-                'final; la receta guardada no cambia.',
+            '¿Para cuántas raciones?',
+            'El recuadro resaltado de arriba escala la receta solo para verla: '
+                '«−» y «+», o toca el número para escribir las raciones (si la '
+                'receta no indica raciones, multiplica: ×½, ×2...). «Original» '
+                'vuelve a la receta tal cual. Lo usan los ingredientes, el modo '
+                'cocina, la lista de compra y el peso final; la receta guardada '
+                'no cambia.',
           ),
           GuideItem(
             'Guardar como receta nueva',
@@ -502,7 +504,12 @@ const List<GuideSection> guiaDeUso = [
             'Marca qué necesitas y elige la lista: cada ingrediente entra con '
                 'su cantidad (escalada) como mínimo y el envase que la cubre.',
           ),
-          GuideItem('Cocinar', 'Abre el modo cocina con la escala elegida.'),
+          GuideItem(
+            'Cocinar',
+            'Pregunta primero cuántas raciones vas a preparar (parte de las '
+                'que estés viendo), después el recipiente y abre el modo '
+                'cocina con esas cantidades.',
+          ),
         ],
       ),
       GuideTopic(
@@ -616,10 +623,16 @@ const List<GuideSection> guiaDeUso = [
         titulo: 'Modo cocina',
         puntos: [
           GuideItem(
+            '¿Cuántas raciones?',
+            'Es lo primero al pulsar «Cocinar»: si vas a cocinar para más o '
+                'menos personas, cambia el número y las cantidades se ajustan. '
+                'La receta guardada no cambia y, al volver, sigue con esas '
+                'raciones.',
+          ),
+          GuideItem(
             'Recipiente',
-            'Al pulsar «Cocinar» eliges en qué recipiente guardado vas a '
-                'cocinar, pesas uno nuevo o ninguno; al final se descuenta '
-                'solo.',
+            'Después eliges en qué recipiente guardado vas a cocinar, pesas '
+                'uno nuevo o ninguno; al final se descuenta solo.',
           ),
           GuideItem(
             'Datos que faltan',

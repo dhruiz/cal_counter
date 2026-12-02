@@ -103,7 +103,13 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.widgetWithText(TextButton, 'Introducir'));
+    // Debajo del recuadro de las raciones; al centro, lejos del botón
+    // «Cocinar».
+    final introducir = find.widgetWithText(TextButton, 'Introducir');
+    await tester.scrollUntilVisible(introducir, 200);
+    Scrollable.ensureVisible(tester.element(introducir), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(introducir);
     await tester.pumpAndSettle();
     expect(find.text('Peso final'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('peso_total')), '1500');
@@ -161,13 +167,13 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, RecipeDetailView(recipeId: recetaId));
-    await tester.scrollUntilVisible(find.text('200 g de arroz redondo'), 200);
+    // Las raciones se ven sin desplazarse.
+    expect(find.text('¿Para cuántas raciones?'), findsOneWidget);
     expect(find.text('2 raciones'), findsOneWidget);
-    expect(find.text('200 g de arroz redondo'), findsOneWidget);
     await tester.tap(find.byTooltip('Más'));
     await tester.pumpAndSettle();
     expect(find.text('3 raciones'), findsOneWidget);
-    expect(find.text('300 g de arroz redondo'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('300 g de arroz redondo'), 200);
 
     await tester.scrollUntilVisible(
       find.text('Añadir a la lista de compra'),

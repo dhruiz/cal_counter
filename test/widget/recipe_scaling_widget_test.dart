@@ -7,7 +7,9 @@ import 'package:cal_counter/domain/entities/nutrition_facts.dart';
 import 'package:cal_counter/domain/entities/recipe.dart';
 import 'package:cal_counter/domain/usecases/recipe_food.dart';
 import 'package:cal_counter/presentation/providers/data_provider.dart';
+import 'package:cal_counter/presentation/views/cook_mode_view.dart';
 import 'package:cal_counter/presentation/views/recipe_detail_view.dart';
+import 'package:cal_counter/presentation/widgets/recipe_scale_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,14 +72,14 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> pumpDetail(WidgetTester tester) async {
+  Future<void> pumpDetail(WidgetTester tester, {int? id}) async {
     tester.view.physicalSize = const Size(393 * 3, 851 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(home: RecipeDetailView(recipeId: recetaId)),
+        child: MaterialApp(home: RecipeDetailView(recipeId: id ?? recetaId)),
       ),
     );
     await tester.pumpAndSettle();
@@ -126,7 +128,7 @@ void main() {
     expect(r.ingredientes.first.cantidad, 100);
     expect(r.ingredientes.first.alimentoId, arrozId);
     // Vuelve al detalle, ya con la receta escalada.
-    expect(find.text('1 porción'), findsOneWidget);
+    expect(find.text('1 ración'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('100 g de arroz redondo'), 200);
     // También sale en lo que falta para el cálculo (está sin vincular).
     expect(find.text('500 g de tomate'), findsWidgets);
@@ -158,7 +160,6 @@ void main() {
     tester,
   ) async {
     await pumpDetail(tester);
-    await tester.scrollUntilVisible(find.text('200 g de arroz redondo'), 200);
     expect(find.byKey(const Key('guardar_escalada')), findsNothing);
 
     // Se escribe el número en vez de pulsar «Más»/«Menos».
@@ -169,9 +170,18 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Aplicar'));
     await tester.pumpAndSettle();
     expect(find.text('1 ración'), findsOneWidget);
-    expect(find.text('100 g de arroz redondo'), findsOneWidget);
+    expect(find.text('La receta original es para 2 raciones.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('100 g de arroz redondo'), 200);
     expect(find.text('500 g de tomate'), findsOneWidget);
+    // Junto a los ingredientes se recuerda para cuántas raciones son.
+    expect(
+      find.text('Cantidades para 1 ración (la receta original es para 2).'),
+      findsOneWidget,
+    );
 
+    // De vuelta arriba, al recuadro de las raciones.
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('guardar_escalada')));
     await tester.pumpAndSettle();
     expect(find.text('Guardar como receta nueva'), findsWidgets);
@@ -191,7 +201,7 @@ void main() {
       find.widgetWithText(AppBar, 'Arroz blanco (1 ración)'),
       findsOneWidget,
     );
-    expect(find.text('1 porción'), findsOneWidget);
+    expect(find.text('1 ración'), findsOneWidget);
     final todas = (await tester.runAsync(recipes.getAll))!;
     expect(todas, hasLength(2));
     final copia = todas.firstWhere((r) => r.id != recetaId);
@@ -213,7 +223,6 @@ void main() {
     tester,
   ) async {
     await pumpDetail(tester);
-    await tester.scrollUntilVisible(find.text('200 g de arroz redondo'), 200);
     await tester.tap(find.byTooltip('Más'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('guardar_escalada')));
@@ -229,6 +238,129 @@ void main() {
       findsOneWidget,
     );
     expect((await tester.runAsync(recipes.getAll))!, hasLength(1));
+    await unmount(tester);
+  });
+
+  Finder enLaHoja(Finder f) =>
+      find.descendant(of: find.byType(ChooseServingsSheet), matching: f);
+
+  testWidgets('cocinar: lo primero es preguntar cuántas raciones', (
+    tester,
+  ) async {
+    await pumpDetail(tester);
+    // La fuente de los tests es más ancha que la real: barra inferior del
+    // modo cocina con sitio.
+    tester.view.physicalSize = const Size(480 * 3, 851 * 3);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cocinar'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Cuántas raciones?'), findsOneWidget);
+    expect(find.text('¿En qué recipiente vas a cocinar?'), findsNothing);
+    expect(
+      find.textContaining('La receta es para 2 raciones.'),
+      findsOneWidget,
+    );
+    Text etiqueta() =>
+        tester.widget<Text>(find.byKey(const Key('escala_cocinar')));
+    expect(etiqueta().data, '2 raciones');
+
+    await tester.tap(enLaHoja(find.byTooltip('Más')));
+    await tester.pump();
+    await tester.tap(enLaHoja(find.byTooltip('Más')));
+    await tester.pump();
+    expect(etiqueta().data, '4 raciones');
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+
+    // Después, como siempre: el recipiente y el modo cocina.
+    expect(find.text('¿En qué recipiente vas a cocinar?'), findsOneWidget);
+    await tester.tap(find.text('Empezar a cocinar'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Cantidades para 4 raciones (la receta original es para 2).'),
+      findsOneWidget,
+    );
+    Finder enCocina(String texto) => find.descendant(
+      of: find.byType(CookModeView),
+      matching: find.text(texto, skipOffstage: false),
+      skipOffstage: false,
+    );
+    expect(enCocina('400 g de arroz redondo'), findsOneWidget);
+
+    // Al volver, el detalle sigue con las raciones elegidas.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('escala_receta'))).data,
+      '4 raciones',
+    );
+
+    // La siguiente vez parte de esas raciones; cancelar no abre nada.
+    await tester.tap(find.text('Cocinar'));
+    await tester.pumpAndSettle();
+    expect(etiqueta().data, '4 raciones');
+    await tester.tap(enLaHoja(find.text('Como la receta (2 raciones)')));
+    await tester.pump();
+    expect(etiqueta().data, '2 raciones');
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChooseServingsSheet), findsNothing);
+    expect(find.text('¿En qué recipiente vas a cocinar?'), findsNothing);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('escala_receta'))).data,
+      '4 raciones',
+    );
+    await unmount(tester);
+  });
+
+  testWidgets('cocinar una receta sin raciones: se elige la escala', (
+    tester,
+  ) async {
+    final tx = DriftTransactionRunner(db);
+    final id =
+        await SaveRecipe(recipes, SyncRecipeFoods(recipes, foods, tx), tx)(
+          Recipe(
+            nombre: 'Arroz sin raciones',
+            ingredientes: [
+              RecipeIngredient(
+                texto: '200 g de arroz redondo',
+                alimentoId: arrozId,
+                cantidad: 200,
+                unidad: 'g',
+              ),
+            ],
+          ),
+        );
+    await pumpDetail(tester, id: id);
+    expect(find.text('¿Cuánta cantidad?'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('escala_receta'))).data,
+      '×1',
+    );
+    tester.view.physicalSize = const Size(480 * 3, 851 * 3);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cocinar'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Cuánta cantidad vas a preparar?'), findsOneWidget);
+    await tester.tap(enLaHoja(find.byTooltip('Más')));
+    await tester.pump();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('escala_cocinar'))).data,
+      '×1,5',
+    );
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Empezar a cocinar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cantidades a ×1,5 de la receta.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CookModeView),
+        matching: find.text('300 g de arroz redondo', skipOffstage: false),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
     await unmount(tester);
   });
 }

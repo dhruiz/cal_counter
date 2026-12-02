@@ -202,6 +202,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cocinar'));
     await tester.pumpAndSettle();
+    // Primero las raciones; después, el recipiente.
+    expect(find.text('¿Cuántas raciones?'), findsOneWidget);
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
     expect(find.text('¿En qué recipiente vas a cocinar?'), findsOneWidget);
     await tester.tap(find.text('Pesar un recipiente nuevo'));
     await tester.pumpAndSettle();

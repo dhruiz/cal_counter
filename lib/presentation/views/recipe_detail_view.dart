@@ -3,20 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/styles.dart';
-import '../../core/utils.dart';
 import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/errors/domain_errors.dart';
 import '../../domain/services/ingredient_matcher.dart';
 import '../../domain/services/ingredient_text.dart';
-import '../../domain/services/money.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/recipe_nutrition_card.dart';
+import '../widgets/recipe_scale_widgets.dart';
 import 'cook_mode_view.dart';
 import 'recipe_actions.dart';
 import 'recipe_form_view.dart';
@@ -146,11 +145,7 @@ class RecipeDetailView extends ConsumerWidget {
           ? null
           : FloatingActionButton.extended(
               heroTag: 'cocinar',
-              onPressed: () => CookModeView.open(
-                context,
-                recipe.id!,
-                factor: ref.read(recipeScaleProvider(recipe.id!)),
-              ),
+              onPressed: () => CookModeView.open(context, ref, recipe),
               icon: const Icon(Icons.soup_kitchen),
               label: const Text('Cocinar'),
             ),
@@ -207,13 +202,6 @@ class _RecipeBody extends ConsumerWidget {
           avatar: const Icon(Icons.timer_outlined, size: 18),
           label: Text(RecipeTextCodec.formatMinutes(r.tiempoMin!)),
         ),
-      if (r.porciones != null)
-        Chip(
-          avatar: const Icon(Icons.people_outline, size: 18),
-          label: Text(
-            '${r.porciones} ${r.porciones == 1 ? 'porción' : 'porciones'}',
-          ),
-        ),
     ];
 
     // Faltantes preseleccionados para la lista de compra.
@@ -229,10 +217,34 @@ class _RecipeBody extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Wrap(spacing: 8, runSpacing: 4, children: meta),
           ),
+        // Las raciones, arriba y resaltadas: es lo primero que se busca.
+        _ScaleCard(receta: r, factor: factor),
         if (analisis != null)
           RecipeNutritionCard(analisis: analisis, factor: factor),
         SectionTitle('Ingredientes (${r.ingredientes.length})'),
-        _ScaleControl(receta: r, factor: factor),
+        if (factor != 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.people_alt,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    RecipeScale.of(r, factor).descripcion,
+                    style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (av != null)
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -406,98 +418,29 @@ String _texto(RecipeIngredient ing, Map<int, Food> alimentos, double factor) {
   );
 }
 
-/// Escala de la receta: por raciones si se conocen, si no por factor
-/// (×½, ×1, ×1½, ×2...). Las cantidades, la lista de compra y el modo
-/// cocina la usan. Tocando la etiqueta se escribe el número directamente, y
-/// con una escala distinta de la original se puede guardar como receta
-/// nueva.
-class _ScaleControl extends ConsumerWidget {
+/// Recuadro resaltado, arriba del detalle, para escalar la receta solo para
+/// verla: por raciones si se conocen, si no por factor (×½, ×1, ×1½...).
+/// Las cantidades, la lista de compra y el modo cocina la usan. Tocando la
+/// etiqueta se escribe el número directamente, y con una escala distinta de
+/// la original se puede guardar como receta nueva.
+class _ScaleCard extends ConsumerWidget {
   final Recipe receta;
   final double factor;
 
-  const _ScaleControl({required this.receta, required this.factor});
-
-  int? get _porciones {
-    final p = receta.porciones;
-    return p != null && p > 0 ? p : null;
-  }
-
-  /// Raciones con la escala actual (null si la receta no las indica).
-  int? get _raciones {
-    final p = _porciones;
-    return p == null ? null : (factor * p).round();
-  }
-
-  static String _racionesTexto(int n) => '$n ${n == 1 ? 'ración' : 'raciones'}';
-
-  /// Escribe las raciones (o el factor, si la receta no tiene raciones).
-  Future<void> _escribir(BuildContext context, WidgetRef ref) async {
-    final porciones = _porciones;
-    final actual = porciones == null ? formatQuantity(factor) : '${_raciones!}';
-    final valor = await showDialog<double>(
-      context: context,
-      builder: (_) => DialogControllers(
-        iniciales: [actual],
-        builder: (ctx, c) {
-          void aplicar() {
-            final texto = c[0].text.trim();
-            final v = porciones == null
-                ? parseDecimal(texto)
-                : int.tryParse(texto)?.toDouble();
-            if (v != null && v > 0) Navigator.pop(ctx, v);
-          }
-
-          return AlertDialog(
-            title: Text(porciones == null ? 'Escala' : 'Cantidades para'),
-            content: TextField(
-              key: const Key('escala_valor'),
-              controller: c[0],
-              autofocus: true,
-              keyboardType: porciones == null
-                  ? const TextInputType.numberWithOptions(decimal: true)
-                  : TextInputType.number,
-              inputFormatters: [
-                porciones == null
-                    ? AppUtils.decimalInputFormatter
-                    : FilteringTextInputFormatter.digitsOnly,
-              ],
-              decoration: InputDecoration(
-                labelText: porciones == null ? 'Multiplicar por' : 'Raciones',
-                prefixText: porciones == null ? '×' : null,
-                helperText: porciones == null
-                    ? null
-                    : 'La receta original es para '
-                          '${_racionesTexto(porciones)}.',
-              ),
-              onSubmitted: (_) => aplicar(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(onPressed: aplicar, child: const Text('Aplicar')),
-            ],
-          );
-        },
-      ),
-    );
-    if (valor == null) return;
-    ref.read(recipeScaleProvider(receta.id!).notifier).state = porciones == null
-        ? valor
-        : valor / porciones;
-  }
+  const _ScaleCard({required this.receta, required this.factor});
 
   /// Guarda la receta con la escala actual como una receta aparte y la abre.
-  Future<void> _guardarCopia(BuildContext context, WidgetRef ref) async {
-    final raciones = _raciones;
-    final escala = raciones == null
-        ? '×${formatQuantity(factor)}'
-        : _racionesTexto(raciones);
+  Future<void> _guardarCopia(
+    BuildContext context,
+    WidgetRef ref,
+    RecipeScale escala,
+  ) async {
+    final raciones = escala.raciones;
+    final texto = raciones == null ? escala.etiqueta : racionesTexto(raciones);
     final nombre = await showDialog<String>(
       context: context,
       builder: (_) => DialogControllers(
-        iniciales: ['${receta.nombre} ($escala)'],
+        iniciales: ['${receta.nombre} ($texto)'],
         builder: (ctx, c) {
           void guardar() {
             final n = c[0].text.trim();
@@ -514,7 +457,7 @@ class _ScaleControl extends ConsumerWidget {
               decoration: InputDecoration(
                 labelText: 'Nombre',
                 helperText:
-                    'Una receta aparte con las cantidades para $escala. '
+                    'Una receta aparte con las cantidades para $texto. '
                     'La original no cambia.',
                 helperMaxLines: 3,
               ),
@@ -554,60 +497,97 @@ class _ScaleControl extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(recipeScaleProvider(receta.id!).notifier);
-    final porciones = _porciones;
-    final String etiqueta;
-    final double? menos;
-    final double mas;
-    if (porciones != null) {
-      final n = _raciones!;
-      etiqueta = _racionesTexto(n);
-      menos = n > 1 ? (n - 1) / porciones : null;
-      mas = (n + 1) / porciones;
+    final escala = RecipeScale.of(receta, factor);
+    final porciones = escala.porciones;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final String ayuda;
+    if (factor == 1) {
+      ayuda = porciones == null
+          ? 'La receta no indica raciones: multiplica las cantidades '
+                '(×2 = el doble). La receta guardada no cambia.'
+          : 'Ajusta las cantidades sin cambiar la receta guardada.';
     } else {
-      etiqueta = '×${formatQuantity(factor)}';
-      menos = factor > 0.5 ? factor - 0.5 : null;
-      mas = factor + 0.5;
+      ayuda = porciones == null
+          ? 'Cantidades a ${escala.etiqueta} de la receta original.'
+          : 'La receta original es para ${racionesTexto(porciones)}.';
     }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          const Icon(Icons.tune, size: 18, color: AppStyles.neutral),
-          const SizedBox(width: 6),
-          const Text('Cantidades para', style: AppStyles.labelText),
-          IconButton(
-            tooltip: 'Menos',
-            icon: const Icon(Icons.remove_circle_outline),
-            onPressed: menos == null ? null : () => notifier.state = menos!,
-          ),
-          Tooltip(
-            message: porciones == null
-                ? 'Escribir la escala'
-                : 'Escribir las raciones',
-            child: TextButton(
-              onPressed: () => _escribir(context, ref),
-              child: Text(etiqueta, key: const Key('escala_receta')),
+    return Card(
+      key: const Key('recuadro_raciones'),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      elevation: 0,
+      color: scheme.primaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: scheme.primary, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: scheme.primary,
+                  foregroundColor: scheme.onPrimary,
+                  child: Icon(
+                    porciones == null ? Icons.tune : Icons.people_alt,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        porciones == null
+                            ? '¿Cuánta cantidad?'
+                            : '¿Para cuántas raciones?',
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                      Text(
+                        ayuda,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: factor == 1 ? null : FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-          IconButton(
-            tooltip: 'Más',
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: () => notifier.state = mas,
-          ),
-          if (factor != 1) ...[
-            TextButton(
-              onPressed: () => notifier.state = 1,
-              child: const Text('Original'),
+            const SizedBox(height: 8),
+            RecipeScaleStepper(
+              escala: escala,
+              etiquetaKey: const Key('escala_receta'),
+              color: scheme.onPrimaryContainer,
+              onChanged: (f) => notifier.state = f,
             ),
-            TextButton.icon(
-              key: const Key('guardar_escalada'),
-              onPressed: () => _guardarCopia(context, ref),
-              icon: const Icon(Icons.save_as_outlined),
-              label: const Text('Guardar como receta nueva'),
-            ),
+            if (factor != 1)
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => notifier.state = 1,
+                    child: const Text('Original'),
+                  ),
+                  TextButton.icon(
+                    key: const Key('guardar_escalada'),
+                    onPressed: () => _guardarCopia(context, ref, escala),
+                    icon: const Icon(Icons.save_as_outlined),
+                    label: const Text('Guardar como receta nueva'),
+                  ),
+                ],
+              ),
           ],
-        ],
+        ),
       ),
     );
   }

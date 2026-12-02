@@ -366,8 +366,14 @@ void main() {
 
     await tester.tap(find.text('Tortilla de patatas'));
     await tester.pumpAndSettle();
-    expect(find.text('Ingredientes (5)'), findsOneWidget);
+    // Arriba, resaltadas, las raciones.
+    expect(find.byKey(const Key('recuadro_raciones')), findsOneWidget);
     expect(find.text('Para calcular las calorías faltan:'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Ingredientes (5)'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Vincular automáticamente'),
+      -200,
+    );
     await tester.tap(find.text('Vincular automáticamente'));
     await tester.pumpAndSettle();
     expect(find.text('Vincular ingredientes'), findsOneWidget);
@@ -390,11 +396,12 @@ void main() {
 
     await tester.tap(find.text('Flan'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Añadir lo que me falta a la lista'),
-      200,
-    );
-    await tester.tap(find.text('Añadir lo que me falta a la lista'));
+    final anadir = find.text('Añadir lo que me falta a la lista');
+    await tester.scrollUntilVisible(anadir, 200);
+    // Al centro, lejos del botón «Cocinar».
+    Scrollable.ensureVisible(tester.element(anadir), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(anadir);
     await tester.pumpAndSettle();
     expect(find.text('Añadir a la lista de compra'), findsOneWidget);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Añadir'));
