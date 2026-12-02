@@ -169,9 +169,10 @@ Lista original, ya completada:
 
 ## 5. Preparar el entorno en una sesión nueva
 
-Flutter no viene instalado. En el contenedor anterior se instaló así (la red
-permite `storage.googleapis.com`, `pub.dev` y GitHub; `dl.google.com` está
-bloqueado):
+El entorno en la nube `cal_counter` instala al arrancar **Flutter 3.47.9** (la
+misma versión que el CI) y el SDK de Android. Usar siempre esa versión: con
+otra, `flutter pub get` reescribe `pubspec.lock` (baja `intl`, `matcher`…) y
+crea diferencias con la rama `main`. Instalación manual, si hiciera falta:
 
 ```bash
 mkdir -p /opt/flutter-sdk && cd /opt/flutter-sdk
@@ -186,8 +187,8 @@ flutter analyze && flutter test        # esperado: 240 tests en verde (v4)
 
 Notas:
 
-- **Usar el Flutter de `/opt/flutter-sdk`**: algunos contenedores traen otro en `/usr/local/bin` (p. ej. 3.44) que, al hacer `flutter pub get`, rebaja versiones en `pubspec.lock` (`intl`, `meta`, `matcher`...). Ese cambio no se debe subir.
-- **`dart format`**: tras ejecutarlo, revertir `lib/domain/entities/user_settings.dart` (`git checkout HEAD -- lib/domain/entities/user_settings.dart`). El formateador lo cambia y no es parte del trabajo.
+- **Versión de Flutter: 3.47.9.** El entorno en la nube `cal_counter` la instala al arrancar (`/opt/flutter-3.47.9`, enlazada en `/usr/local/bin`). Si `flutter --version` muestra otra (p. ej. 3.44), usar la de `/opt/flutter-sdk`: con otra versión, `flutter pub get` rebaja versiones en `pubspec.lock` (`intl`, `meta`, `matcher`...) y ese cambio no se debe subir.
+- **`dart format`**: con Flutter 3.47.9 no cambia ningún archivo que no se haya tocado; no hace falta revertir nada.
 - **Tras tocar `tables.dart`**: `dart run build_runner build`. El `.g.dart` se versiona y la CI comprueba que esté al día.
 - **Tests de widgets**:
   - Base de datos en memoria con `ProviderScope(overrides: [appDatabaseProvider.overrideWithValue(db)])`.
