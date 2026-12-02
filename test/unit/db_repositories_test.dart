@@ -101,6 +101,39 @@ void main() {
       expect(r4.single.nombre, 'Leche semidesnatada');
     });
 
+    test('búsqueda dentro de las palabras desde 4 letras, después del '
+        'prefijo', () async {
+      await food('Kohlrabi');
+      await food('Weißkohl, roh');
+      await food('Rinderhackfleisch');
+      await food('Physalis');
+      await food('Sal fina');
+      await food('Leche entera', marca: 'Bärenmarke');
+      await foods.saveFood(
+        const Food(nombre: 'Geschirrspülmittel', esAlimento: false),
+      );
+      Future<List<String>> nombres(String q, {bool solo = false}) async => [
+        for (final f in await foods.search(q, soloAlimentos: solo)) f.nombre,
+      ];
+
+      // Lo que empieza por la palabra va primero.
+      expect(await nombres('kohl'), ['Kohlrabi', 'Weißkohl, roh']);
+      expect(await nombres('hack'), ['Rinderhackfleisch']);
+      expect(await nombres('HÄCK'), ['Rinderhackfleisch']);
+      expect(await nombres('fleisch rinder'), ['Rinderhackfleisch']);
+      expect(await nombres('marke'), ['Leche entera']); // en la marca
+      // Con menos de 4 letras, solo al principio de una palabra.
+      expect(await nombres('sal'), ['Sal fina']);
+      expect(await nombres('ohl'), isEmpty);
+      // Los filtros siguen valiendo.
+      expect(await nombres('mittel'), ['Geschirrspülmittel']);
+      expect(await nombres('mittel', solo: true), isEmpty);
+      expect(await foods.watchSearch('hack').first, hasLength(1));
+      // La detección de duplicados no cambia.
+      expect(await foods.findByNameAndBrand('kohl', ''), isNull);
+      expect(await foods.findSimilar('hackfleisch'), isEmpty);
+    });
+
     test(
       'búsqueda por código de barras normalizado (UPC-A → EAN-13)',
       () async {

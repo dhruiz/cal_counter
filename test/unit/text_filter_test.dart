@@ -28,6 +28,21 @@ void main() {
       expect(TextFilter('leche entera').coincide(nombre), isFalse);
     });
 
+    test('dentroDesde: las palabras cortas, solo al principio', () {
+      final corta = TextFilter('sal', dentroDesde: 4);
+      expect(corta.buscaDentro, isFalse);
+      expect(corta.coincide('Sal fina'), isTrue);
+      expect(corta.coincide('Pimienta y sal'), isTrue);
+      expect(corta.coincide('Physalis'), isFalse);
+      final larga = TextFilter('kohl', dentroDesde: 4);
+      expect(larga.buscaDentro, isTrue);
+      expect(larga.coincide('Weißkohl'), isTrue);
+      // Mezcladas: cada palabra con su regla.
+      final mixta = TextFilter('res hack', dentroDesde: 4);
+      expect(mixta.coincide('Carne molida de res / Rinderhackfleisch'), isTrue);
+      expect(mixta.coincide('Fresas / Rinderhackfleisch'), isFalse);
+    });
+
     test('plural y sinónimos regionales', () {
       expect(TextFilter('tomates').coincide('Tomate triturado'), isTrue);
       expect(TextFilter('papas').coincide('Patata nueva'), isTrue);

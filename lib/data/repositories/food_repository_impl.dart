@@ -6,6 +6,7 @@ import '../../domain/repositories/food_repository.dart';
 import '../../domain/services/barcode.dart';
 import '../../domain/services/category_guesser.dart';
 import '../../domain/services/ingredient_matcher.dart';
+import '../../domain/services/text_filter.dart';
 import '../db/app_database.dart';
 import '../db/mappers.dart';
 
@@ -60,12 +61,21 @@ class FoodRepositoryImpl implements FoodRepository {
     return parts.isEmpty ? null : parts.join(' AND ');
   }
 
-  Selectable<Food> _searchQuery(
+  /// Búsqueda de texto (o de código de barras) lista para leerla una vez o
+  /// para observarla.
+  ///
+  /// Con [dentroDePalabras] salen primero los alimentos que empiezan por lo
+  /// escrito (índice FTS, con su orden de siempre) y después los que lo
+  /// contienen dentro de una palabra («hack» → «Rinderhackfleisch»), solo
+  /// para las palabras de [FoodSearchRules.letrasParaBuscarDentro] letras o
+  /// más. Sin él (detección de duplicados), solo por principio de palabra.
+  _Busqueda _searchQuery(
     String query,
     FoodFilter filter,
     int limit, {
     int? categoriaId,
     bool soloAlimentos = false,
+    bool dentroDePalabras = true,
   }) {
     var where = _filterSql(filter);
     if (soloAlimentos) where += ' AND a.es_alimento = 1';
@@ -77,42 +87,52 @@ class FoodRepositoryImpl implements FoodRepository {
     final q = query.trim();
 
     if (q.isEmpty) {
-      return db
-          .customSelect(
-            'SELECT a.* FROM alimentos a WHERE $where '
-            'ORDER BY a.uso_count DESC, a.nombre COLLATE NOCASE ASC LIMIT ?',
-            variables: [Variable.withInt(limit)],
-            readsFrom: {db.alimentos},
-          )
-          .map((r) => foodFromRow(db.alimentos.map(r.data)));
+      return _Busqueda.todas(
+        db,
+        db.customSelect(
+          'SELECT a.* FROM alimentos a WHERE $where '
+          'ORDER BY a.uso_count DESC, a.nombre COLLATE NOCASE ASC LIMIT ?',
+          variables: [Variable.withInt(limit)],
+          readsFrom: {db.alimentos},
+        ),
+      );
     }
 
     // Parece un código de barras: búsqueda exacta por presentación.
     final code = looksLikeBarcode(q) ? normalizeBarcode(q) : null;
     if (code != null) {
-      return db
-          .customSelect(
-            'SELECT DISTINCT a.* FROM alimentos a '
-            'JOIN presentaciones p ON p.alimento_id = a.id '
-            'WHERE p.codigo_barras = ? AND $where LIMIT ?',
-            variables: [Variable.withString(code), Variable.withInt(limit)],
-            readsFrom: {db.alimentos, db.presentaciones},
-          )
-          .map((r) => foodFromRow(db.alimentos.map(r.data)));
+      return _Busqueda.todas(
+        db,
+        db.customSelect(
+          'SELECT DISTINCT a.* FROM alimentos a '
+          'JOIN presentaciones p ON p.alimento_id = a.id '
+          'WHERE p.codigo_barras = ? AND $where LIMIT ?',
+          variables: [Variable.withString(code), Variable.withInt(limit)],
+          readsFrom: {db.alimentos, db.presentaciones},
+        ),
+      );
     }
 
     final match = ftsQuery(q);
     if (match == null) {
-      return db
-          .customSelect(
-            'SELECT * FROM alimentos WHERE 0',
-            readsFrom: {db.alimentos},
-          )
-          .map((r) => foodFromRow(db.alimentos.map(r.data)));
+      return _Busqueda.todas(
+        db,
+        db.customSelect(
+          'SELECT * FROM alimentos WHERE 0',
+          readsFrom: {db.alimentos},
+        ),
+      );
     }
-    // bm25: el nombre pesa más que la marca; a igualdad, lo más usado.
-    return db
-        .customSelect(
+
+    final filtro = TextFilter(
+      q,
+      dentroDesde: FoodSearchRules.letrasParaBuscarDentro,
+    );
+    if (!dentroDePalabras || !filtro.buscaDentro) {
+      // bm25: el nombre pesa más que la marca; a igualdad, lo más usado.
+      return _Busqueda.todas(
+        db,
+        db.customSelect(
           'SELECT a.* FROM alimentos_fts '
           'JOIN alimentos a ON a.id = alimentos_fts.rowid '
           'WHERE alimentos_fts MATCH ? AND $where '
@@ -120,8 +140,40 @@ class FoodRepositoryImpl implements FoodRepository {
           'a.nombre COLLATE NOCASE LIMIT ?',
           variables: [Variable.withString(match), Variable.withInt(limit)],
           readsFrom: {db.alimentos},
-        )
-        .map((r) => foodFromRow(db.alimentos.map(r.data)));
+        ),
+      );
+    }
+
+    // Todos los candidatos del filtro: primero los que encuentra el índice,
+    // en el mismo orden; después el resto (los más usados primero), que se
+    // quedan si contienen cada palabra dentro de otra.
+    return _Busqueda(
+      db.customSelect(
+        'SELECT a.*, f.rango AS rango_fts FROM alimentos a '
+        'LEFT JOIN (SELECT rowid AS fid, bm25(alimentos_fts, 10.0, 2.0) '
+        'AS rango FROM alimentos_fts WHERE alimentos_fts MATCH ?) f '
+        'ON f.fid = a.id '
+        'WHERE $where '
+        'ORDER BY f.rango IS NULL, f.rango, a.uso_count DESC, '
+        'a.nombre COLLATE NOCASE',
+        variables: [Variable.withString(match)],
+        readsFrom: {db.alimentos},
+      ),
+      (rows) {
+        final out = <Food>[];
+        for (final r in rows) {
+          if (out.length >= limit) break;
+          final porPrefijo = r.data['rango_fts'] != null;
+          if (porPrefijo ||
+              filtro.coincide(
+                '${r.read<String>('nombre')} ${r.read<String>('marca')}',
+              )) {
+            out.add(foodFromRow(db.alimentos.map(r.data)));
+          }
+        }
+        return out;
+      },
+    );
   }
 
   @override
@@ -250,7 +302,15 @@ class FoodRepositoryImpl implements FoodRepository {
             .getSingleOrNull();
     if (exacta != null) return foodFromRow(exacta);
     for (final filter in [FoodFilter.todos, FoodFilter.archivados]) {
-      for (final f in await search(nombre, filter: filter, limit: 50)) {
+      // Solo por principio de palabra: buscar dentro no añade candidatos
+      // con el mismo nombre y, al importar cientos de alimentos, costaría.
+      final candidatos = await _searchQuery(
+        nombre,
+        filter,
+        50,
+        dentroDePalabras: false,
+      ).get();
+      for (final f in candidatos) {
         if (normalizeText(f.nombre) == n && normalizeText(f.marca) == m) {
           return f;
         }
@@ -265,7 +325,12 @@ class FoodRepositoryImpl implements FoodRepository {
     if (key.isEmpty) return const [];
     final marcaKey = normalizeText(marca);
     final tokens = keyTokens(nombre);
-    final candidatos = await search(nombre, limit: 50);
+    final candidatos = await _searchQuery(
+      nombre,
+      FoodFilter.todos,
+      50,
+      dentroDePalabras: false,
+    ).get();
     return candidatos.where((f) {
       final mk = normalizeText(f.marca);
       if (marcaKey.isNotEmpty && mk.isNotEmpty && mk != marcaKey) return false;
@@ -648,4 +713,22 @@ class FoodRepositoryImpl implements FoodRepository {
           );
     });
   }
+}
+
+/// Una búsqueda: la consulta SQL y cómo convertir sus filas en alimentos.
+class _Busqueda {
+  final Selectable<QueryRow> consulta;
+  final List<Food> Function(List<QueryRow> filas) resultado;
+
+  _Busqueda(this.consulta, this.resultado);
+
+  /// Cada fila es un alimento del resultado.
+  _Busqueda.todas(AppDatabase db, this.consulta)
+    : resultado = ((filas) => [
+        for (final r in filas) foodFromRow(db.alimentos.map(r.data)),
+      ]);
+
+  Future<List<Food>> get() => consulta.get().then(resultado);
+
+  Stream<List<Food>> watch() => consulta.watch().map(resultado);
 }
