@@ -803,6 +803,13 @@ const List<GuideSection> guiaDeUso = [
         titulo: 'Historial de precios',
         puntos: [
           GuideItem(
+            'Buscar',
+            'Escribe parte del nombre o de la marca del producto; no importan '
+                'las tildes ni las mayúsculas. Mientras buscas se oculta el '
+                'gasto por categoría. Toca un producto para ver todas sus '
+                'compras.',
+          ),
+          GuideItem(
             'Gasto por categoría',
             'De los últimos 30 días o 3 meses, con el total.',
           ),
