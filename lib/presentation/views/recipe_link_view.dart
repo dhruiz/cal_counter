@@ -13,7 +13,8 @@ import 'food_picker_view.dart';
 
 /// Vinculación asistida: propone un alimento del repertorio para cada línea
 /// sin vincular (con la cantidad que se lee en la línea). El usuario marca
-/// cuáles acepta, cambia las que no encajan y guarda.
+/// cuáles acepta, cambia las que no encajan, ignora en el cálculo las que no
+/// aportan (sal, agua, hojas para envolver) y guarda.
 ///
 /// Con [guardar] en false no escribe en la base de datos: devuelve los
 /// ingredientes con los vínculos (formulario de una receta sin guardar).
@@ -61,6 +62,13 @@ class _Propuesta {
 
 class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
   final Map<int, _Propuesta> _propuestas = {};
+
+  /// Líneas que no cuentan en el cálculo (las ya ignoradas y las que se
+  /// ignoran aquí).
+  late final Set<int> _ignorados = {
+    for (var i = 0; i < widget.receta.ingredientes.length; i++)
+      if (widget.receta.ingredientes[i].ignorado) i,
+  };
   bool _loading = true;
   bool _saving = false;
 
@@ -116,9 +124,17 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
     final list = [
       for (var i = 0; i < widget.receta.ingredientes.length; i++)
         () {
-          final ing = widget.receta.ingredientes[i];
+          final original = widget.receta.ingredientes[i];
+          final ignorado = _ignorados.contains(i);
+          final ing = original.ignorado == ignorado
+              ? original
+              : original.copyWith(ignorado: ignorado);
           final p = _propuestas[i];
-          if (ing.vinculado || p == null || !p.aceptada || p.alimento == null) {
+          if (ignorado ||
+              ing.vinculado ||
+              p == null ||
+              !p.aceptada ||
+              p.alimento == null) {
             return ing;
           }
           return ing.copyWith(
@@ -141,7 +157,9 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
   @override
   Widget build(BuildContext context) {
     final ings = widget.receta.ingredientes;
-    final aceptadas = _propuestas.values.where((p) => p.aceptada).length;
+    final aceptadas = _propuestas.entries
+        .where((e) => e.value.aceptada && !_ignorados.contains(e.key))
+        .length;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vincular ingredientes'),
@@ -157,8 +175,9 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
                   padding: EdgeInsets.all(16),
                   child: Text(
                     'Revisa las propuestas: marca las correctas y toca una '
-                    'línea para elegir otro alimento o crearlo. El texto de '
-                    'la receta no cambia.',
+                    'línea para elegir otro alimento o crearlo. «Ignorar» '
+                    'deja fuera del cálculo lo que no aporta (sal, agua, '
+                    'hojas para envolver). El texto de la receta no cambia.',
                   ),
                 ),
                 for (var i = 0; i < ings.length; i++) _tile(i, ings[i]),
@@ -183,6 +202,20 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
   }
 
   Widget _tile(int i, RecipeIngredient ing) {
+    if (_ignorados.contains(i)) {
+      return ListTile(
+        leading: const Icon(
+          Icons.do_not_disturb_on_outlined,
+          color: AppStyles.neutral,
+        ),
+        title: Text(ing.texto),
+        subtitle: const Text(kIgnoradoEnElCalculo),
+        trailing: TextButton(
+          onPressed: () => setState(() => _ignorados.remove(i)),
+          child: const Text('Contar'),
+        ),
+      );
+    }
     if (ing.vinculado) {
       return ListTile(
         leading: const Icon(Icons.check_circle, color: AppStyles.semaphGreen),
@@ -216,7 +249,10 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
                 ],
               ],
             ),
-      trailing: const Icon(Icons.edit_outlined),
+      trailing: TextButton(
+        onPressed: () => setState(() => _ignorados.add(i)),
+        child: const Text('Ignorar'),
+      ),
       onTap: () => _choose(i),
     );
   }

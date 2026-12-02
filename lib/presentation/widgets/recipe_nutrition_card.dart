@@ -48,7 +48,7 @@ class RecipeNutritionCard extends ConsumerWidget {
     final por100 = n.por100;
     final alimento = analisis.alimentoReceta;
     final sinVincular = receta.ingredientes.any(
-      (i) => !i.vinculado && !i.opcional,
+      (i) => i.porVincular && !i.opcional,
     );
 
     String linea(NutritionFacts f) {
@@ -129,18 +129,41 @@ class RecipeNutritionCard extends ConsumerWidget {
                   title: Text(
                     issue.alimento?.nombreCompleto ?? issue.ingrediente.texto,
                   ),
-                  subtitle: Text(issue.descripcion),
-                  trailing: _accion(issue.tipo) == null
-                      ? null
-                      : TextButton(
-                          onPressed: () => RecipeActions.resolve(
-                            context,
-                            ref,
-                            analisis,
-                            issue,
-                          ),
-                          child: Text(_accion(issue.tipo)!),
+                  // Las acciones van debajo: al lado dejarían el texto en
+                  // una columna estrecha.
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(issue.descripcion),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Wrap(
+                          spacing: 4,
+                          children: [
+                            if (_accion(issue.tipo) case final accion?)
+                              TextButton(
+                                style: _botonCompacto,
+                                onPressed: () => RecipeActions.resolve(
+                                  context,
+                                  ref,
+                                  analisis,
+                                  issue,
+                                ),
+                                child: Text(accion),
+                              ),
+                            // No aporta (sal, agua, hojas...): fuera del
+                            // cálculo.
+                            TextButton(
+                              style: _botonCompacto,
+                              onPressed: () => _ignorar(context, ref, issue),
+                              child: const Text('Ignorar'),
+                            ),
+                          ],
                         ),
+                      ),
+                    ],
+                  ),
                 ),
               if (sinVincular)
                 Align(
@@ -176,6 +199,25 @@ class RecipeNutritionCard extends ConsumerWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Deja fuera del cálculo el ingrediente de [issue]: la receta deja de
+  /// pedir que se vincule o se complete.
+  Future<void> _ignorar(
+    BuildContext context,
+    WidgetRef ref,
+    IngredientIssue issue,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await RecipeActions.setIgnored(ref, analisis.receta, issue.indice, true);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          '«${issue.ingrediente.texto}» ya no cuenta en el cálculo. Puedes '
+          'volver a contarlo al editar la receta.',
         ),
       ),
     );
@@ -271,6 +313,11 @@ class RecipeNutritionCard extends ConsumerWidget {
     }
     return const SizedBox.shrink();
   }
+
+  static final ButtonStyle _botonCompacto = TextButton.styleFrom(
+    visualDensity: VisualDensity.compact,
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
 
   static IconData _icon(IngredientIssueKind k) => switch (k) {
     IngredientIssueKind.sinVincular => Icons.link_off,

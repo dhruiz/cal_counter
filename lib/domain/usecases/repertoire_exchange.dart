@@ -296,6 +296,7 @@ class ImportRepertoire {
                     texto: ing.texto,
                     opcional: ing.opcional,
                     nota: ing.nota,
+                    ignorado: ing.ignorado,
                   )
                 : RecipeIngredient(
                     texto: ing.texto,
@@ -304,6 +305,7 @@ class ImportRepertoire {
                     unidad: ing.unidad,
                     opcional: ing.opcional,
                     nota: ing.nota,
+                    ignorado: ing.ignorado,
                   ),
           );
         }

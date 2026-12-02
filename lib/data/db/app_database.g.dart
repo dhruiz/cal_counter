@@ -5636,6 +5636,21 @@ class $IngredientesRecetaTable extends IngredientesReceta
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ignoradoMeta = const VerificationMeta(
+    'ignorado',
+  );
+  @override
+  late final GeneratedColumn<bool> ignorado = GeneratedColumn<bool>(
+    'ignorado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ignorado" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5647,6 +5662,7 @@ class $IngredientesRecetaTable extends IngredientesReceta
     unidad,
     opcional,
     nota,
+    ignorado,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5717,6 +5733,12 @@ class $IngredientesRecetaTable extends IngredientesReceta
         nota.isAcceptableOrUnknown(data['nota']!, _notaMeta),
       );
     }
+    if (data.containsKey('ignorado')) {
+      context.handle(
+        _ignoradoMeta,
+        ignorado.isAcceptableOrUnknown(data['ignorado']!, _ignoradoMeta),
+      );
+    }
     return context;
   }
 
@@ -5762,6 +5784,10 @@ class $IngredientesRecetaTable extends IngredientesReceta
         DriftSqlType.string,
         data['${effectivePrefix}nota'],
       ),
+      ignorado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ignorado'],
+      )!,
     );
   }
 
@@ -5782,6 +5808,7 @@ class IngredienteRecetaRow extends DataClass
   final String? unidad;
   final bool opcional;
   final String? nota;
+  final bool ignorado;
   const IngredienteRecetaRow({
     required this.id,
     required this.recetaId,
@@ -5792,6 +5819,7 @@ class IngredienteRecetaRow extends DataClass
     this.unidad,
     required this.opcional,
     this.nota,
+    required this.ignorado,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5813,6 +5841,7 @@ class IngredienteRecetaRow extends DataClass
     if (!nullToAbsent || nota != null) {
       map['nota'] = Variable<String>(nota);
     }
+    map['ignorado'] = Variable<bool>(ignorado);
     return map;
   }
 
@@ -5833,6 +5862,7 @@ class IngredienteRecetaRow extends DataClass
           : Value(unidad),
       opcional: Value(opcional),
       nota: nota == null && nullToAbsent ? const Value.absent() : Value(nota),
+      ignorado: Value(ignorado),
     );
   }
 
@@ -5851,6 +5881,7 @@ class IngredienteRecetaRow extends DataClass
       unidad: serializer.fromJson<String?>(json['unidad']),
       opcional: serializer.fromJson<bool>(json['opcional']),
       nota: serializer.fromJson<String?>(json['nota']),
+      ignorado: serializer.fromJson<bool>(json['ignorado']),
     );
   }
   @override
@@ -5866,6 +5897,7 @@ class IngredienteRecetaRow extends DataClass
       'unidad': serializer.toJson<String?>(unidad),
       'opcional': serializer.toJson<bool>(opcional),
       'nota': serializer.toJson<String?>(nota),
+      'ignorado': serializer.toJson<bool>(ignorado),
     };
   }
 
@@ -5879,6 +5911,7 @@ class IngredienteRecetaRow extends DataClass
     Value<String?> unidad = const Value.absent(),
     bool? opcional,
     Value<String?> nota = const Value.absent(),
+    bool? ignorado,
   }) => IngredienteRecetaRow(
     id: id ?? this.id,
     recetaId: recetaId ?? this.recetaId,
@@ -5889,6 +5922,7 @@ class IngredienteRecetaRow extends DataClass
     unidad: unidad.present ? unidad.value : this.unidad,
     opcional: opcional ?? this.opcional,
     nota: nota.present ? nota.value : this.nota,
+    ignorado: ignorado ?? this.ignorado,
   );
   IngredienteRecetaRow copyWithCompanion(IngredientesRecetaCompanion data) {
     return IngredienteRecetaRow(
@@ -5903,6 +5937,7 @@ class IngredienteRecetaRow extends DataClass
       unidad: data.unidad.present ? data.unidad.value : this.unidad,
       opcional: data.opcional.present ? data.opcional.value : this.opcional,
       nota: data.nota.present ? data.nota.value : this.nota,
+      ignorado: data.ignorado.present ? data.ignorado.value : this.ignorado,
     );
   }
 
@@ -5917,7 +5952,8 @@ class IngredienteRecetaRow extends DataClass
           ..write('cantidad: $cantidad, ')
           ..write('unidad: $unidad, ')
           ..write('opcional: $opcional, ')
-          ..write('nota: $nota')
+          ..write('nota: $nota, ')
+          ..write('ignorado: $ignorado')
           ..write(')'))
         .toString();
   }
@@ -5933,6 +5969,7 @@ class IngredienteRecetaRow extends DataClass
     unidad,
     opcional,
     nota,
+    ignorado,
   );
   @override
   bool operator ==(Object other) =>
@@ -5946,7 +5983,8 @@ class IngredienteRecetaRow extends DataClass
           other.cantidad == this.cantidad &&
           other.unidad == this.unidad &&
           other.opcional == this.opcional &&
-          other.nota == this.nota);
+          other.nota == this.nota &&
+          other.ignorado == this.ignorado);
 }
 
 class IngredientesRecetaCompanion
@@ -5960,6 +5998,7 @@ class IngredientesRecetaCompanion
   final Value<String?> unidad;
   final Value<bool> opcional;
   final Value<String?> nota;
+  final Value<bool> ignorado;
   const IngredientesRecetaCompanion({
     this.id = const Value.absent(),
     this.recetaId = const Value.absent(),
@@ -5970,6 +6009,7 @@ class IngredientesRecetaCompanion
     this.unidad = const Value.absent(),
     this.opcional = const Value.absent(),
     this.nota = const Value.absent(),
+    this.ignorado = const Value.absent(),
   });
   IngredientesRecetaCompanion.insert({
     this.id = const Value.absent(),
@@ -5981,6 +6021,7 @@ class IngredientesRecetaCompanion
     this.unidad = const Value.absent(),
     this.opcional = const Value.absent(),
     this.nota = const Value.absent(),
+    this.ignorado = const Value.absent(),
   }) : recetaId = Value(recetaId),
        orden = Value(orden),
        texto = Value(texto);
@@ -5994,6 +6035,7 @@ class IngredientesRecetaCompanion
     Expression<String>? unidad,
     Expression<bool>? opcional,
     Expression<String>? nota,
+    Expression<bool>? ignorado,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6005,6 +6047,7 @@ class IngredientesRecetaCompanion
       if (unidad != null) 'unidad': unidad,
       if (opcional != null) 'opcional': opcional,
       if (nota != null) 'nota': nota,
+      if (ignorado != null) 'ignorado': ignorado,
     });
   }
 
@@ -6018,6 +6061,7 @@ class IngredientesRecetaCompanion
     Value<String?>? unidad,
     Value<bool>? opcional,
     Value<String?>? nota,
+    Value<bool>? ignorado,
   }) {
     return IngredientesRecetaCompanion(
       id: id ?? this.id,
@@ -6029,6 +6073,7 @@ class IngredientesRecetaCompanion
       unidad: unidad ?? this.unidad,
       opcional: opcional ?? this.opcional,
       nota: nota ?? this.nota,
+      ignorado: ignorado ?? this.ignorado,
     );
   }
 
@@ -6062,6 +6107,9 @@ class IngredientesRecetaCompanion
     if (nota.present) {
       map['nota'] = Variable<String>(nota.value);
     }
+    if (ignorado.present) {
+      map['ignorado'] = Variable<bool>(ignorado.value);
+    }
     return map;
   }
 
@@ -6076,7 +6124,8 @@ class IngredientesRecetaCompanion
           ..write('cantidad: $cantidad, ')
           ..write('unidad: $unidad, ')
           ..write('opcional: $opcional, ')
-          ..write('nota: $nota')
+          ..write('nota: $nota, ')
+          ..write('ignorado: $ignorado')
           ..write(')'))
         .toString();
   }
@@ -12912,6 +12961,7 @@ typedef $$IngredientesRecetaTableCreateCompanionBuilder =
       Value<String?> unidad,
       Value<bool> opcional,
       Value<String?> nota,
+      Value<bool> ignorado,
     });
 typedef $$IngredientesRecetaTableUpdateCompanionBuilder =
     IngredientesRecetaCompanion Function({
@@ -12924,6 +12974,7 @@ typedef $$IngredientesRecetaTableUpdateCompanionBuilder =
       Value<String?> unidad,
       Value<bool> opcional,
       Value<String?> nota,
+      Value<bool> ignorado,
     });
 
 final class $$IngredientesRecetaTableReferences
@@ -13018,6 +13069,11 @@ class $$IngredientesRecetaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get ignorado => $composableBuilder(
+    column: $table.ignorado,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$RecetasTableFilterComposer get recetaId {
     final $$RecetasTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -13109,6 +13165,11 @@ class $$IngredientesRecetaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get ignorado => $composableBuilder(
+    column: $table.ignorado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RecetasTableOrderingComposer get recetaId {
     final $$RecetasTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13185,6 +13246,9 @@ class $$IngredientesRecetaTableAnnotationComposer
 
   GeneratedColumn<String> get nota =>
       $composableBuilder(column: $table.nota, builder: (column) => column);
+
+  GeneratedColumn<bool> get ignorado =>
+      $composableBuilder(column: $table.ignorado, builder: (column) => column);
 
   $$RecetasTableAnnotationComposer get recetaId {
     final $$RecetasTableAnnotationComposer composer = $composerBuilder(
@@ -13275,6 +13339,7 @@ class $$IngredientesRecetaTableTableManager
                 Value<String?> unidad = const Value.absent(),
                 Value<bool> opcional = const Value.absent(),
                 Value<String?> nota = const Value.absent(),
+                Value<bool> ignorado = const Value.absent(),
               }) => IngredientesRecetaCompanion(
                 id: id,
                 recetaId: recetaId,
@@ -13285,6 +13350,7 @@ class $$IngredientesRecetaTableTableManager
                 unidad: unidad,
                 opcional: opcional,
                 nota: nota,
+                ignorado: ignorado,
               ),
           createCompanionCallback:
               ({
@@ -13297,6 +13363,7 @@ class $$IngredientesRecetaTableTableManager
                 Value<String?> unidad = const Value.absent(),
                 Value<bool> opcional = const Value.absent(),
                 Value<String?> nota = const Value.absent(),
+                Value<bool> ignorado = const Value.absent(),
               }) => IngredientesRecetaCompanion.insert(
                 id: id,
                 recetaId: recetaId,
@@ -13307,6 +13374,7 @@ class $$IngredientesRecetaTableTableManager
                 unidad: unidad,
                 opcional: opcional,
                 nota: nota,
+                ignorado: ignorado,
               ),
           withReferenceMapper: (p0) => p0
               .map(

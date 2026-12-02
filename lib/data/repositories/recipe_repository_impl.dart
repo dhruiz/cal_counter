@@ -135,6 +135,7 @@ class RecipeRepositoryImpl implements RecipeRepository {
                 ),
                 opcional: Value(ing.opcional),
                 nota: Value(emptyToNull(ing.nota)),
+                ignorado: Value(ing.ignorado),
               ),
             );
       }

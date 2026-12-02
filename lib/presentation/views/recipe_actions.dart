@@ -84,6 +84,20 @@ class RecipeActions {
     await _apply(ref, receta, indice, res);
   }
 
+  /// Deja la línea [indice] fuera del cálculo nutricional ([ignorar]) o la
+  /// vuelve a contar. Ignorada, la receta deja de pedir que se vincule.
+  static Future<void> setIgnored(
+    WidgetRef ref,
+    Recipe receta,
+    int indice,
+    bool ignorar,
+  ) => _saveIngredient(
+    ref,
+    receta,
+    indice,
+    receta.ingredientes[indice].copyWith(ignorado: ignorar),
+  );
+
   /// Resuelve un problema concreto del cálculo nutricional.
   static Future<void> resolve(
     BuildContext context,

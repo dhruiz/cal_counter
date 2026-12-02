@@ -144,6 +144,7 @@ RecipeIngredient ingredientFromRow(IngredienteRecetaRow r) => RecipeIngredient(
   unidad: r.unidad,
   opcional: r.opcional,
   nota: r.nota,
+  ignorado: r.ignorado,
 );
 
 Recipe recipeFromRow(RecetaRow r, List<RecipeIngredient> ingredientes) =>

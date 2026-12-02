@@ -17,6 +17,12 @@ class RecipeIngredient extends Equatable {
   /// Nota de la línea ("picada", "en dados"); forma parte de [texto].
   final String? nota;
 
+  /// Se usa en la receta pero no cuenta en el cálculo nutricional (sal, agua,
+  /// hojas para envolver...): no suma aunque esté vinculado y nunca se pide
+  /// vincularlo ni completarlo. Sigue en la lista de compra y en el modo
+  /// cocina, a diferencia de un ingrediente que no se usa.
+  final bool ignorado;
+
   const RecipeIngredient({
     this.id,
     required this.texto,
@@ -25,9 +31,13 @@ class RecipeIngredient extends Equatable {
     this.unidad,
     this.opcional = false,
     this.nota,
+    this.ignorado = false,
   });
 
   bool get vinculado => alimentoId != null;
+
+  /// Sin vincular y sin ignorar: la receta pide buscar su alimento.
+  bool get porVincular => !vinculado && !ignorado;
 
   RecipeIngredient copyWith({
     String? texto,
@@ -36,6 +46,7 @@ class RecipeIngredient extends Equatable {
     String? unidad,
     bool? opcional,
     String? nota,
+    bool? ignorado,
     bool clearCantidad = false,
     bool desvincular = false,
   }) {
@@ -49,6 +60,7 @@ class RecipeIngredient extends Equatable {
       unidad: desvincular ? null : (unidad ?? this.unidad),
       opcional: opcional ?? this.opcional,
       nota: nota ?? this.nota,
+      ignorado: ignorado ?? this.ignorado,
     );
   }
 
@@ -61,6 +73,7 @@ class RecipeIngredient extends Equatable {
     unidad,
     opcional,
     nota,
+    ignorado,
   ];
 }
 

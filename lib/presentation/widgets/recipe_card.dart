@@ -24,6 +24,8 @@ class RecipeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final m = match;
+    // Los ignorados en el cálculo (sal, agua...) no cuentan para vincular.
+    final cuentan = recipe.ingredientes.where((i) => !i.ignorado).toList();
     final meta = <Widget>[
       if ((recipe.categoria ?? '').isNotEmpty)
         _Meta(Icons.label_outline, recipe.categoria!),
@@ -37,14 +39,14 @@ class RecipeCard extends StatelessWidget {
       _Meta(Icons.format_list_bulleted, '${recipe.ingredientes.length} ingr.'),
       if (daysSincePrepared(recipe, DateTime.now()) case final dias?)
         _Meta(Icons.history, preparedAgo(dias)),
-      if (recipe.ingredientes.isNotEmpty &&
-          recipe.ingredientes.every((i) => i.vinculado || i.opcional))
+      if (cuentan.any((i) => i.vinculado) &&
+          cuentan.every((i) => i.vinculado || i.opcional))
         const _Meta(Icons.local_fire_department_outlined, 'calculable')
-      else if (recipe.ingredientes.any((i) => i.vinculado))
+      else if (cuentan.any((i) => i.vinculado))
         _Meta(
           Icons.link,
-          '${recipe.ingredientes.where((i) => i.vinculado).length}/'
-          '${recipe.ingredientes.length} vinculados',
+          '${cuentan.where((i) => i.vinculado).length}/'
+          '${cuentan.length} vinculados',
         ),
     ];
 

@@ -15,6 +15,7 @@ import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/food_widgets.dart';
 import '../widgets/recipe_nutrition_card.dart';
 import 'cook_mode_view.dart';
 import 'recipe_actions.dart';
@@ -338,6 +339,12 @@ class _RecipeBody extends ConsumerWidget {
         size: 22,
         color: tiene ? AppStyles.semaphGreen : faltaColor,
       );
+    } else if (ing.ignorado) {
+      leading = const Icon(
+        Icons.do_not_disturb_on_outlined,
+        size: 20,
+        color: AppStyles.neutral,
+      );
     } else {
       leading = Icon(
         food == null
@@ -349,6 +356,10 @@ class _RecipeBody extends ConsumerWidget {
             : (food.pendiente ? AppStyles.semaphOrange : AppStyles.semaphGreen),
       );
     }
+    final vinculo = food == null
+        ? null
+        : '→ ${food.nombreCompleto}'
+              '${food.pendiente && !ing.ignorado ? ' (pendiente)' : ''}';
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,
@@ -357,10 +368,10 @@ class _RecipeBody extends ConsumerWidget {
         _texto(ing, alimentos, factor),
         style: const TextStyle(fontSize: 16),
       ),
-      subtitle: food == null
+      subtitle: vinculo == null && !ing.ignorado
           ? null
           : Text(
-              '→ ${food.nombreCompleto}${food.pendiente ? ' (pendiente)' : ''}',
+              [?vinculo, if (ing.ignorado) kIgnoradoEnElCalculo].join(' · '),
               style: AppStyles.labelText,
             ),
       onTap: () => RecipeActions.edit(
