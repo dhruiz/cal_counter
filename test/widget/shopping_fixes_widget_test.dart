@@ -419,4 +419,96 @@ void main() {
     );
     await unmount(tester);
   });
+  testWidgets('historial de precios: buscar un producto por nombre o marca', (
+    tester,
+  ) async {
+    final hoy = DateTime.now();
+    Future<void> comprar(Food f, int precio) async {
+      final id = await foods.saveFood(f);
+      final pack = await foods.savePackage(
+        FoodPackage(alimentoId: id, descripcion: 'Unidad'),
+      );
+      await purchases.addPurchase(
+        Purchase(
+          presentacionId: pack,
+          fecha: hoy,
+          precioCent: precio,
+          establecimiento: 'Lidl',
+        ),
+      );
+    }
+
+    await purchases.addPurchase(
+      Purchase(
+        presentacionId: lechePack,
+        fecha: hoy,
+        precioCent: 99,
+        establecimiento: 'Lidl',
+      ),
+    );
+    await comprar(const Food(nombre: 'Plátano', marca: 'Hacendado'), 149);
+    await comprar(const Food(nombre: 'Weißkohl'), 129);
+    await pumpApp(tester, const PriceHistoryView());
+    expect(find.text('Gasto por categoría'), findsOneWidget);
+    expect(find.text('Leche'), findsOneWidget);
+
+    Future<void> buscar(String texto) async {
+      await tester.enterText(find.byType(TextField), texto);
+      await tester.pumpAndSettle();
+    }
+
+    // Sin tildes ni mayúsculas; el gasto por categoría se oculta.
+    await buscar('PLATANO');
+    expect(find.text('Plátano · Hacendado'), findsOneWidget);
+    expect(find.text('Leche'), findsNothing);
+    expect(find.text('Weißkohl'), findsNothing);
+    expect(find.text('Gasto por categoría'), findsNothing);
+
+    // Por la marca y con «ss» en lugar de «ß».
+    await buscar('hacendado');
+    expect(find.text('Plátano · Hacendado'), findsOneWidget);
+    await buscar('weiss');
+    expect(find.text('Weißkohl'), findsOneWidget);
+    expect(find.text('Plátano · Hacendado'), findsNothing);
+
+    await buscar('zanahoria');
+    expect(find.text('Sin resultados'), findsOneWidget);
+    expect(find.textContaining('«zanahoria»'), findsOneWidget);
+
+    // Borrar la búsqueda devuelve todo, con el gasto por categoría.
+    await tester.tap(find.byTooltip('Borrar búsqueda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Leche'), findsOneWidget);
+    expect(find.text('Plátano · Hacendado'), findsOneWidget);
+    expect(find.text('Weißkohl'), findsOneWidget);
+    expect(find.text('Gasto por categoría'), findsOneWidget);
+    await unmount(tester);
+  });
+  testWidgets('historial de precios: con el teclado abierto en un móvil '
+      'pequeño no se desborda', (tester) async {
+    await purchases.addPurchase(
+      Purchase(
+        presentacionId: lechePack,
+        fecha: DateTime.now(),
+        precioCent: 99,
+        establecimiento: 'Lidl',
+      ),
+    );
+    tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const MaterialApp(home: PriceHistoryView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Gasto por categoría'), findsOneWidget);
+    await unmount(tester);
+  });
 }

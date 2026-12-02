@@ -9,15 +9,17 @@ import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/purchase.dart';
 import '../../domain/services/dates.dart';
+import '../../domain/services/text_filter.dart';
 import '../providers/purchases_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
 import 'food_detail_view.dart';
 
 /// Historial de precios: último precio de cada alimento comprado (3 meses +
-/// la última compra de cada presentación), exportable a CSV (TAB). El gasto
-/// por categoría queda fijo arriba y solo se desplaza la lista, cuyas compras
-/// se pueden borrar (deslizando o con pulsación larga) sin tocar el alimento.
+/// la última compra de cada presentación), exportable a CSV (TAB). Arriba, un
+/// buscador por nombre o marca ([TextFilter]) y el gasto por categoría, que
+/// se oculta mientras se busca; solo se desplaza la lista, cuyas compras se
+/// pueden borrar (deslizando o con pulsación larga) sin tocar el alimento.
 class PriceHistoryView extends ConsumerStatefulWidget {
   const PriceHistoryView({super.key});
 
@@ -29,6 +31,15 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
   /// Compras recién borradas: salen de la lista al momento (el Dismissible
   /// no puede seguir en el árbol hasta que llegue la consulta nueva).
   final Set<int> _borradas = {};
+
+  final _buscarCtrl = TextEditingController();
+  String _consulta = '';
+
+  @override
+  void dispose() {
+    _buscarCtrl.dispose();
+    super.dispose();
+  }
 
   Future<bool> _confirmar(PurchaseRecord r) async {
     final ok = await showDialog<bool>(
@@ -100,9 +111,16 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(lastPurchasePerFoodProvider);
-    final records = (async.valueOrNull ?? const <PurchaseRecord>[])
+    final todos = (async.valueOrNull ?? const <PurchaseRecord>[])
         .where((r) => !_borradas.contains(r.compra.id))
         .toList();
+    final filtro = TextFilter(_consulta);
+    final records = filtro.vacio
+        ? todos
+        : [
+            for (final r in todos)
+              if (filtro.coincide(r.alimento.nombreCompleto)) r,
+          ];
 
     return Scaffold(
       appBar: AppBar(
@@ -113,13 +131,13 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
           IconButton(
             tooltip: 'Exportar (CSV)',
             icon: const Icon(Icons.file_download_outlined),
-            onPressed: records.isEmpty ? null : _export,
+            onPressed: todos.isEmpty ? null : _export,
           ),
         ],
       ),
-      body: async.isLoading && records.isEmpty
+      body: async.isLoading && todos.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : records.isEmpty
+          : todos.isEmpty
           ? const EmptyState(
               icon: Icons.query_stats,
               title: 'Sin compras registradas',
@@ -129,38 +147,83 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
                   'alimento. Se conservan 3 meses y siempre el último de '
                   'cada presentación.',
             )
-          : Column(
-              children: [
-                // Fijo: solo se desplaza la lista de abajo.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.42,
-                  ),
-                  child: const SingleChildScrollView(child: _SpendingCard()),
-                ),
-                const Divider(height: 0),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    itemCount: records.length + 1,
-                    separatorBuilder: (_, _) => const Divider(height: 0),
-                    itemBuilder: (ctx, index) {
-                      if (index == records.length) {
-                        return const Padding(
-                          padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                          child: Text(
-                            'Desliza a la izquierda o mantén pulsado para '
-                            'borrar una compra del historial.',
-                            style: AppStyles.labelText,
+          : LayoutBuilder(
+              builder: (context, caja) => Column(
+                children: [
+                  _buscador(),
+                  // Fijo: solo se desplaza la lista de abajo. Su altura sale
+                  // del espacio disponible (con el teclado abierto, menos).
+                  if (filtro.vacio)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: caja.maxHeight * 0.42,
+                      ),
+                      child: const SingleChildScrollView(
+                        child: _SpendingCard(),
+                      ),
+                    ),
+                  const Divider(height: 0),
+                  Expanded(
+                    child: records.isEmpty
+                        ? EmptyState(
+                            icon: Icons.search_off,
+                            title: 'Sin resultados',
+                            message:
+                                'Ningún producto del historial coincide con '
+                                '«${_consulta.trim()}».',
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            itemCount: records.length + 1,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 0),
+                            itemBuilder: (ctx, index) {
+                              if (index == records.length) {
+                                return const Padding(
+                                  padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                                  child: Text(
+                                    'Desliza a la izquierda o mantén pulsado para '
+                                    'borrar una compra del historial.',
+                                    style: AppStyles.labelText,
+                                  ),
+                                );
+                              }
+                              return _tile(records[index]);
+                            },
                           ),
-                        );
-                      }
-                      return _tile(records[index]);
-                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+    );
+  }
+
+  /// Buscador por nombre o marca. Mientras tiene texto, el gasto por
+  /// categoría se oculta para dejar sitio a los resultados.
+  Widget _buscador() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      child: TextField(
+        controller: _buscarCtrl,
+        onChanged: (v) => setState(() => _consulta = v),
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          isDense: true,
+          prefixIcon: const Icon(Icons.search),
+          hintText: 'Buscar producto por nombre o marca',
+          suffixIcon: _consulta.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Borrar búsqueda',
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {
+                    _buscarCtrl.clear();
+                    FocusScope.of(context).unfocus();
+                    setState(() => _consulta = '');
+                  },
+                ),
+        ),
+      ),
     );
   }
 

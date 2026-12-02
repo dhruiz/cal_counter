@@ -151,6 +151,24 @@ void main() {
             (await foods.search('ossobuco')).single.nombre,
             startsWith('Osobuco'),
           );
+
+          // Las palabras compuestas alemanas se encuentran por dentro, después
+          // de lo que empieza por lo escrito.
+          Future<List<String>> nombres(String q) async => [
+            for (final f in await foods.search(q)) f.nombre,
+          ];
+          expect(await nombres('hack'), hasLength(4));
+          expect(
+            await nombres('hack'),
+            everyElement(contains('Rinderhackfleisch')),
+          );
+          final kohl = await nombres('kohl');
+          expect(kohl, hasLength(13));
+          expect(kohl.take(2), everyElement(contains('Kohlrabi')));
+          expect(kohl, contains('Repollo blanco (col), crudo / Weißkohl, roh'));
+          expect(await nombres('salat'), hasLength(6));
+          // «sal» (3 letras) no trae la uchuva (Physalis).
+          expect(await nombres('sal'), isNot(contains(contains('Physalis'))));
         } finally {
           await db.close();
         }

@@ -193,8 +193,9 @@ const List<GuideSection> guiaDeUso = [
           GuideItem(
             'Buscar',
             'Escribe parte del nombre o de la marca (sin tildes, en singular o '
-                'plural) o un código de barras. Sin texto se ven tus «Usados '
-                'con frecuencia».',
+                'plural) o un código de barras. Con 4 letras o más también '
+                'encuentra palabras que las llevan dentro («kohl» → Weißkohl). '
+                'Sin texto se ven tus «Usados con frecuencia».',
           ),
           GuideItem(
             'Escanear envase',
@@ -281,7 +282,10 @@ const List<GuideSection> guiaDeUso = [
         puntos: [
           GuideItem(
             'Buscar',
-            'Por nombre, marca o código, sin tildes y con sinónimos.',
+            'Por nombre, marca o código, sin tildes y con sinónimos. Primero '
+                'salen los que empiezan por lo que escribes y después, si '
+                'escribes 4 letras o más, los que lo llevan dentro de una '
+                'palabra («hack» → Rinderhackfleisch).',
           ),
           GuideItem(
             'Escanear código',
@@ -803,6 +807,13 @@ const List<GuideSection> guiaDeUso = [
         titulo: 'Historial de precios',
         puntos: [
           GuideItem(
+            'Buscar',
+            'Escribe parte del nombre o de la marca del producto; no importan '
+                'las tildes ni las mayúsculas. Mientras buscas se oculta el '
+                'gasto por categoría. Toca un producto para ver todas sus '
+                'compras.',
+          ),
+          GuideItem(
             'Gasto por categoría',
             'De los últimos 30 días o 3 meses, con el total.',
           ),
@@ -875,8 +886,9 @@ const List<GuideSection> guiaDeUso = [
           ),
           GuideItem(
             'Datos de la versión anterior',
-            'Solo aparece si los hay: los importa sin tocar el archivo '
-                'original.',
+            'Solo aparece si los hay. «Importar» los pasa a la app sin tocar '
+                'el archivo original; «Descartar» borra ese archivo y el aviso '
+                'no vuelve a salir.',
           ),
         ],
       ),

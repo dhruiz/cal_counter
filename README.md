@@ -32,7 +32,7 @@ Cuatro pestañas (`MainShell`, `NavigationBar` + `IndexedStack`):
 | **Calorías** | «Balance nutricional del día»: anillos de kcal, proteínas, grasas y carbohidratos frente a los objetivos y totales de grasas saturadas, azúcares y sal; *Registrar ingesta de...* (buscar por texto o escanear) y *Gestionar ingestas del día* (editar cantidades, renombrar, guardar una comida como alimento, exportar el día). |
 | **Alimentos** | El repertorio: búsqueda sin tildes o por código de barras, filtros (pendientes, envasados, genéricos, preparados, **no alimentarios**, archivados) y **filtro por categoría**, insignia con los **pendientes de completar** y ficha de cada alimento (tabla nutricional, categoría, porciones caseras, presentaciones y códigos, precios por tienda y €/kg, recetas que lo usan). |
 | **Recetas** | Cada receta es **un alimento más** («Nombre · Receta», por 100 g) que se mantiene al día solo y se apunta en Calorías por gramos. Ingredientes elegidos **desde el buscador** (como en el contador) con su cantidad; **peso final** al terminar (descontando la olla) para una tabla exacta, o **aproximada** con aviso mientras falte; **escalar raciones** y llevarlas a la lista de compra como mínimo; **ideas** («Sugiéreme algo», ordenar por lo que hace tiempo que no preparas, filtrar por categoría); búsqueda por los ingredientes que tienes; modo cocina; importar desde texto/plantilla/JSON/CSV. |
-| **Compras** | Listas de compra con precio de referencia y **agrupadas por pasillos** (orden general o el de una tienda), cantidades **mínimas** de las recetas con el envase que las cubre, **modo carrito** con o sin lista (escanear lo que metes en el carrito con total en vivo **por tienda**, incluidas las **etiquetas de báscula** de los frescos al peso), artículos que **no son alimentos** (limpieza, higiene...) con su historial, e historial de precios exportable con el **gasto por categoría**. |
+| **Compras** | Listas de compra con precio de referencia y **agrupadas por pasillos** (orden general o el de una tienda), cantidades **mínimas** de las recetas con el envase que las cubre, **modo carrito** con o sin lista (escanear lo que metes en el carrito con total en vivo **por tienda**, incluidas las **etiquetas de báscula** de los frescos al peso), artículos que **no son alimentos** (limpieza, higiene...) con su historial, e historial de precios exportable, con **buscador** y el **gasto por categoría**. |
 
 **Ajustes**: el engranaje del AppBar de cada pestaña (`SettingsAction`) abre un menú con:
 
@@ -144,7 +144,7 @@ alimentos ──< porciones
 - **Borrar** un alimento sin compras lo borra, y sus porciones y presentaciones caen en cascada. Con compras se **archiva**. Recetas, listas y comidas que lo usaban quedan desvinculadas (`SET NULL`) pero conservan su texto.
 - **Duplicados**: no puede haber dos alimentos con el mismo nombre y marca (sin tildes ni mayúsculas). Editar nunca borra y reinserta: se conservan el id, los vínculos y el uso.
 - **Códigos de barras**: se normalizan antes de guardar o buscar (solo dígitos; UPC-A de 12 → EAN-13 con un 0 delante). Se valida el dígito de control, pero se permite guardar un código que no cuadre (códigos internos de tienda).
-- **Búsqueda**: FTS5 por prefijo de palabra, sin tildes, con singular y sinónimos regionales (`papas` → patata). Si lo escrito son 8–14 dígitos, se busca por código.
+- **Búsqueda**: FTS5 por prefijo de palabra, sin tildes, con singular y sinónimos regionales (`papas` → patata). Detrás de esos resultados (con su orden: bm25 y uso) van los que contienen lo escrito **dentro** de una palabra, solo para las palabras de 4 letras o más (`FoodSearchRules.letrasParaBuscarDentro`, `TextFilter(dentroDesde:)`): «kohl» → Weißkohl, «hack» → Rinderhackfleisch, pero «sal» no trae «Physalis». La detección de duplicados (`findByNameAndBrand`, `findSimilar`) sigue solo por prefijo. Si lo escrito son 8–14 dígitos, se busca por código.
 - **Purga del historial**: al abrir la app (y antes de exportarlo) se borran las compras de más de 3 meses, **salvo la última de cada presentación**.
 - **Categoría automática**: al insertar un alimento sin categoría, `FoodRepositoryImpl.saveFood` le asigna la que sugiere su nombre (`guessCategoryName`). El formulario pasa `adivinarCategoria: false` porque ya muestra la sugerencia en vivo y el usuario decide. Borrar una categoría deja sus alimentos sin categoría.
 - **Códigos de báscula**: un EAN-13 que empieza por `2` (`isVariableMeasure`) **nunca** se guarda como `codigo_barras` de una presentación; se guarda su clave en `codigos_bascula`, ligada a la tienda.
@@ -196,7 +196,7 @@ Siempre se puede escribir el código a mano.
   - Formulario de alimento: categoría sugerida en vivo. Ficha: chip para cambiarla (`pickCategory`, `CategoryDropdown` en `widgets/category_widgets.dart`).
   - Pestaña Alimentos: chip de filtro por categoría (`kSinCategoria = 0` muestra los que no tienen).
   - Lista de compra: "Agrupar por pasillos" y "Ordenar por los pasillos de…" una tienda.
-  - Historial de precios: tarjeta **"Gasto por categoría"** de los últimos 30 días o 3 meses (`PurchaseRepository.spendingByCategory`), fija arriba; debajo, la última compra de cada producto, que se puede **borrar** deslizando o con pulsación larga (solo esa compra: el alimento se conserva y, si tenía otra anterior, aparece esa).
+  - Historial de precios: **buscador** por nombre o marca (`TextFilter`: sin tildes ni mayúsculas, ß = ss, plural y sinónimos, dentro de las palabras) y tarjeta **"Gasto por categoría"** de los últimos 30 días o 3 meses (`PurchaseRepository.spendingByCategory`), fija arriba (se oculta mientras se busca; su altura máxima es el 42 % del espacio disponible, para que quepa con el teclado abierto); debajo, la última compra de cada producto, que se puede **borrar** deslizando o con pulsación larga (solo esa compra: el alimento se conserva y, si tenía otra anterior, aparece esa).
 
 ### Etiquetas de báscula (frescos al peso)
 
@@ -278,6 +278,7 @@ Estructura del repertorio: `{"formato": "cal_counter/repertorio", "version": 1, 
   - Las compras pasan a céntimos.
   - Se migran las listas con el carrito, las recetas y las comidas.
   - El archivo antiguo **no se modifica**.
+  - En *Datos y respaldos* el aviso «Hay datos de la versión anterior de la app» ofrece **Importar** o **Descartar**: descartar borra `db_ctrl_calorias.db` (y sus archivos `-journal`/`-wal`/`-shm`) con `discardLegacyDatabase`, previa confirmación, y marca `migracion_legado_hecha` para que el aviso no vuelva.
 - **Catálogo base (retirado)**: las versiones anteriores ofrecían 678 alimentos genéricos (`alimentos_base.json`). Ya no se incluye en la app; las instalaciones que lo cargaron lo conservan y el archivo queda en `test/fixtures/alimentos_base_v1.json` para comprobar que la lista nueva no choca con él.
 - **Frutas, verduras y hortalizas**: 229 alimentos en `assets/semilla/frutas_verduras.json` con el nombre en español y en alemán («Manzana con piel, cruda / Apfel mit Schale, roh»). La tabla sale de CIQUAL 2025 (ANSES; carbohidratos sin fibra y proteína bruta, como las etiquetas de la UE) cuando publica cifra para kcal, proteínas, grasas y carbohidratos, y si no, del alimento entero en USDA SR Legacy (FoodData Central; carbohidratos con fibra). Ningún valor está estimado: lo que la fuente no publica queda vacío. Lleva porciones caseras de USDA y una nota con la fuente y su código. Se carga en la bienvenida («Empezar con frutas y verduras»); en una instalación que ya tenía datos se incorpora sola, una vez, la primera vez que se abre la app tras actualizar (y no vuelve aunque se borren alimentos). También se puede añadir desde *Datos y respaldos → Catálogos incluidos*. Lo genera `tool/semilla/generar_frutas_verduras.py`; criterios y lista completa en `docs/FRUTAS_VERDURAS.md`.
 - **Carnes, aves y despensa (para importar)**: `docs/alimentos/carnes_aves_y_despensa.json`, 42 alimentos (cortes de res y cerdo, aves, vísceras y los ingredientes del guiso de la hallaca) que se importan desde *Datos y respaldos → Importar*. Base CIQUAL 2025; los nutrientes que CIQUAL no da como cifra se completan con el equivalente de USDA SR Legacy y la nota de cada alimento dice cuáles. Lo genera `tool/semilla/generar_carnes_aves_despensa.py`; criterios y lista en `docs/alimentos/carnes_aves_y_despensa.md`.
@@ -362,7 +363,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 
 ## Pruebas
 
-- `test/unit/db_repositories_test.dart`: repositorios Drift en memoria: claves foráneas y cascadas, FTS (tildes, prefijos, sinónimos, código), duplicados, archivado, pendientes, porciones, compras y purga, alta en tienda (transaccional), carrito, recetas, comidas y CSV.
+- `test/unit/db_repositories_test.dart`: repositorios Drift en memoria: claves foráneas y cascadas, FTS (tildes, prefijos, dentro de las palabras desde 4 letras, sinónimos, código), duplicados, archivado, pendientes, porciones, compras y purga, alta en tienda (transaccional), carrito, recetas, comidas y CSV.
 - `test/unit/domain_services_test.dart`: GTIN, céntimos, cantidades de ingredientes, `NutritionFacts` y cálculo nutricional de recetas.
 - `test/unit/backup_test.dart`:
   - repertorio de ida y vuelta, importar dos veces, huecos y conflictos, emparejado por código y versiones
@@ -389,6 +390,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 - `test/widget/`:
   - `modules_smoke_test.dart`: recorre la app real sobre una base de datos en memoria: alimentos, registrar ingesta, recetas (vinculación automática, alimento de la receta, ingrediente desde el buscador, pegar lista e importar), compras y modo carrito con cámara simulada.
   - `onboarding_test.dart`: primer arranque.
+  - `legacy_data_widget_test.dart`: descartar los datos de la versión anterior (borra el archivo, el aviso no vuelve y los datos actuales no cambian).
   - `label_review_test.dart`: revisión de la lectura de etiquetas.
   - `phase7_widget_test.dart`: lista agrupada por pasillos, categoría sugerida y filtro; flujo completo de báscula en el modo carrito; pantalla de categorías.
   - `add_food_popup_test.dart`: "Nueva comida" no reutiliza un `Comida_N` existente y la cantidad acepta coma decimal.
@@ -397,7 +399,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - `user_guide_widget_test.dart`: menú del engranaje (abre cada pantalla y cambia el tema), contenido de la guía (identificadores únicos y símbolos con icono) y cada apartado del índice lleva su título arriba; el botón ↑ vuelve al índice.
   - `recipe_scaling_widget_test.dart`: cambiar las porciones en el formulario (ajustar cantidades, solo el número o cancelar), escribir las raciones en el detalle y «Guardar como receta nueva» (y con un nombre repetido).
   - `recipes_fixes_widget_test.dart`: el formulario de recetas lleva al campo que falta, recipientes de cocina (gestión, elección al cocinar y descuento), peso final con olla desde el formulario y ficha del alimento de una receta.
-  - `shopping_fixes_widget_test.dart`: contenido en unidades, modo carrito sin lista, aviso «Añadir precio», totales por tienda en la lista y en el carrito, y borrado en el historial de precios.
+  - `shopping_fixes_widget_test.dart`: contenido en unidades, modo carrito sin lista, aviso «Añadir precio», totales por tienda en la lista y en el carrito, y borrado y búsqueda en el historial de precios (también con el teclado abierto en un móvil pequeño).
 - De la auditoría técnica (`docs/AUDITORIA_TECNICA.md`): `home_notifier_test.dart` (cambio de día con la app abierta, errores de carga, borrar el día), `meal_naming_test.dart`, `app_utils_test.dart` (decimales y ruta guardada), `ingredient_matcher_test.dart`, `recipe_text_codec_test.dart`, `settings_test.dart` y `theme_provider_test.dart`.
 - Integración continua (`.github/workflows/ci.yml`): `flutter analyze` y `flutter test` en cada push y pull request.
 

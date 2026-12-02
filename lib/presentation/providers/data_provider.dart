@@ -135,6 +135,21 @@ Future<void> markLegacyMigrated() async {
   await prefs.setBool(kLegacyMigrated, true);
 }
 
+/// Borra la base de datos de la versión anterior (con los archivos auxiliares
+/// de SQLite, si quedaron) cuando el usuario no quiere importarla. Aunque el
+/// borrado falle se da por resuelta, para que el aviso no vuelva a salir. Lo
+/// que ya está en la app no cambia: es otro archivo.
+Future<void> discardLegacyDatabase(String path) async {
+  try {
+    for (final sufijo in const ['', '-journal', '-wal', '-shm']) {
+      final f = File('$path$sufijo');
+      if (f.existsSync()) f.deleteSync();
+    }
+  } finally {
+    await markLegacyMigrated();
+  }
+}
+
 /// Guarda una copia del estado actual antes de restaurar un respaldo.
 /// Devuelve la ruta del archivo.
 Future<String?> saveAutomaticBackup(FullBackupService service) async {

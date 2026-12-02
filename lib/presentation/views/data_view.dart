@@ -204,6 +204,45 @@ class _DataViewState extends ConsumerState<DataView> {
     _msg('Importado: ${report.resumen}');
   });
 
+  /// No importar los datos de la versión anterior: se borra su archivo y el
+  /// aviso desaparece para siempre.
+  Future<void> _discardLegacy(String path) async {
+    if (_busy) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Descartar los datos de la versión anterior'),
+        content: const Text(
+          'Se borrará el archivo de la versión anterior de la app y sus datos '
+          'ya no se podrán importar. Lo que tienes ahora en la app no cambia.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppStyles.semaphRed,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Borrar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _run(() async {
+      try {
+        await discardLegacyDatabase(path);
+      } finally {
+        ref.invalidate(legacyDatabaseProvider);
+      }
+      _msg('Datos de la versión anterior borrados.');
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final legacy = ref.watch(legacyDatabaseProvider).valueOrNull;
@@ -226,9 +265,18 @@ class _DataViewState extends ConsumerState<DataView> {
                   color: AppStyles.semaphBlue,
                   icon: Icons.history,
                   text: 'Hay datos de la versión anterior de la app.',
-                  action: TextButton(
-                    onPressed: () => _migrateLegacy(legacy),
-                    child: const Text('Importar'),
+                  action: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: () => _discardLegacy(legacy),
+                        child: const Text('Descartar'),
+                      ),
+                      TextButton(
+                        onPressed: () => _migrateLegacy(legacy),
+                        child: const Text('Importar'),
+                      ),
+                    ],
                   ),
                 ),
               ),

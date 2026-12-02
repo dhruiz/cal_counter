@@ -29,9 +29,13 @@ enum FoodDeletion {
 
 /// Repertorio de alimentos: el núcleo de la app.
 abstract class FoodRepository {
-  /// Búsqueda por texto (sin tildes, por prefijo de palabra) o por código de
-  /// barras si lo escrito lo parece. Con [query] vacío lista todo según
-  /// [filter]. Los archivados solo aparecen con [FoodFilter.archivados].
+  /// Búsqueda por texto (sin tildes) o por código de barras si lo escrito lo
+  /// parece. Primero los alimentos con palabras que empiezan por lo escrito y
+  /// después los que lo contienen dentro de una palabra («kohl» →
+  /// «Weißkohl»), esto solo con palabras de
+  /// `FoodSearchRules.letrasParaBuscarDentro` letras o más. Con [query] vacío
+  /// lista todo según [filter]. Los archivados solo aparecen con
+  /// [FoodFilter.archivados].
   ///
   /// Con [categoriaId] filtra por sección ([kSinCategoria] = sin categoría).
   /// Con [soloAlimentos] deja fuera los artículos que no son alimentos
