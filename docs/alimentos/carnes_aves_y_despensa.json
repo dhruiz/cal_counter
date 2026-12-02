@@ -1,0 +1,867 @@
+{
+ "formato": "cal_counter/repertorio",
+ "version": 1,
+ "exportado": "2026-12-02T00:00:00Z",
+ "alimentos": [
+  {
+   "uuid": "f7528755-cc49-5b59-a865-b4d2baaf7e68",
+   "nombre": "Carne de res para guiso o para sopa, cruda / Rindfleisch zum Schmoren oder für Suppe, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 164,
+    "proteinas": 24,
+    "grasas": 7.5,
+    "grasas_saturadas": 2.7,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.1,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6231 «Boeuf, à bourguignon ou pot-au-feu, cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). CIQUAL tiene una sola entrada para la carne de guiso (bourguignon) y la de sopa (pot-au-feu)."
+  },
+  {
+   "uuid": "6137b09b-3b07-5710-81bb-59bc793c9f75",
+   "nombre": "Costilla de res, con o sin hueso, cruda / Rinderrippe (Short Ribs), mit oder ohne Knochen, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 287,
+    "proteinas": 18.4,
+    "grasas": 23.7,
+    "grasas_saturadas": 10.6,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.12,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6122 «Boeuf, plat de côtes cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "96388ea9-2229-53af-be96-e22460b34ebc",
+   "nombre": "Osobuco (pierna de res, lagarto), con o sin hueso, crudo / Ossobuco (Rinderbeinscheibe), mit oder ohne Knochen, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 128,
+    "proteinas": 21.75,
+    "grasas": 3.85,
+    "grasas_saturadas": 1.28,
+    "carbohidratos": 0,
+    "fibra": 0,
+    "sal": 0.1575,
+    "origen": "importado"
+   },
+   "notas": "Fuente: USDA FoodData Central, SR Legacy, FDC ID 169441 (NDB 13227) «Beef, shank crosscuts, separable lean only, trimmed to 1/4\" fat, choice, raw». Valores por 100 g de parte comestible. Carbohidratos totales (por diferencia, incluyen la fibra). Sal = sodio × 2,5. Sin dato en la fuente: azúcares. Se usa USDA porque CIQUAL 2025 (código 6150) no da cifra de kcal (sin dato), proteínas (sin dato). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne. USDA: solo la carne magra, sin la grasa separable."
+  },
+  {
+   "uuid": "f9aa70b2-1da4-5fcc-bb6b-7723f68c80a9",
+   "nombre": "Carne molida de res 5 % de grasa, cruda / Rinderhackfleisch 5 % Fett, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 130,
+    "proteinas": 21.9,
+    "grasas": 4.59,
+    "grasas_saturadas": 1.64,
+    "carbohidratos": 0.3,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.097,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6250 «Boeuf, steak haché 5% MG cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "ccaebbe5-17ee-58f4-9d50-a2e3a765290d",
+   "nombre": "Carne molida de res 10 % de grasa, cruda / Rinderhackfleisch 10 % Fett, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 170,
+    "proteinas": 20,
+    "grasas": 10,
+    "grasas_saturadas": 3.93,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.17,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6252 «Boeuf, steak haché 10% MG cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "453173f6-6347-508f-9d18-81c7e83b3219",
+   "nombre": "Carne molida de res 15 % de grasa, cruda / Rinderhackfleisch 15 % Fett, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 215,
+    "proteinas": 20.2,
+    "grasas": 14.8,
+    "grasas_saturadas": 6.86,
+    "carbohidratos": 0.47,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.1,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6254 «Boeuf, steak haché 15% MG cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "a47d8bd2-8a78-5458-9053-27176a914a11",
+   "nombre": "Carne molida de res 20 % de grasa, cruda / Rinderhackfleisch 20 % Fett, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 249,
+    "proteinas": 17.2,
+    "grasas": 20,
+    "grasas_saturadas": 7.58,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.17,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6256 «Boeuf, steak haché 20% MG cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "86c6e9f7-56a9-59af-b85b-771065cc6d04",
+   "nombre": "Bistec de res, crudo / Rindersteak, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 229,
+    "proteinas": 18.7,
+    "grasas": 17.2,
+    "grasas_saturadas": 6.91,
+    "carbohidratos": 0.06,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.15,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6201 «Boeuf, steak ou bifteck cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "770cc78b-49d9-5c84-8833-8532b841117d",
+   "nombre": "Lomito de res (solomillo, filete), crudo / Rinderfilet, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 132,
+    "proteinas": 21.6,
+    "grasas": 4.95,
+    "grasas_saturadas": 2.06,
+    "carbohidratos": 0.22,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.15,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6116 «Boeuf, filet cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 173988 (NDB 23342) «Beef, loin, tenderloin steak, boneless, separable lean and fat, trimmed to 0\" fat, all grades, raw»: azúcares (en CIQUAL: < 0,5)."
+  },
+  {
+   "uuid": "6a81d8ef-9378-5714-831e-8eca7dd13937",
+   "nombre": "Falda de res (bavette), cruda / Flanksteak (Bavette), roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 133,
+    "proteinas": 20.4,
+    "grasas": 5.67,
+    "grasas_saturadas": 2.2,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.085,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6212 «Boeuf, bavette d'aloyau crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "8f717483-8af7-5def-9b24-a5a59d6acbb4",
+   "nombre": "Cadera de res (rumsteck), cruda / Rumpsteak (Hüfte), roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 118,
+    "proteinas": 23.5,
+    "grasas": 2.5,
+    "grasas_saturadas": 0.78,
+    "carbohidratos": 0.4,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.14,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6206 «Boeuf, rumsteck cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "ccd52f35-d0b1-58bb-9f9f-04e27905ced3",
+   "nombre": "Muchacho redondo (peceto), crudo / Rinder-Semerrolle, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 111,
+    "proteinas": 22.9,
+    "grasas": 2.02,
+    "grasas_saturadas": 0.73,
+    "carbohidratos": 0.38,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.15,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6106 «Boeuf, rond de gîte cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 171745 (NDB 23330) «Beef, round, eye of round roast, boneless, separable lean and fat, trimmed to 0\" fat, all grades, raw»: azúcares (en CIQUAL: < 0,5)."
+  },
+  {
+   "uuid": "e2201a73-883f-5497-ac02-fcac610b1381",
+   "nombre": "Rabo de res, crudo / Ochsenschwanz, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 203,
+    "proteinas": 21.5,
+    "grasas": 12.9,
+    "grasas_saturadas": 4.41,
+    "carbohidratos": 0.23,
+    "fibra": 0,
+    "sal": 0.28,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 6311 «Boeuf, queue crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Sin dato en ninguna de las dos fuentes: azúcares."
+  },
+  {
+   "uuid": "77311438-5782-5cf1-9c46-b25eaf06b2c1",
+   "nombre": "Hígado de res, crudo / Rinderleber, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 136,
+    "proteinas": 21,
+    "grasas": 4.3,
+    "grasas_saturadas": 1.66,
+    "carbohidratos": 3.33,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.15,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 40104 «Foie, génisse, cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). CIQUAL: hígado de novilla (génisse)."
+  },
+  {
+   "uuid": "fd5c1822-e28f-5be5-9e20-7efeeec663e3",
+   "nombre": "Lengua de res, cruda / Rinderzunge, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 195,
+    "proteinas": 16.8,
+    "grasas": 13.8,
+    "grasas_saturadas": 4.69,
+    "carbohidratos": 0.82,
+    "azucares": 0.3,
+    "fibra": 0,
+    "sal": 0.17,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 40202 «Langue, boeuf, crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "f69e80f8-dc3d-5455-959c-1f9320ca1986",
+   "nombre": "Mondongo (panza, callos de res), crudo / Rinderkutteln (Pansen), roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 81.5,
+    "proteinas": 12.1,
+    "grasas": 3.69,
+    "grasas_saturadas": 1.29,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.24,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 40502 «Tripes, boeuf, crues». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "0f1c4890-94d0-5bfb-99d9-196e3f44a7ba",
+   "nombre": "Panceta de cerdo (cochino), cruda / Schweinebauch, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 253,
+    "proteinas": 17,
+    "grasas": 20.5,
+    "grasas_saturadas": 7.89,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.14,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28002 «Porc, poitrine crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 167812 (NDB 10005) «Pork, fresh, belly, raw»: azúcares (en CIQUAL: trazas)."
+  },
+  {
+   "uuid": "cb2f7612-f0a1-5a57-a837-6cf90d2d6a56",
+   "nombre": "Chuleta de cerdo (cochino), cruda / Schweinekotelett, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 164,
+    "proteinas": 19.8,
+    "grasas": 9.3,
+    "grasas_saturadas": 3.75,
+    "carbohidratos": 0.38,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.12,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28100 «Porc, côte crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "f7265e13-b757-5378-9e5f-2337785da5ba",
+   "nombre": "Lomito de cerdo (solomillo), crudo / Schweinefilet, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 123,
+    "proteinas": 21.2,
+    "grasas": 4.09,
+    "grasas_saturadas": 1.69,
+    "carbohidratos": 0.4,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.11,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28204 «Porc, filet mignon cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "8e88f80e-0312-5a35-a838-a55749f3297b",
+   "nombre": "Pernil de cerdo (pierna), crudo / Schweinekeule, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 149,
+    "proteinas": 20.2,
+    "grasas": 7.56,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.14,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28102 «Porc, rouelle de jambon crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Grasas saturadas sin dato: CIQUAL no las da y la muestra de USDA tiene 18,87 g de grasa frente a 7,56 g, así que no son comparables. Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "87007fa2-214d-562d-9c9f-56584f8dcc8f",
+   "nombre": "Costillas de cerdo, crudas / Schweinerippchen (Spareribs), roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 237,
+    "proteinas": 18,
+    "grasas": 18,
+    "grasas_saturadas": 7.16,
+    "carbohidratos": 0.6,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.12,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28400 «Porc, travers cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "6ec1d9af-b65f-5b0b-8f76-6167384310eb",
+   "nombre": "Paleta de cerdo (hombro), cruda / Schweineschulter, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 178,
+    "proteinas": 18.9,
+    "grasas": 11.2,
+    "grasas_saturadas": 4.41,
+    "carbohidratos": 0.38,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.12,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28001 «Porc, épaule crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "9e6604e3-e41f-509a-9729-3a80595cab35",
+   "nombre": "Tocineta ahumada (bacon), cruda / Geräucherter Bauchspeck (Bacon), roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Charcutería y quesos",
+   "nutricion": {
+    "kcal": 303,
+    "proteinas": 15.6,
+    "grasas": 26.1,
+    "grasas_saturadas": 9.39,
+    "carbohidratos": 0.79,
+    "azucares": 0.75,
+    "fibra": 1,
+    "sal": 2.41,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 28502 «Poitrine de porc en salaison, fumée, crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "f4224eec-fb73-5e41-ac7d-7a0ff97d9320",
+   "nombre": "Pechuga de pollo sin piel, cruda / Hähnchenbrustfilet ohne Haut, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 110,
+    "proteinas": 23.4,
+    "grasas": 1.5,
+    "grasas_saturadas": 0.44,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.11,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36017 «Poulet, filet sans peau cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 171077 (NDB 5062) «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»: azúcares (en CIQUAL: trazas)."
+  },
+  {
+   "uuid": "196fc52c-6f13-597d-909e-3b207313a0c1",
+   "nombre": "Pierna de pollo (muslo y pata) con piel, cruda / Hähnchenschenkel mit Haut, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 192,
+    "proteinas": 17.3,
+    "grasas": 13.5,
+    "grasas_saturadas": 3.85,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.22,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36002 «Poulet, cuisse, viande et peau crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 172378 (NDB 5075) «Chicken, broilers or fryers, leg, meat and skin, raw»: azúcares (en CIQUAL: trazas). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne. Porciones: pesos de USDA SR Legacy (FDC ID 172378, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 pata (muslito) con piel",
+     "gramos": 111
+    },
+    {
+     "nombre": "1 muslo (contramuslo) con piel",
+     "gramos": 185
+    }
+   ]
+  },
+  {
+   "uuid": "81a22e34-92a1-5585-a233-2d452c578ae8",
+   "nombre": "Pierna de pollo (muslo y pata) sin piel, cruda / Hähnchenschenkel ohne Haut, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 114,
+    "proteinas": 19.3,
+    "grasas": 4.05,
+    "grasas_saturadas": 1.03,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.23,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36024 «Poulet, cuisse, viande crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne. Porciones: pesos de USDA SR Legacy (FDC ID 173619, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 pata (muslito), sin hueso ni piel",
+     "gramos": 88
+    },
+    {
+     "nombre": "1 muslo (contramuslo), sin hueso ni piel",
+     "gramos": 147
+    }
+   ]
+  },
+  {
+   "uuid": "b664edd9-3253-5d34-acbc-1b157f46e207",
+   "nombre": "Alas de pollo, crudas / Hähnchenflügel, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 181,
+    "proteinas": 20.4,
+    "grasas": 11,
+    "grasas_saturadas": 3.04,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.22,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36023 «Poulet, aile, viande et peau crues». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "3c7817c9-7832-512f-b863-1150766fbcc9",
+   "nombre": "Pollo con piel (carne de todo el pollo), crudo / Hähnchenfleisch mit Haut, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 173,
+    "proteinas": 21.5,
+    "grasas": 9.54,
+    "grasas_saturadas": 2.46,
+    "carbohidratos": 0.3,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.15,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36016 «Poulet, viande et peau crues». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "c1bddf05-89cc-5beb-81c6-c64d58c72334",
+   "nombre": "Pollo sin piel (carne de todo el pollo), crudo / Hähnchenfleisch ohne Haut, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 109,
+    "proteinas": 20.9,
+    "grasas": 2.89,
+    "grasas_saturadas": 0.73,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.19,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36003 «Poulet, viande crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne."
+  },
+  {
+   "uuid": "dcbe6881-8386-5adb-8672-8f1ae2e9de74",
+   "nombre": "Pollo hervido para desmechar (pierna sin piel) / Hähnchenschenkel gekocht, ohne Haut",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 188,
+    "proteinas": 24.8,
+    "grasas": 9.52,
+    "grasas_saturadas": 2.2,
+    "carbohidratos": 0.7,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.23,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36030 «Poulet, cuisse, viande bouillie/cuite à l'eau». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 172381 (NDB 5083) «Chicken, broilers or fryers, leg, meat only, cooked, stewed»: grasas saturadas (en CIQUAL: sin dato). Valores de la carne sin hueso (parte comestible): si pesas la pieza con hueso, cuenta solo el peso de la carne. CIQUAL: carne de pierna hervida. Porciones: pesos de USDA SR Legacy (FDC ID 172381, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 taza, picado",
+     "gramos": 160
+    }
+   ]
+  },
+  {
+   "uuid": "f20a1117-1e0b-5f61-97e6-efb22498d09f",
+   "nombre": "Hígado de pollo, crudo / Hähnchenleber, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 114,
+    "proteinas": 16.9,
+    "grasas": 4.83,
+    "grasas_saturadas": 1.56,
+    "carbohidratos": 0.73,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.18,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 40111 «Foie, poulet, cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Porciones: pesos de USDA SR Legacy (FDC ID 171060, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 hígado",
+     "gramos": 44
+    }
+   ]
+  },
+  {
+   "uuid": "ca04a466-18eb-5d3b-a553-129f0c72a830",
+   "nombre": "Molleja de pollo, cruda / Hähnchenmagen, roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 99.1,
+    "proteinas": 16.8,
+    "grasas": 3.53,
+    "grasas_saturadas": 1.01,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.19,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 40700 «Gésier, poulet, cru». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "edf50271-01da-5446-bbc3-8a1bbb44d320",
+   "nombre": "Pechuga de pavo (escalope), cruda / Putenschnitzel (Putenbrust), roh",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Carnicería",
+   "nutricion": {
+    "kcal": 108,
+    "proteinas": 23.7,
+    "grasas": 1.48,
+    "grasas_saturadas": 0.29,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.28,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 36304 «Dinde, escalope crue». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25)."
+  },
+  {
+   "uuid": "607a5e33-581e-5c0f-8126-3cc1aed7b2a7",
+   "nombre": "Vino tinto (para el guiso) / Rotwein (zum Kochen)",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Bebidas",
+   "nutricion": {
+    "kcal": 75.7,
+    "proteinas": 0.16,
+    "grasas": 0,
+    "grasas_saturadas": 0,
+    "carbohidratos": 0,
+    "azucares": 0.62,
+    "fibra": 0,
+    "sal": 0.01,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 5214 «Vin rouge». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 173190 (NDB 14096) «Alcoholic beverage, wine, table, red»: grasas (en CIQUAL: < 0,5), azúcares (en CIQUAL: trazas), fibra (en CIQUAL: < 1), sal (en CIQUAL: < 2). Sal de USDA = sodio × 2,5. Las kcal incluyen las del alcohol. Al cocinar se evapora parte del alcohol; las tablas no dicen cuánto, así que se cuenta el vino tal cual. Porciones: pesos de USDA SR Legacy (FDC ID 173190, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 copa (5 fl oz)",
+     "gramos": 147
+    }
+   ]
+  },
+  {
+   "uuid": "aeb5cb91-7e92-52df-8dc7-ee0acc58f832",
+   "nombre": "Harina de maíz / Maismehl",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 362,
+    "proteinas": 5.59,
+    "grasas": 1.39,
+    "grasas_saturadas": 0.17,
+    "carbohidratos": 80.9,
+    "azucares": 0.64,
+    "fibra": 1.9,
+    "sal": 0.0025,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 9545 «Farine de maïs». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). CIQUAL no indica si es precocida ni el color del maíz."
+  },
+  {
+   "uuid": "72819dc5-423a-5928-9a91-b63ff4d47acb",
+   "nombre": "Harina de maíz blanco, desgerminada y enriquecida / Weißes Maismehl, entkeimt, angereichert",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 370,
+    "proteinas": 7.11,
+    "grasas": 1.75,
+    "grasas_saturadas": 0.22,
+    "carbohidratos": 79.45,
+    "azucares": 1.61,
+    "fibra": 3.9,
+    "sal": 0.0175,
+    "origen": "importado"
+   },
+   "notas": "Fuente: USDA FoodData Central, SR Legacy, FDC ID 168922 (NDB 20322) «Cornmeal, degermed, enriched, white». Valores por 100 g de parte comestible. Carbohidratos totales (por diferencia, incluyen la fibra). Sal = sodio × 2,5. USDA no indica si es precocida. Porciones: pesos de USDA SR Legacy (FDC ID 168922, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 taza",
+     "gramos": 157
+    }
+   ]
+  },
+  {
+   "uuid": "2a8a1fef-2b47-5a2e-9ed2-b749c2582f7f",
+   "nombre": "Aceite de girasol / Sonnenblumenöl",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 900,
+    "proteinas": 0.25,
+    "grasas": 100,
+    "grasas_saturadas": 11.1,
+    "carbohidratos": 0,
+    "azucares": 0,
+    "fibra": 0,
+    "sal": 0.025,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 17440 «Huile de tournesol». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Completado con USDA FoodData Central, SR Legacy, FDC ID 171025 (NDB 4506) «Oil, sunflower, linoleic, (approx. 65%)»: carbohidratos (en CIQUAL: trazas). Porciones: pesos de USDA SR Legacy (FDC ID 171025, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 cucharada",
+     "gramos": 13.6
+    },
+    {
+     "nombre": "1 cucharadita",
+     "gramos": 4.5
+    }
+   ]
+  },
+  {
+   "uuid": "f5a384fc-b926-569f-8825-2c4b3f15a6e7",
+   "nombre": "Alcaparras, en conserva / Kapern, eingelegt",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 23,
+    "proteinas": 2.36,
+    "grasas": 0.86,
+    "grasas_saturadas": 0.233,
+    "carbohidratos": 4.89,
+    "azucares": 0.41,
+    "fibra": 3.2,
+    "sal": 5.87,
+    "origen": "importado"
+   },
+   "notas": "Fuente: USDA FoodData Central, SR Legacy, FDC ID 172238 (NDB 2054) «Capers, canned». Valores por 100 g de parte comestible. Carbohidratos totales (por diferencia, incluyen la fibra). Sal = sodio × 2,5. Porciones: pesos de USDA (parte comestible). Se usa USDA porque CIQUAL 2025 (código 11040) no da cifra de kcal (sin dato).",
+   "porciones": [
+    {
+     "nombre": "1 cucharada (escurridas)",
+     "gramos": 8.6
+    }
+   ]
+  },
+  {
+   "uuid": "7727df40-3492-5add-8846-4b25d05b2332",
+   "nombre": "Aceitunas verdes rellenas / Gefüllte grüne Oliven",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 156,
+    "proteinas": 2.09,
+    "grasas": 15.2,
+    "grasas_saturadas": 2.63,
+    "carbohidratos": 1.17,
+    "fibra": 3,
+    "sal": 2.78,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 13147 «Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Sin dato en ninguna de las dos fuentes: azúcares. CIQUAL: rellenas de anchoa, pimiento, etc."
+  },
+  {
+   "uuid": "bf34b97f-083c-5734-90ed-306f9da763fa",
+   "nombre": "Vinagre / Essig",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 22.5,
+    "proteinas": 0.04,
+    "grasas": 0.1,
+    "grasas_saturadas": 0,
+    "carbohidratos": 0.95,
+    "azucares": 0.04,
+    "fibra": 0,
+    "sal": 0.013,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 11018 «Vinaigre». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Porciones: pesos de USDA SR Legacy (FDC ID 172237, parte comestible).",
+   "porciones": [
+    {
+     "nombre": "1 cucharada",
+     "gramos": 14.9
+    }
+   ]
+  },
+  {
+   "uuid": "ec705d3f-00f2-5e7b-8601-f252242d013b",
+   "nombre": "Cubito de caldo de res (pastilla), deshidratado / Rinderbrühwürfel, getrocknet",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 232,
+    "proteinas": 10.2,
+    "grasas": 13.3,
+    "grasas_saturadas": 7.03,
+    "carbohidratos": 18,
+    "azucares": 2,
+    "fibra": 0,
+    "sal": 33,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 11001 «Bouillon de boeuf, déshydraté». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Por 100 g de cubito seco; el peso de cada cubito depende de la marca."
+  },
+  {
+   "uuid": "2373c614-2fd4-5108-9935-99bb44d72e06",
+   "nombre": "Cubito de caldo de pollo (pastilla), deshidratado / Hühnerbrühwürfel, getrocknet",
+   "tipo": "generico",
+   "unidad": "g",
+   "categoria": "Despensa",
+   "nutricion": {
+    "kcal": 193,
+    "proteinas": 13,
+    "grasas": 8,
+    "grasas_saturadas": 5,
+    "carbohidratos": 17,
+    "azucares": 4,
+    "fibra": 0.5,
+    "sal": 56.4,
+    "origen": "importado"
+   },
+   "notas": "Fuente: Anses. 2025. Ciqual French food composition table (doi:10.5281/zenodo.17550133), código 11174 «Bouillon de volaille, déshydraté». Valores por 100 g de parte comestible. Carbohidratos disponibles (sin la fibra) y proteína bruta (N × 6,25). Por 100 g de cubito seco; el peso de cada cubito depende de la marca."
+  }
+ ]
+}
