@@ -44,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   /// grasas saturadas, azúcares y sal en lo comido y unidad del contenido de
   /// las presentaciones.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +96,9 @@ class AppDatabase extends _$AppDatabase {
               FROM alimentos a WHERE a.id = items_comida.alimento_id)
           WHERE alimento_id IS NOT NULL
         ''');
+      }
+      if (from < 5) {
+        await m.addColumn(ingredientesReceta, ingredientesReceta.ignorado);
       }
     },
     beforeOpen: (details) async {

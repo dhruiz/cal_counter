@@ -36,6 +36,7 @@ RecipeIngredient scaleIngredient(
     unidad: ing.unidad,
     opcional: ing.opcional,
     nota: ing.nota,
+    ignorado: ing.ignorado,
   );
 }
 

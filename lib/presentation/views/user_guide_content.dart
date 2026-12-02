@@ -472,6 +472,14 @@ const List<GuideSection> guiaDeUso = [
                 'Completar. «Registrar en el día» la apunta en Calorías.',
           ),
           GuideItem(
+            'Ignorar',
+            'En lo que falta, deja fuera del cálculo un ingrediente que no '
+                'aporta o que no vas a vincular (sal, agua, hojas para '
+                'envolver, onoto): no suma calorías y la receta deja de pedir '
+                'que lo vincules. Sigue en la receta, en el modo cocina y en '
+                'la lista de compra, con la marca «Ignorado en el cálculo».',
+          ),
+          GuideItem(
             'Cantidades para...',
             'Escala la receta solo para verla: «−» y «+», o toca el número '
                 'para escribir las raciones. «Original» vuelve a la receta tal '
@@ -509,8 +517,10 @@ const List<GuideSection> guiaDeUso = [
             'Añadir ingrediente',
             'Busca, escanea o crea el alimento e indica la cantidad en g/ml o '
                 'en una porción («2 dientes»; si la porción no existe, la '
-                'creas con su peso), una nota («picada») y si es opcional (no '
-                'cuenta para calorías ni faltantes). El texto se escribe solo.',
+                'creas con su peso), una nota («picada»), si es opcional (no '
+                'cuenta para calorías ni faltantes) y si se ignora en el '
+                'cálculo (se usa, pero no suma ni pide datos). El texto se '
+                'escribe solo.',
           ),
           GuideItem(
             'Pegar lista',
@@ -523,8 +533,15 @@ const List<GuideSection> guiaDeUso = [
                 'guardar, pero la receta queda aproximada.',
           ),
           GuideItem(
+            'Ignorar en el cálculo',
+            'Desde el menú ⋮ de la línea: para la sal, el agua, las hojas '
+                'para envolver o lo que no aporta calorías. Deja de estar «por '
+                'vincular» y no suma; «Contar en el cálculo» lo deshace.',
+          ),
+          GuideItem(
             'Ordenar y quitar',
-            'Arrastra el asa para reordenar; la ✕ quita la línea.',
+            'Arrastra el asa para reordenar; «Quitar», en el menú ⋮ de la '
+                'línea, la elimina.',
           ),
           GuideItem(
             'Preparación y notas',
@@ -553,6 +570,12 @@ const List<GuideSection> guiaDeUso = [
             'Para cada línea por vincular propone el alimento que mejor encaja '
                 'y la cantidad leída. Marca las correctas, toca una para elegir '
                 'otro alimento y pulsa «Vincular».',
+          ),
+          GuideItem(
+            'Ignorar',
+            'Para las líneas que no cuentan (sal, agua, hojas para envolver): '
+                'quedan fuera del cálculo y no se vuelven a proponer. '
+                '«Contar» lo deshace antes de guardar.',
           ),
           GuideItem(
             'Revisa antes de aceptar',

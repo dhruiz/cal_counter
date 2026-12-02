@@ -248,6 +248,10 @@ class NutritionTable extends StatelessWidget {
   }
 }
 
+/// Estado de un ingrediente de receta que no cuenta en el cálculo
+/// nutricional (sal, agua, hojas para envolver...).
+const String kIgnoradoEnElCalculo = 'Ignorado en el cálculo';
+
 /// Aviso con icono y color (información, avisos, éxito).
 class InfoBanner extends StatelessWidget {
   final Color color;

@@ -150,6 +150,12 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
     });
   }
 
+  /// Deja la línea fuera del cálculo (sal, agua, hojas...) o la vuelve a
+  /// contar.
+  void _toggleIgnored(int i) {
+    setState(() => _ings[i] = _ings[i].copyWith(ignorado: !_ings[i].ignorado));
+  }
+
   /// Propone alimentos para las líneas por vincular (sin guardar aún).
   Future<void> _autoLink() async {
     final list = await RecipeLinkView.review(
@@ -325,16 +331,21 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
               children: [
                 Flexible(
                   child: Text(
-                    food == null ? '…' : '→ ${food.nombreCompleto}',
+                    [
+                      food == null ? '…' : '→ ${food.nombreCompleto}',
+                      if (ing.ignorado) kIgnoradoEnElCalculo,
+                    ].join(' · '),
                     style: AppStyles.labelText,
                   ),
                 ),
-                if (food != null && food.pendiente) ...[
+                if (food != null && food.pendiente && !ing.ignorado) ...[
                   const SizedBox(width: 6),
                   const PendingChip(),
                 ],
               ],
             )
+          : ing.ignorado
+          ? const Text(kIgnoradoEnElCalculo, style: AppStyles.labelText)
           : const Text(
               'Por vincular: búscalo en tus alimentos',
               style: TextStyle(color: AppStyles.semaphOrange),
@@ -342,12 +353,40 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!vinculado)
+          if (ing.porVincular)
             TextButton(onPressed: () => _edit(i), child: const Text('Buscar')),
-          IconButton(
-            tooltip: 'Quitar',
-            icon: const Icon(Icons.close),
-            onPressed: () => _remove(i),
+          PopupMenuButton<_AccionLinea>(
+            tooltip: 'Más opciones',
+            onSelected: (a) => switch (a) {
+              _AccionLinea.ignorar => _toggleIgnored(i),
+              _AccionLinea.quitar => _remove(i),
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _AccionLinea.ignorar,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    ing.ignorado
+                        ? Icons.calculate_outlined
+                        : Icons.do_not_disturb_on_outlined,
+                  ),
+                  title: Text(
+                    ing.ignorado
+                        ? 'Contar en el cálculo'
+                        : 'Ignorar en el cálculo',
+                  ),
+                ),
+              ),
+              const PopupMenuItem(
+                value: _AccionLinea.quitar,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.close),
+                  title: Text('Quitar'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -364,7 +403,7 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
         .where((c) => c.trim().isNotEmpty)
         .toSet()
         .toList();
-    final porVincular = _ings.where((i) => !i.vinculado).length;
+    final porVincular = _ings.where((i) => i.porVincular).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -630,3 +669,6 @@ class _PasteDialogState extends State<_PasteDialog> {
     );
   }
 }
+
+/// Acciones del menú de una línea de ingrediente.
+enum _AccionLinea { ignorar, quitar }

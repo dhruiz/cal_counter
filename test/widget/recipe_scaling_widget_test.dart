@@ -128,7 +128,8 @@ void main() {
     // Vuelve al detalle, ya con la receta escalada.
     expect(find.text('1 porción'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('100 g de arroz redondo'), 200);
-    expect(find.text('500 g de tomate'), findsOneWidget);
+    // También sale en lo que falta para el cálculo (está sin vincular).
+    expect(find.text('500 g de tomate'), findsWidgets);
     await unmount(tester);
   });
 

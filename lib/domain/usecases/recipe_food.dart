@@ -25,10 +25,11 @@ class IngredientLinkSuggestion {
   });
 }
 
-/// Propone, para cada ingrediente sin vincular, el alimento del repertorio
-/// que mejor encaja con su nombre ("200 g de arroz" → Arroz blanco, 200 g),
-/// con la misma normalización que la búsqueda de recetas (tildes, plurales,
-/// sinónimos). El usuario confirma antes de guardar.
+/// Propone, para cada ingrediente por vincular (sin alimento y sin ignorar en
+/// el cálculo), el alimento del repertorio que mejor encaja con su nombre
+/// ("200 g de arroz" → Arroz blanco, 200 g), con la misma normalización que
+/// la búsqueda de recetas (tildes, plurales, sinónimos). El usuario confirma
+/// antes de guardar.
 class SuggestIngredientLinks {
   final FoodRepository foods;
 
@@ -38,7 +39,7 @@ class SuggestIngredientLinks {
     final out = <IngredientLinkSuggestion>[];
     for (var i = 0; i < receta.ingredientes.length; i++) {
       final ing = receta.ingredientes[i];
-      if (ing.vinculado) continue;
+      if (!ing.porVincular) continue;
       final parsed = parseIngredientLine(ing.texto);
       final tokens = parsed.tokens;
       if (tokens.isEmpty) continue;
@@ -448,6 +449,7 @@ class SaveScaledRecipeCopy {
               unidad: i.unidad,
               opcional: i.opcional,
               nota: i.nota,
+              ignorado: i.ignorado,
             ),
         ],
         elaboracion: receta.elaboracion,

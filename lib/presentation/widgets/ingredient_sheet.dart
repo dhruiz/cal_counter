@@ -25,7 +25,8 @@ class IngredientEdit {
 
 /// Ingrediente de una receta elegido desde el buscador (como en el
 /// contador): alimento, cantidad en g/ml o en una de sus porciones ("2
-/// dientes"), nota y opcional. El texto de la línea se genera solo.
+/// dientes"), nota, opcional e ignorado en el cálculo. El texto de la línea
+/// se genera solo.
 class IngredientSheet extends ConsumerStatefulWidget {
   final Food alimento;
 
@@ -93,6 +94,7 @@ class _IngredientSheetState extends ConsumerState<IngredientSheet> {
   late final TextEditingController _notaCtrl;
   late String _unidad;
   late bool _opcional;
+  late bool _ignorado;
 
   bool get _editando => widget.ingrediente?.vinculado ?? false;
 
@@ -114,6 +116,7 @@ class _IngredientSheetState extends ConsumerState<IngredientSheet> {
     _opcional =
         (ing?.opcional ?? false) ||
         (ing != null && parseIngredientLine(ing.texto).opcional);
+    _ignorado = ing?.ignorado ?? false;
   }
 
   @override
@@ -181,6 +184,7 @@ class _IngredientSheetState extends ConsumerState<IngredientSheet> {
           unidad: _unidad,
           opcional: _opcional,
           nota: nota.isEmpty ? null : nota,
+          ignorado: _ignorado,
         ),
       ),
     );
@@ -298,6 +302,16 @@ class _IngredientSheetState extends ConsumerState<IngredientSheet> {
               subtitle: const Text('No cuenta para calorías ni faltantes'),
               value: _opcional,
               onChanged: (v) => setState(() => _opcional = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Ignorar en el cálculo'),
+              subtitle: const Text(
+                'Se usa, pero no suma calorías ni pide datos (sal, agua, '
+                'hojas para envolver)',
+              ),
+              value: _ignorado,
+              onChanged: (v) => setState(() => _ignorado = v),
             ),
             Text(
               ingredientLine(

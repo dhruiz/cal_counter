@@ -266,6 +266,9 @@ class IngredientesReceta extends Table {
   BoolColumn get opcional => boolean().withDefault(const Constant(false))();
   // v3: nota de la línea ("picada", "en dados").
   TextColumn get nota => text().nullable()();
+  // v5: se usa en la receta pero no cuenta en el cálculo nutricional (sal,
+  // agua, hojas para envolver): ni suma ni pide vincularlo.
+  BoolColumn get ignorado => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('ComidaRow')

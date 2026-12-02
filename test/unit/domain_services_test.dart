@@ -211,6 +211,58 @@ void main() {
       expect(n.issues[1].descripcion, 'Falta el peso de 1 "diente"');
     });
 
+    test('ignorados: no suman ni piden nada, aunque estén vinculados', () {
+      const r = Recipe(
+        nombre: 'Hallacas',
+        ingredientes: [
+          RecipeIngredient(
+            texto: '200 g de arroz',
+            alimentoId: 1,
+            cantidad: 200,
+            unidad: 'g',
+          ),
+          // Vinculado y con cantidad, pero ignorado: no suma.
+          RecipeIngredient(
+            texto: '100 g de ajo',
+            alimentoId: 2,
+            cantidad: 100,
+            unidad: 'g',
+            ignorado: true,
+          ),
+          // Sin vincular o con un alimento pendiente: no se pide nada.
+          RecipeIngredient(texto: '2 L de agua', ignorado: true),
+          RecipeIngredient(texto: 'Hojas de plátano', ignorado: true),
+          RecipeIngredient(
+            texto: 'Tomate',
+            alimentoId: 3,
+            cantidad: 50,
+            unidad: 'g',
+            ignorado: true,
+          ),
+        ],
+      );
+      final n = calculateRecipeNutrition(r, alimentos: alimentos);
+      expect(n.completa, isTrue);
+      expect(n.issues, isEmpty);
+      expect(n.pesoIngredientes, 200);
+      expect(n.total.kcal, closeTo(700, 1e-9));
+
+      // Sin ignorar, los mismos ingredientes piden datos.
+      final sinIgnorar = calculateRecipeNutrition(
+        r.copyWith(
+          ingredientes: [
+            for (final i in r.ingredientes) i.copyWith(ignorado: false),
+          ],
+        ),
+        alimentos: alimentos,
+      );
+      expect(sinIgnorar.issues.map((i) => i.tipo), [
+        IngredientIssueKind.sinVincular,
+        IngredientIssueKind.sinVincular,
+        IngredientIssueKind.alimentoPendiente,
+      ]);
+    });
+
     test('peso final cocinado cambia el valor por 100 g', () {
       const r = Recipe(
         nombre: 'Arroz cocido',

@@ -132,7 +132,12 @@ RecipeNutrition calculateRecipeNutrition(
 
   for (var i = 0; i < receta.ingredientes.length; i++) {
     final ing = receta.ingredientes[i];
-    if (ing.opcional || parseIngredientLine(ing.texto).opcional) continue;
+    // Ignorado (sal, agua, hojas...) u opcional: no cuenta ni se pide nada.
+    if (ing.ignorado ||
+        ing.opcional ||
+        parseIngredientLine(ing.texto).opcional) {
+      continue;
+    }
 
     final id = ing.alimentoId;
     if (id == null) {

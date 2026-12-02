@@ -18,7 +18,8 @@ import '../../domain/errors/domain_errors.dart';
 ///    "presentaciones": [{"uuid", "codigo_barras", "descripcion",
 ///      "contenido", "unidad" (solo si no es la del alimento: "ud")}]}],
 ///  "recetas": [{"uuid", "nombre", ..., "ingredientes": [{"texto",
-///    "alimento_uuid", "cantidad", "unidad", "opcional", "nota"}]}]}
+///    "alimento_uuid", "cantidad", "unidad", "opcional", "nota",
+///    "ignorado" (solo si true)}]}]}
 /// ```
 ///
 /// Tolerante: ignora campos desconocidos y rechaza versiones mayores más
@@ -115,6 +116,7 @@ class RepertoireCodec {
             if (r.ingredientes[i].opcional) 'opcional': true,
             if ((r.ingredientes[i].nota ?? '').isNotEmpty)
               'nota': r.ingredientes[i].nota,
+            if (r.ingredientes[i].ignorado) 'ignorado': true,
           },
       ],
       if (r.elaboracion.isNotEmpty) 'elaboracion': r.elaboracion,
@@ -246,6 +248,7 @@ class RepertoireCodec {
             unidad: _str(i['unidad']).isEmpty ? null : _str(i['unidad']),
             opcional: i['opcional'] == true,
             nota: _str(i['nota']).isEmpty ? null : _str(i['nota']),
+            ignorado: i['ignorado'] == true,
           ),
         );
         final u = _str(i['alimento_uuid']);
