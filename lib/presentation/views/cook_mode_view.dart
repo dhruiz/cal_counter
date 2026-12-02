@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/styles.dart';
-import '../../core/utils.dart';
 import '../../domain/entities/cooking_pot.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
@@ -13,13 +12,14 @@ import '../widgets/empty_state.dart';
 import '../widgets/final_weight_dialog.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/recipe_nutrition_card.dart';
+import '../widgets/recipe_scale_widgets.dart';
 
 /// Modo cocina: la receta paso a paso con letra grande. La primera página
 /// reúne los ingredientes y, si falta algún dato nutricional, lo pide sin
 /// bloquear (es el momento ideal: el envase está en la mano para leer la
 /// etiqueta). Al terminar pide el peso final (descontando la olla) y marca
 /// la receta como preparada hoy. Con [factor] muestra las cantidades
-/// escaladas.
+/// escaladas (las raciones se eligen al abrirlo con [open]).
 class CookModeView extends ConsumerStatefulWidget {
   final int recipeId;
 
@@ -37,21 +37,31 @@ class CookModeView extends ConsumerStatefulWidget {
     this.recipiente,
   });
 
-  /// Antes de empezar pregunta en qué recipiente se va a cocinar (para
-  /// descontarlo al pesar la preparación terminada). Si se cancela, no se
-  /// abre.
+  /// Antes de empezar pregunta cuántas raciones se van a preparar
+  /// (partiendo de la escala que se estaba viendo; la elegida se queda en el
+  /// detalle) y después en qué recipiente se va a cocinar (para descontarlo
+  /// al pesar la preparación terminada). Si se cancela cualquiera de las dos
+  /// preguntas, no se abre.
   static Future<void> open(
     BuildContext context,
-    int recipeId, {
-    double factor = 1,
-  }) async {
+    WidgetRef ref,
+    Recipe receta,
+  ) async {
+    final escala = recipeScaleProvider(receta.id!);
+    final factor = await ChooseServingsSheet.show(
+      context,
+      porciones: racionesOriginales(receta),
+      factor: ref.read(escala),
+    );
+    if (factor == null || !context.mounted) return;
+    ref.read(escala.notifier).state = factor;
     final eleccion = await ChoosePotSheet.show(context);
     if (eleccion == null || !context.mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => CookModeView(
-          recipeId: recipeId,
+          recipeId: receta.id!,
           factor: factor,
           recipiente: eleccion.recipiente,
         ),
@@ -140,15 +150,15 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
               ),
             ),
           RecipeNutritionCard(analisis: analisis, acciones: false),
-          if (widget.factor != 1)
+          if (widget.factor != 1 || racionesOriginales(r) != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: InfoBanner(
                 color: AppStyles.semaphBlue,
-                icon: Icons.tune,
-                text:
-                    'Cantidades a ×${AppUtils.formatNumero(widget.factor)} '
-                    'de la receta.',
+                icon: racionesOriginales(r) == null
+                    ? Icons.tune
+                    : Icons.people_alt_outlined,
+                text: RecipeScale.of(r, widget.factor).descripcion,
               ),
             ),
           Padding(
