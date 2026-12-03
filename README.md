@@ -1,5 +1,7 @@
 # cal_counter — alimentos, calorías, recetas y compras
 
+<img src="docs/marca/icono_1024.png" alt="Icono de cal_counter" width="96" align="right">
+
 Aplicación Flutter (Android primario) para llevar las calorías y macros del día, guardar recetas y hacer la compra, todo alrededor de **un único repertorio de alimentos**. Interfaz y datos en **español**. Todo funciona en local, sin servicios online: el escáner de códigos y el OCR de etiquetas se ejecutan en el móvil.
 
 > El diseño y las decisiones de este modelo están en [`docs/PLAN_REDISENO_BD.md`](docs/PLAN_REDISENO_BD.md).
@@ -343,6 +345,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 - **Firma de release** opcional con `android/key.properties` (no versionado: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Sin él se firma con la clave de debug.
 - **iOS**: `Info.plist` incluye `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription`. No se ha probado en iOS.
 - `file_saver` se eliminó (aplicaba KGP y bloqueaba la toolchain); no reintroducirlo.
+- **Icono**: anillo de progreso abierto con una hoja (una manzana), sobre fondo violeta. Adaptativo (`mipmap-anydpi-v26/ic_launcher.xml`: fondo, frente y capa monocroma para el icono temático de Android 13+) y clásico (`ic_launcher.png`) para Android 7. Todo lo genera `tool/icono/generar_icono.py` (Pillow y numpy) a partir de su geometría y sus colores, junto con el logo en `docs/marca/` (`icono.svg`, `simbolo.svg` sin fondo, `icono_1024.png` e `icono_play_512.png` para la ficha de Google Play). No editar los PNG a mano: cambiar las constantes del script y volver a ejecutarlo.
 
 ---
 
