@@ -122,6 +122,7 @@ Clean Architecture en 3 capas, con las dependencias apuntando al dominio:
 - **R8**: `android/app/proguard-rules.pro` lleva `-dontwarn` para los reconocedores de chino/devanagari/japonés/coreano que referencia ML Kit y que no se incluyen (solo `TextRecognitionScript.latin`; el plugin los declara `compileOnly`). Sin esas reglas el build release falla en `minifyReleaseWithR8`.
 - **Manifiesto**: sin permisos de almacenamiento (todo por SAF) y sin `INTERNET` en release (`tools:node="remove"`; lo añade la telemetría de ML Kit). Debug/profile lo declaran para las herramientas de Flutter. Firma de release opcional con `android/key.properties` (no versionado).
 - `file_saver` se eliminó; no reintroducirlo.
+- **Nombre visible «CalCounter»** (`android:label` y `MaterialApp.title`). El paquete, la base de datos y los formatos (`cal_counter/repertorio`, `cal_counter/respaldo`) siguen siendo `cal_counter`: no renombrarlos.
 - **Icono** (adaptativo + monocromo + clásico) y logo (`docs/marca/`): **generados** por `python3 tool/icono/generar_icono.py` (Pillow y numpy). No editar los PNG a mano: cambiar la geometría o los colores del script y volver a ejecutarlo.
 - SQLite la incluye `sqlite3` mediante build hooks (descarga binarios al compilar).
 

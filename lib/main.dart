@@ -21,7 +21,7 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp(
       // Nombre en la lista de apps recientes de Android.
-      title: 'Contador de calorías',
+      title: 'CalCounter',
       debugShowCheckedModeBanner: false,
       theme: AppStyles.lightTheme,
       darkTheme: AppStyles.darkTheme,
