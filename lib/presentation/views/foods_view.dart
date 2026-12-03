@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../providers/foods_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/settings_action.dart';
@@ -111,13 +112,11 @@ class _FoodsViewState extends ConsumerState<FoodsView> {
   Widget build(BuildContext context) {
     final pendientes = ref.watch(pendingCountProvider).valueOrNull ?? 0;
     final results = _results();
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Alimentos'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Escanear código',
@@ -179,7 +178,7 @@ class _FoodsViewState extends ConsumerState<FoodsView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: InfoBanner(
-                color: AppStyles.semaphOrange,
+                color: context.colores.aviso,
                 icon: Icons.edit_note,
                 text: pendientes == 1
                     ? '1 alimento pendiente de completar su tabla nutricional.'
@@ -241,7 +240,6 @@ class _FoodsViewState extends ConsumerState<FoodsView> {
         onPressed: _create,
         icon: const Icon(Icons.add),
         label: const Text('Alimento'),
-        backgroundColor: theme.colorScheme.primaryContainer,
       ),
     );
   }

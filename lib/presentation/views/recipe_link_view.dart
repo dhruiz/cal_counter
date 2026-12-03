@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/services/ingredient_matcher.dart';
 import '../../domain/services/quantity_parser.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/food_widgets.dart';
 import 'food_picker_view.dart';
 
@@ -163,8 +164,7 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vincular ingredientes'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -204,9 +204,9 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
   Widget _tile(int i, RecipeIngredient ing) {
     if (_ignorados.contains(i)) {
       return ListTile(
-        leading: const Icon(
+        leading: Icon(
           Icons.do_not_disturb_on_outlined,
-          color: AppStyles.neutral,
+          color: context.colores.neutro,
         ),
         title: Text(ing.texto),
         subtitle: const Text(kIgnoradoEnElCalculo),
@@ -218,7 +218,7 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
     }
     if (ing.vinculado) {
       return ListTile(
-        leading: const Icon(Icons.check_circle, color: AppStyles.semaphGreen),
+        leading: Icon(Icons.check_circle, color: context.colores.exito),
         title: Text(ing.texto),
         subtitle: const Text('Ya vinculado'),
       );
@@ -227,7 +227,7 @@ class _RecipeLinkViewState extends ConsumerState<RecipeLinkView> {
     final f = p?.alimento;
     return ListTile(
       leading: f == null
-          ? const Icon(Icons.help_outline, color: AppStyles.neutral)
+          ? Icon(Icons.help_outline, color: context.colores.neutro)
           : Checkbox(
               value: p!.aceptada,
               onChanged: (v) => setState(() => p.aceptada = v ?? false),

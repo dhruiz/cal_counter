@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../domain/entities/meal_item.dart';
 import '../providers/home_provider.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/nutrient_ring.dart';
 import '../widgets/settings_action.dart';
-import 'search_view.dart';
 import 'day_management_view.dart';
+import 'search_view.dart';
 
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
@@ -129,7 +130,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
   void _showError(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.red),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: context.colores.peligro,
+      ),
     );
   }
 
@@ -142,8 +146,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Calorías'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: const [SettingsAction()],
       ),
       body: homeState.isLoading
@@ -155,11 +158,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 children: [
                   if (homeState.error != null)
                     Card(
-                      color: Colors.red.withValues(alpha: 0.1),
+                      color: context.colores.peligro.withValues(alpha: 0.1),
                       child: ListTile(
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.error_outline,
-                          color: Colors.red,
+                          color: context.colores.peligro,
                         ),
                         title: Text(homeState.error!),
                         trailing: TextButton(
@@ -191,19 +194,19 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         'Proteínas',
                         homeState.totalProteins,
                         settings.proteinsRequired,
-                        AppStyles.ringProt,
+                        context.colores.anilloProteinas,
                       ),
                       _Macro(
                         'Grasas',
                         homeState.totalFats,
                         settings.fatsRequired,
-                        AppStyles.ringFats,
+                        context.colores.anilloGrasas,
                       ),
                       _Macro(
                         'Carbohidratos',
                         homeState.totalCarbs,
                         settings.carbsRequired,
-                        AppStyles.ringCarbs,
+                        context.colores.anilloCarbohidratos,
                       ),
                     ],
                   ),
@@ -313,7 +316,7 @@ class _SummaryCard extends StatelessWidget {
                 NutrientRing(
                   consumed: kcal,
                   target: kcalTarget,
-                  color: AppStyles.ringKcal,
+                  color: context.colores.anilloKcal,
                   size: 112,
                   strokeFraction: 0.08,
                 ),
@@ -353,7 +356,7 @@ class _SummaryCard extends StatelessWidget {
                             ? 'Exceso: ${_fmt(-resto)} kcal'
                             : 'Quedan ${_fmt(resto)} kcal',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: exceso ? AppStyles.ringOver : null,
+                          color: exceso ? context.colores.anilloExceso : null,
                           fontWeight: exceso ? FontWeight.w600 : null,
                         ),
                       ),
@@ -415,7 +418,7 @@ class _MacroTile extends StatelessWidget {
         Text(
           exceso ? 'Exceso: ${_fmt(-resto)} g' : 'Quedan ${_fmt(resto)} g',
           style: theme.textTheme.bodySmall?.copyWith(
-            color: exceso ? AppStyles.ringOver : muted,
+            color: exceso ? context.colores.anilloExceso : muted,
             fontWeight: exceso ? FontWeight.w600 : null,
           ),
         ),

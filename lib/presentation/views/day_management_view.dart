@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/entities/meal_item.dart';
-import '../providers/home_provider.dart';
 import '../../domain/services/ingredient_matcher.dart';
+import '../providers/home_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/meal_items_dialog.dart';
 
 /// Vista de gestión del día: lista las comidas registradas, permite editar las
@@ -23,8 +25,7 @@ class DayManagementView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestión del Día'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -49,7 +50,7 @@ class DayManagementView extends ConsumerWidget {
                             Icon(
                               Icons.touch_app,
                               size: 14,
-                              color: Colors.grey[600],
+                              color: context.colores.neutro,
                             ),
                             const SizedBox(width: 4),
                             Expanded(
@@ -57,7 +58,7 @@ class DayManagementView extends ConsumerWidget {
                                 'Toca para editar ingredientes · mantén pulsado para más opciones',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey[600],
+                                  color: context.colores.neutro,
                                 ),
                               ),
                             ),
@@ -165,7 +166,7 @@ class DayManagementView extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete, color: Colors.red),
+              leading: Icon(Icons.delete, color: context.colores.peligro),
               title: const Text('Eliminar'),
               onTap: () {
                 Navigator.pop(ctx);
@@ -192,6 +193,7 @@ class DayManagementView extends ConsumerWidget {
             TextButton.icon(
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
+                final colorError = context.colores.peligro;
                 try {
                   final export = ref.read(exportDayToCsvProvider);
                   final path = await export(state.selectedDate);
@@ -204,7 +206,7 @@ class DayManagementView extends ConsumerWidget {
                   messenger.showSnackBar(
                     SnackBar(
                       content: Text('Error al exportar: $e'),
-                      backgroundColor: Colors.red,
+                      backgroundColor: colorError,
                     ),
                   );
                 }
@@ -214,10 +216,10 @@ class DayManagementView extends ConsumerWidget {
             ),
             TextButton.icon(
               onPressed: () => _showDeleteDayConfirmation(context, ref, state),
-              icon: const Icon(Icons.delete_forever, color: Colors.red),
-              label: const Text(
+              icon: Icon(Icons.delete_forever, color: context.colores.peligro),
+              label: Text(
                 'Eliminar Día',
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: context.colores.peligro),
               ),
             ),
           ],
@@ -414,7 +416,7 @@ class DayManagementView extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Alimento "$name" guardado.'),
-            backgroundColor: Colors.green,
+            backgroundColor: context.colores.exito,
           ),
         );
       }
@@ -423,7 +425,7 @@ class DayManagementView extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al guardar: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: context.colores.peligro,
           ),
         );
       }

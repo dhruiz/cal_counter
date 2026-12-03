@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
@@ -170,23 +171,23 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
             children: [
               Text(widget.titulo, style: theme.textTheme.titleLarge),
               if ((widget.detalle ?? '').isNotEmpty)
-                Text(widget.detalle!, style: AppStyles.labelText),
+                Text(widget.detalle!, style: AppStyles.etiqueta(context)),
               if (ultima != null)
                 Text(
                   'Último: ${AppUtils.formatPrecioCent(ultima.precioCent)} en '
                   '${ultima.establecimiento} '
                   '(${AppUtils.formatFechaCorta(ultima.fecha)})',
-                  style: AppStyles.labelText,
+                  style: AppStyles.etiqueta(context),
                 ),
               if (widget.fueraDeLista)
-                const InfoBanner(
-                  color: AppStyles.semaphOrange,
+                InfoBanner(
+                  color: context.colores.aviso,
                   icon: Icons.playlist_add,
                   text: 'Este producto no está en tu lista de compra.',
                 ),
               if (widget.compradoEn != null)
                 InfoBanner(
-                  color: AppStyles.semaphBlue,
+                  color: context.colores.info,
                   icon: Icons.storefront_outlined,
                   text:
                       'Ya lo compraste en ${widget.compradoEn}: se añade '
@@ -195,13 +196,13 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
                 ),
               if (widget.marcaraItem != null)
                 InfoBanner(
-                  color: AppStyles.semaphGreen,
+                  color: context.colores.exito,
                   icon: Icons.checklist,
                   text: 'Marcará «${widget.marcaraItem}» de tu lista.',
                 ),
               if (widget.yaEnCarrito > 0)
                 InfoBanner(
-                  color: AppStyles.semaphBlue,
+                  color: context.colores.info,
                   icon: Icons.shopping_cart,
                   text: widget.alPeso
                       ? 'Ya llevas este producto en el carrito; se sumará '
@@ -211,7 +212,7 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
                 ),
               if (sinPrecioGuardado && !widget.edicion)
                 InfoBanner(
-                  color: AppStyles.semaphBlue,
+                  color: context.colores.info,
                   icon: Icons.sell_outlined,
                   text: widget.alPeso
                       ? 'Escribe el importe que marca la etiqueta: la próxima '
@@ -301,7 +302,7 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(double.infinity, 52),
                   backgroundColor: widget.fueraDeLista && !widget.edicion
-                      ? AppStyles.semaphOrange
+                      ? context.colores.aviso
                       : null,
                 ),
               ),
@@ -311,7 +312,7 @@ class _CartPriceSheetState extends State<CartPriceSheet> {
                   icon: const Icon(Icons.remove_shopping_cart),
                   label: const Text('Quitar del carrito'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppStyles.semaphRed,
+                    foregroundColor: context.colores.peligro,
                   ),
                 ),
               TextButton(
@@ -476,9 +477,12 @@ class _NewProductSheetState extends State<NewProductSheet> {
                 'Producto no registrado',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
-              Text('Código ${widget.codigo}', style: AppStyles.labelText),
+              Text(
+                'Código ${widget.codigo}',
+                style: AppStyles.etiqueta(context),
+              ),
               InfoBanner(
-                color: AppStyles.semaphOrange,
+                color: context.colores.aviso,
                 icon: Icons.info_outline,
                 text: _esAlimento
                     ? 'Este código no está en tus alimentos. Indica lo básico '
@@ -610,9 +614,9 @@ Future<String?> askStore(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Se usará para guardar los precios de lo que escanees.',
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
             const SizedBox(height: 12),
             Autocomplete<String>(
@@ -687,7 +691,7 @@ class _UnitsStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text('Unidades', style: AppStyles.labelText),
+        Text('Unidades', style: AppStyles.etiqueta(context)),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

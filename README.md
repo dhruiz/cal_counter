@@ -41,6 +41,7 @@ Cuatro pestañas (`MainShell`, `NavigationBar` + `IndexedStack`):
 - **Categorías y pasillos**: crear, renombrar, borrar y ordenar las categorías arrastrando; orden general u orden propio de cada tienda.
 - **Recipientes de cocina**: ollas y sartenes con su peso en vacío.
 - **Datos personales** (`PersonalDataView`): datos para el TDEE y objetivos de macronutrientes.
+- **Apariencia** (`AppearanceView`): **paleta de colores** (Violeta, Océano, Esmeralda, Atardecer, Frambuesa y Medianoche, cada una con versión clara y oscura y una miniatura de las dos) y modo Sistema/Claro/Oscuro. La paleta se aplica a toda la app al momento: barras superiores en degradado, botones, botón flotante (color de acento), barra inferior y anillos del contador.
 - **Tema oscuro**: casilla para activarlo o desactivarlo.
 
 ---
@@ -75,7 +76,7 @@ Clean Architecture en tres capas; las dependencias apuntan al dominio.
 
 ```
 lib/
-  core/            estilos (AppStyles), utilidades (formato de precios y números), constantes
+  core/            tema y estilos (AppStyles, paletas AppPalette, colores AppColors), utilidades (formato de precios y números), constantes
   domain/          Dart puro (solo equatable)
     entities/      Food, FoodPortion, FoodPackage, NutritionFacts, Purchase, Store,
                    Category, ShoppingList/Item, Recipe/RecipeIngredient, Meal/MealItem,
@@ -400,12 +401,14 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - `add_food_popup_test.dart`: "Nueva comida" no reutiliza un `Comida_N` existente y la cantidad acepta coma decimal.
   - `recipes_v3_widget_test.dart`: peso final con olla guardada, aviso de tabla aproximada en el contador, escala de raciones hasta la lista de compra e ideas (sugerir, «La he preparado hoy», ordenar).
   - `non_food_widget_test.dart`: filtro «No alimentarios», fuera del contador y alta sin tabla nutricional.
+  - `appearance_widget_test.dart`: Apariencia desde el engranaje (elegir paleta y modo, se guardan) y la app entera con la paleta guardada (tema, anillos y degradado de la barra en las cuatro pestañas; cambia sin reiniciar).
   - `user_guide_widget_test.dart`: menú del engranaje (abre cada pantalla y cambia el tema), contenido de la guía (identificadores únicos y símbolos con icono) y cada apartado del índice lleva su título arriba; el botón ↑ vuelve al índice.
   - `recipe_scaling_widget_test.dart`: cambiar las porciones en el formulario (ajustar cantidades, solo el número o cancelar), escribir las raciones en el detalle y «Guardar como receta nueva» (y con un nombre repetido), y «Cocinar» pregunta primero las raciones (con y sin raciones en la receta).
   - `recipe_ignored_widget_test.dart`: ignorar ingredientes en el cálculo desde lo que falta del detalle, desde el menú de la línea del formulario (y volver a contarlos) y en «Vincular automáticamente».
   - `recipes_fixes_widget_test.dart`: el formulario de recetas lleva al campo que falta, recipientes de cocina (gestión, elección al cocinar tras las raciones y descuento), peso final con olla desde el formulario y ficha del alimento de una receta.
   - `shopping_fixes_widget_test.dart`: contenido en unidades, modo carrito sin lista, aviso «Añadir precio», totales por tienda en la lista y en el carrito, y borrado y búsqueda en el historial de precios (también con el teclado abierto en un móvil pequeño).
-- De la auditoría técnica (`docs/AUDITORIA_TECNICA.md`): `home_notifier_test.dart` (cambio de día con la app abierta, errores de carga, borrar el día), `meal_naming_test.dart`, `app_utils_test.dart` (decimales y ruta guardada), `ingredient_matcher_test.dart`, `recipe_text_codec_test.dart`, `settings_test.dart` y `theme_provider_test.dart`.
+- De la auditoría técnica (`docs/AUDITORIA_TECNICA.md`): `home_notifier_test.dart` (cambio de día con la app abierta, errores de carga, borrar el día), `meal_naming_test.dart`, `app_utils_test.dart` (decimales y ruta guardada), `ingredient_matcher_test.dart`, `recipe_text_codec_test.dart`, `settings_test.dart` y `theme_provider_test.dart` (también la paleta guardada).
+- `palettes_test.dart`: al menos 4 paletas; en cada una, claro y oscuro, contraste del texto sobre la barra, los botones y los colores con significado (≥ 4,5:1) y de los anillos (≥ 3:1); y que ninguna vista de `lib/presentation` use colores fijos (`Colors.*`, `Color(0x…)`), salvo el visor de la cámara.
 - Integración continua (`.github/workflows/ci.yml`): `flutter analyze` y `flutter test` en cada push y pull request.
 
 ---
@@ -428,7 +431,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 14. **Todo en local**: no consultar servicios online (ni para códigos de barras ni para OCR).
 15. **Idioma español** en la interfaz, en las columnas de la base de datos, en las claves de SharedPreferences y en los comentarios.
 16. **`UserSettings`**: cada campo nuevo necesita su clave en `SettingsRepositoryImpl.getSettings()` (con valor por defecto) y en `saveSettings()`.
-17. **Tema** solo con `themeProvider`. Estilos centralizados en `AppStyles`.
+17. **Tema** solo con `themeProvider` (modo) y `paletteProvider` (paleta); `AppStyles.tema(paleta, brillo)` construye el tema. **Ningún color fijo en las vistas**: los del esquema (`Theme.of(context).colorScheme`) o los de `context.colores` (`AppColors`: éxito, aviso, info, peligro, neutro, anillos, degradado de la barra). Cada `AppBar` lleva `flexibleSpace: const AppBarGradient()`. Un test lo vigila.
 18. **Códigos de báscula**: un EAN-13 con prefijo `2` nunca se guarda como `codigo_barras` de una presentación. Su clave va en `codigos_bascula`, por tienda.
 19. **Categorías por nombre** en repertorios, TSV y respaldos; nunca por id.
 20. **Diálogos con campos de texto**: crear los controladores con `DialogControllers` (`widgets/dialog_controllers.dart`). Liberarlos justo después de `await showDialog` provoca "used after being disposed" mientras el diálogo aún se cierra.

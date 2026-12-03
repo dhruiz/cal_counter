@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
@@ -15,6 +16,7 @@ import '../../domain/services/package_content.dart';
 import '../providers/foods_provider.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/category_widgets.dart';
 import '../widgets/content_field.dart';
 import '../widgets/dialog_controllers.dart';
@@ -85,8 +87,7 @@ class FoodDetailView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(food?.nombre ?? 'Alimento'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           if (food != null) ...[
             IconButton(
@@ -280,7 +281,7 @@ class _NutritionCard extends ConsumerWidget {
       children: [
         if (food.pendiente)
           InfoBanner(
-            color: AppStyles.semaphOrange,
+            color: context.colores.aviso,
             icon: Icons.info_outline,
             text:
                 'Pendiente: faltan '
@@ -301,13 +302,13 @@ class _NutritionCard extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               'Última columna: 1 ${portions.first.nombre}.',
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
           ),
         if (origen.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(origen, style: AppStyles.labelText),
+            child: Text(origen, style: AppStyles.etiqueta(context)),
           ),
       ],
     );
@@ -474,10 +475,10 @@ class _PortionsCard extends ConsumerWidget {
       ),
       children: [
         if (portions.isEmpty)
-          const Text(
+          Text(
             'Ej.: 1 unidad = 60 g, 1 diente = 5 g. Sirven para registrar '
             'rápido y para calcular recetas con "2 dientes de ajo".',
-            style: AppStyles.labelText,
+            style: AppStyles.etiqueta(context),
           )
         else
           Wrap(
@@ -585,10 +586,10 @@ class _PackagesCard extends ConsumerWidget {
       ),
       children: [
         if (packages.isEmpty)
-          const Text(
+          Text(
             'Sin presentaciones. Añade el código de barras para encontrarlo '
             'escaneando el envase.',
-            style: AppStyles.labelText,
+            style: AppStyles.etiqueta(context),
           ),
         for (final p in packages)
           ListTile(
@@ -621,7 +622,7 @@ class _PackagesCard extends ConsumerWidget {
                   if (pref != null)
                     Text(
                       '${AppUtils.formatPrecioCent(pref.cent)}/${pref.unidad}',
-                      style: AppStyles.labelText,
+                      style: AppStyles.etiqueta(context),
                     ),
                 ],
               );
@@ -658,7 +659,7 @@ class _PricesCard extends ConsumerWidget {
             'Últimos 3 meses: mín. ${AppUtils.formatPrecioCent(stats.minimoCent!)} · '
             'máx. ${AppUtils.formatPrecioCent(stats.maximoCent!)} · '
             'media ${AppUtils.formatPrecioCent(stats.promedioCent!)}',
-            style: AppStyles.labelText,
+            style: AppStyles.etiqueta(context),
           ),
         if (stats.ultimoPorEstablecimiento.length > 1) ...[
           const SizedBox(height: 8),
@@ -671,7 +672,7 @@ class _PricesCard extends ConsumerWidget {
                       ? Icons.emoji_events_outlined
                       : Icons.storefront_outlined,
                   size: 16,
-                  color: c == stats.masBarato ? AppStyles.semaphGreen : null,
+                  color: c == stats.masBarato ? context.colores.exito : null,
                 ),
                 const SizedBox(width: 6),
                 Expanded(child: Text(c.establecimiento)),
@@ -727,7 +728,7 @@ class _PricesCard extends ConsumerWidget {
         if (compras.length > 8)
           Text(
             'Y ${compras.length - 8} compras más (últimos 3 meses).',
-            style: AppStyles.labelText,
+            style: AppStyles.etiqueta(context),
           ),
       ],
     );
@@ -797,7 +798,7 @@ class _RecipeSourceCard extends ConsumerWidget {
         ),
         if (food.aproximado)
           InfoBanner(
-            color: AppStyles.semaphBlue,
+            color: context.colores.info,
             icon: Icons.info_outline,
             text: aproximadoMotivo(receta),
           ),

@@ -12,7 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/test_db.dart';
 
 /// Menú del engranaje (guía, datos, categorías, recipientes, datos
-/// personales y tema oscuro) y guía de uso con su índice navegable.
+/// personales, apariencia y tema oscuro) y guía de uso con su índice
+/// navegable.
 void main() {
   late AppDatabase db;
 
@@ -71,6 +72,7 @@ void main() {
         'Categorías y pasillos',
         'Recipientes de cocina',
         'Datos personales',
+        'Apariencia',
         'Tema oscuro',
       ]) {
         expect(find.text(opcion), findsOneWidget, reason: opcion);
@@ -83,6 +85,7 @@ void main() {
         'Datos y respaldos',
         'Categorías y pasillos',
         'Recipientes de cocina',
+        'Apariencia',
         'Datos personales',
       ]) {
         await tester.pageBack();

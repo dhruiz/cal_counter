@@ -2,17 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/theme_provider.dart';
+import '../views/appearance_view.dart';
 import '../views/categories_view.dart';
 import '../views/cooking_pots_view.dart';
 import '../views/data_view.dart';
 import '../views/personal_data_view.dart';
 import '../views/user_guide_view.dart';
 
-enum _Ajuste { guia, datos, categorias, recipientes, personales, tema }
+enum _Ajuste {
+  guia,
+  datos,
+  categorias,
+  recipientes,
+  personales,
+  apariencia,
+  tema,
+}
 
 /// Engranaje de Ajustes para el AppBar de las pestañas principales: abre un
 /// menú con la guía de uso, Datos y respaldos, Categorías y pasillos,
-/// Recipientes de cocina, Datos personales y el tema oscuro.
+/// Recipientes de cocina, Datos personales, Apariencia (paleta de colores y
+/// modo) y la casilla rápida del tema oscuro.
 class SettingsAction extends ConsumerWidget {
   const SettingsAction({super.key});
 
@@ -55,6 +65,8 @@ class SettingsAction extends ConsumerWidget {
             CookingPotsView.open(context);
           case _Ajuste.personales:
             PersonalDataView.open(context);
+          case _Ajuste.apariencia:
+            AppearanceView.open(context);
           case _Ajuste.tema:
             ref.read(themeProvider.notifier).setDark(!oscuro);
         }
@@ -75,6 +87,7 @@ class SettingsAction extends ConsumerWidget {
         ),
         opcion(_Ajuste.personales, Icons.person_outline, 'Datos personales'),
         const PopupMenuDivider(),
+        opcion(_Ajuste.apariencia, Icons.palette_outlined, 'Apariencia'),
         CheckedPopupMenuItem(
           value: _Ajuste.tema,
           checked: oscuro,

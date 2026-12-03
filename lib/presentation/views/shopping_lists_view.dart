@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../providers/shopping_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/settings_action.dart';
@@ -121,8 +122,7 @@ class ShoppingListsView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Listas de compra'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Modo carrito sin lista',
@@ -182,18 +182,18 @@ class ShoppingListsView extends ConsumerWidget {
                       width: 40,
                       height: 40,
                       child: done
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_circle,
-                              color: AppStyles.semaphGreen,
+                              color: context.colores.exito,
                               size: 36,
                             )
                           : CircularProgressIndicator(
                               value: list.totalItems == 0
                                   ? 0
                                   : list.comprados / list.totalItems,
-                              backgroundColor: Colors.grey.withValues(
-                                alpha: 0.25,
-                              ),
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
                             ),
                     ),
                     title: Text(list.nombre),

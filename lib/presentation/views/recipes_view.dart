@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/services/recipe_ideas.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/recipe_card.dart';
 import '../widgets/settings_action.dart';
@@ -61,6 +63,7 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
 
   Future<void> _importFile() async {
     final messenger = ScaffoldMessenger.of(context);
+    final colores = context.colores;
     try {
       // FileType.any: algunos gestores de archivos no reconocen .txt/.csv/.json
       // como tipos personalizados; el contenido se valida al leerlo.
@@ -93,7 +96,7 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
       messenger.showSnackBar(
         SnackBar(
           content: Text('Error al leer el archivo: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: colores.peligro,
         ),
       );
     }
@@ -108,6 +111,7 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
 
   Future<void> _saveTextFile(String fileName, String content) async {
     final messenger = ScaffoldMessenger.of(context);
+    final colores = context.colores;
     try {
       final saved = await FilePicker.saveFile(
         dialogTitle: 'Guardar archivo',
@@ -118,14 +122,14 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
       messenger.showSnackBar(
         SnackBar(
           content: Text('Guardado en: ${AppUtils.formatRutaGuardada(saved)}'),
-          backgroundColor: Colors.green,
+          backgroundColor: colores.exito,
         ),
       );
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
           content: Text('Error al guardar: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: colores.peligro,
         ),
       );
     }
@@ -150,7 +154,7 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(8),
-                  color: Colors.grey.withValues(alpha: 0.15),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   child: SelectableText(
                     RecipeTextCodec.plantilla,
                     style: const TextStyle(
@@ -318,8 +322,7 @@ class _RecipesViewState extends ConsumerState<RecipesView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mis recetas'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           if (s.recipes.isNotEmpty)
             IconButton(
@@ -584,9 +587,9 @@ class _SuggestDialogState extends State<_SuggestDialog> {
           Row(
             children: [
               if (r.favorita)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 6),
-                  child: Icon(Icons.star, color: Colors.amber),
+                  child: Icon(Icons.star, color: context.colores.favorito),
                 ),
               Expanded(
                 child: Text(r.nombre, style: theme.textTheme.headlineSmall),
@@ -595,7 +598,7 @@ class _SuggestDialogState extends State<_SuggestDialog> {
           ),
           const SizedBox(height: 6),
           if ((r.categoria ?? '').isNotEmpty)
-            Text(r.categoria!, style: AppStyles.labelText),
+            Text(r.categoria!, style: AppStyles.etiqueta(context)),
           Text(
             dias == null
                 ? 'Aún no la has marcado como preparada.'
@@ -604,7 +607,7 @@ class _SuggestDialogState extends State<_SuggestDialog> {
           if (r.tiempoMin != null)
             Text(
               'Tiempo: ${RecipeTextCodec.formatMinutes(r.tiempoMin!)}',
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
         ],
       ),

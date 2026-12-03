@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../domain/entities/food.dart';
 import '../providers/foods_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/food_search_body.dart';
 import 'barcode_scanner_view.dart';
 import 'food_detail_view.dart';
@@ -123,22 +124,22 @@ class _SearchViewState extends ConsumerState<SearchView> {
 
   @override
   Widget build(BuildContext context) {
+    final sobreBarra = context.colores.sobreBarra;
     return Scaffold(
       appBar: AppBar(
         title: TextField(
           controller: _ctrl,
           autofocus: true,
           onChanged: _onChanged,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             hintText: 'Buscar alimentos o código...',
             border: InputBorder.none,
-            hintStyle: TextStyle(color: Colors.white70),
+            hintStyle: TextStyle(color: sobreBarra.withValues(alpha: 0.7)),
           ),
-          style: const TextStyle(color: Colors.white),
-          cursorColor: Colors.white,
+          style: TextStyle(color: sobreBarra),
+          cursorColor: sobreBarra,
         ),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_scanner),

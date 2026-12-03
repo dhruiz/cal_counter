@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
@@ -17,17 +18,15 @@ class PendingChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 10, vertical: 2),
       decoration: BoxDecoration(
-        color: AppStyles.semaphOrange.withValues(alpha: 0.15),
+        color: context.colores.aviso.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppStyles.semaphOrange.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: context.colores.aviso.withValues(alpha: 0.6)),
       ),
       child: Text(
         'Pendiente',
         style: TextStyle(
           fontSize: dense ? 11 : 13,
-          color: AppStyles.semaphOrange,
+          color: context.colores.aviso,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -70,7 +69,7 @@ class ApproxChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const TagChip('Aproximado', color: AppStyles.semaphBlue);
+      TagChip('Aproximado', color: context.colores.info);
 }
 
 /// Distintivo de un artículo que no es un alimento (limpieza, higiene...).
@@ -79,7 +78,7 @@ class NonFoodChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const TagChip('No alimentario', color: AppStyles.neutral);
+      TagChip('No alimentario', color: context.colores.neutro);
 }
 
 /// Por qué es aproximada la tabla del alimento de una receta.
@@ -133,7 +132,7 @@ class FoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(_icon, color: AppStyles.neutral),
+      leading: Icon(_icon, color: context.colores.neutro),
       title: Row(
         children: [
           Flexible(child: Text(food.nombre, overflow: TextOverflow.ellipsis)),
@@ -155,7 +154,7 @@ class FoodTile extends StatelessWidget {
           if (food.marca.isNotEmpty) food.marca,
           nutritionSummary(food),
         ].join('\n'),
-        style: AppStyles.labelText,
+        style: AppStyles.etiqueta(context),
       ),
       isThreeLine: food.marca.isNotEmpty,
       trailing: trailing,
@@ -225,7 +224,7 @@ class NutritionTable extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: n.esencial ? FontWeight.w600 : null,
                     color: n.esencial && nutricion[n] == null
-                        ? AppStyles.semaphOrange
+                        ? context.colores.aviso
                         : null,
                   ),
                 ),

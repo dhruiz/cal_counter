@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 
 /// Anillo de progreso de diámetro fijo ([size]) con el porcentaje consumido
 /// respecto al objetivo en el centro. Si se supera el objetivo, el tramo
-/// excedente se dibuja en rojo sobre el anillo y el porcentaje se pone rojo.
+/// excedente se dibuja en el color de exceso de la paleta sobre el anillo y el porcentaje se pone rojo.
 class NutrientRing extends StatelessWidget {
   final double consumed;
   final double target;
@@ -41,6 +41,7 @@ class NutrientRing extends StatelessWidget {
           progress: progress,
           color: color,
           trackColor: color.withValues(alpha: 0.14),
+          overColor: context.colores.anilloExceso,
           strokeFraction: strokeFraction,
         ),
         child: Center(
@@ -50,7 +51,9 @@ class NutrientRing extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 target > 0 ? '${(progress * 100).round()} %' : '—',
-                style: base.copyWith(color: over ? AppStyles.ringOver : null),
+                style: base.copyWith(
+                  color: over ? context.colores.anilloExceso : null,
+                ),
               ),
             ),
           ),
@@ -64,12 +67,14 @@ class _RingPainter extends CustomPainter {
   final double progress;
   final Color color;
   final Color trackColor;
+  final Color overColor;
   final double strokeFraction;
 
   _RingPainter({
     required this.progress,
     required this.color,
     required this.trackColor,
+    required this.overColor,
     required this.strokeFraction,
   });
 
@@ -103,7 +108,7 @@ class _RingPainter extends CustomPainter {
     // Sobreingesta: el excedente sobreescribe el tramo correspondiente en rojo
     if (progress > 1) {
       final double overSweep = 2 * math.pi * (progress - 1).clamp(0.0, 1.0);
-      paint.color = AppStyles.ringOver;
+      paint.color = overColor;
       canvas.drawArc(rect, startAngle, overSweep, false, paint);
     }
   }
@@ -113,5 +118,6 @@ class _RingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.color != color ||
       oldDelegate.trackColor != trackColor ||
+      oldDelegate.overColor != overColor ||
       oldDelegate.strokeFraction != strokeFraction;
 }

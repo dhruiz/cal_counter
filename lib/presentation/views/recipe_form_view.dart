@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
@@ -12,6 +13,7 @@ import '../../domain/services/ingredient_text.dart';
 import '../../domain/services/money.dart';
 import '../../domain/services/recipe_scaling.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/final_weight_dialog.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/form_scroll.dart';
@@ -335,7 +337,7 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
                       food == null ? '…' : '→ ${food.nombreCompleto}',
                       if (ing.ignorado) kIgnoradoEnElCalculo,
                     ].join(' · '),
-                    style: AppStyles.labelText,
+                    style: AppStyles.etiqueta(context),
                   ),
                 ),
                 if (food != null && food.pendiente && !ing.ignorado) ...[
@@ -345,10 +347,10 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
               ],
             )
           : ing.ignorado
-          ? const Text(kIgnoradoEnElCalculo, style: AppStyles.labelText)
-          : const Text(
+          ? Text(kIgnoradoEnElCalculo, style: AppStyles.etiqueta(context))
+          : Text(
               'Por vincular: búscalo en tus alimentos',
-              style: TextStyle(color: AppStyles.semaphOrange),
+              style: TextStyle(color: context.colores.aviso),
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -408,8 +410,7 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.recipe == null ? 'Nueva receta' : 'Editar receta'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Guardar',
@@ -502,10 +503,10 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(color: field.hasError ? error : null),
                       ),
-                      const Text(
+                      Text(
                         'Búscalos en tus alimentos (o créalos) con su '
                         'cantidad, como en el contador de calorías.',
-                        style: AppStyles.labelText,
+                        style: AppStyles.etiqueta(context),
                       ),
                       ReorderableListView.builder(
                         shrinkWrap: true,

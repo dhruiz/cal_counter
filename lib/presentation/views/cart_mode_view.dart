@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
@@ -17,6 +18,7 @@ import '../../domain/usecases/food_registration.dart';
 import '../../domain/usecases/scale_labels.dart';
 import '../providers/foods_provider.dart';
 import '../providers/shopping_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/cart_price_sheet.dart';
 import 'barcode_scanner_view.dart';
 import 'food_picker_view.dart';
@@ -585,14 +587,14 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
             if (sinPrecio > 0)
               Text(
                 '$sinPrecio marcados sin precio (no suman)',
-                style: const TextStyle(color: AppStyles.semaphOrange),
+                style: TextStyle(color: context.colores.aviso),
               ),
             if (otras.isNotEmpty) ...[
               const SizedBox(height: 8),
               for (final t in otras)
                 Text(
                   'En ${t.tienda}: ${AppUtils.formatPrecioCent(t.totalCent)}',
-                  style: AppStyles.labelText,
+                  style: AppStyles.etiqueta(context),
                 ),
               Text(
                 'Total de la lista: '
@@ -613,13 +615,13 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                       : 'Has añadido $pendientesNuevos productos nuevos sin '
                             'tabla nutricional: los verás en Alimentos → '
                             'Pendientes para completarlos en casa.',
-                  style: const TextStyle(color: AppStyles.semaphBlue),
+                  style: TextStyle(color: context.colores.info),
                 ),
               ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Los precios ya están guardados en el historial.',
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
           ],
         ),
@@ -652,7 +654,9 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
       dense: true,
       leading: CircleAvatar(
         radius: 18,
-        backgroundColor: AppStyles.primary.withValues(alpha: 0.12),
+        backgroundColor: Theme.of(
+          context,
+        ).colorScheme.primary.withValues(alpha: 0.12),
         child: Text(
           '${item.unidades}×',
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -660,9 +664,9 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
       ),
       title: Text(item.texto, style: const TextStyle(fontSize: 16)),
       subtitle: precio == null
-          ? const Text(
+          ? Text(
               'Sin precio · toca para añadirlo',
-              style: TextStyle(color: AppStyles.semaphOrange),
+              style: TextStyle(color: context.colores.aviso),
             )
           : Text(
               peso != null
@@ -706,8 +710,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Modo carrito'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           if (_tienda != null)
             Padding(
@@ -775,7 +778,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                               if (otras.isNotEmpty)
                                 Text(
                                   'En otras tiendas: ${otras.map((t) => '${t.tienda} ${AppUtils.formatPrecioCent(t.totalCent)}').join(' · ')}',
-                                  style: AppStyles.labelText,
+                                  style: AppStyles.etiqueta(context),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -783,7 +786,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                                 Text(
                                   'Te faltan ${pendientes.length}'
                                   '${state.estimadoPendienteCent > 0 ? ' (≈ ${AppUtils.formatPrecioCent(state.estimadoPendienteCent)})' : ''}',
-                                  style: AppStyles.labelText,
+                                  style: AppStyles.etiqueta(context),
                                 ),
                             ],
                           ),
@@ -863,8 +866,10 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     g.titulo,
-                                    style: const TextStyle(
-                                      color: AppStyles.primary,
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/recipe.dart';
@@ -71,7 +72,7 @@ class RecipeCard extends StatelessWidget {
                     ),
                   ),
                   if (recipe.favorita)
-                    Icon(Icons.star, color: Colors.amber[700], size: 20),
+                    Icon(Icons.star, color: context.colores.favorito, size: 20),
                   if (m != null && m.completa) ...[
                     const SizedBox(width: 6),
                     Container(
@@ -80,12 +81,15 @@ class RecipeCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppStyles.semaphGreen,
+                        color: context.colores.exito,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
+                      child: Text(
                         '¡Puedes hacerla!',
-                        style: TextStyle(color: Colors.white, fontSize: 12),
+                        style: TextStyle(
+                          color: AppColors.textoSobre(context.colores.exito),
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -101,21 +105,21 @@ class RecipeCard extends StatelessWidget {
                     value: m.cobertura,
                     minHeight: 6,
                     color: m.completa
-                        ? AppStyles.semaphGreen
-                        : AppStyles.semaphOrange,
-                    backgroundColor: Colors.grey.withValues(alpha: 0.25),
+                        ? context.colores.exito
+                        : context.colores.aviso,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Tienes ${m.disponibles.length} de ${m.totalRequeridos} ingredientes',
-                  style: AppStyles.labelText,
+                  style: AppStyles.etiqueta(context),
                 ),
                 if (m.faltantes.isNotEmpty)
                   Text(
                     'Te falta: ${_resumen(m.faltantes)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppStyles.semaphRed,
+                      color: context.colores.peligro,
                     ),
                   ),
               ],
@@ -146,9 +150,9 @@ class _Meta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: AppStyles.neutral),
+        Icon(icon, size: 16, color: context.colores.neutro),
         const SizedBox(width: 3),
-        Text(text, style: AppStyles.labelText),
+        Text(text, style: AppStyles.etiqueta(context)),
       ],
     );
   }

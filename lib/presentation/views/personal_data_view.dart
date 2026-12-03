@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/user_settings.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/form_scroll.dart';
 
 /// Ajustes → Datos personales: peso, altura, edad, % de grasa, sexo,
@@ -171,8 +173,7 @@ class _PersonalDataViewState extends ConsumerState<PersonalDataView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Datos personales'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       body: Padding(
         padding: const EdgeInsets.all(AppStyles.paddingMedium),
@@ -255,8 +256,8 @@ class _PersonalDataViewState extends ConsumerState<PersonalDataView> {
                 ElevatedButton(
                   onPressed: _save,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppStyles.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: const Text('Aceptar', style: TextStyle(fontSize: 18)),
@@ -319,7 +320,7 @@ class _PersonalDataViewState extends ConsumerState<PersonalDataView> {
             child: Text(
               'Deshabilitado (% grasa corporal introducido)',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey,
+                color: context.colores.neutro,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -490,10 +491,8 @@ class _PersonalDataViewState extends ConsumerState<PersonalDataView> {
     final fatsReq = preview.fatsRequired;
     final carbsReq = preview.carbsRequired;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Card(
-      color: isDark ? Colors.grey[800] : Colors.grey[100],
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       child: Padding(
         padding: const EdgeInsets.all(AppStyles.paddingMedium),
         child: Column(

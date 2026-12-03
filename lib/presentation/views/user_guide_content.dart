@@ -145,7 +145,7 @@ const List<GuideSection> guiaDeUso = [
             'Engranaje ⚙',
             'Arriba a la derecha en cada pestaña. Abre el menú con esta guía, '
                 'Datos y respaldos, Categorías y pasillos, Recipientes de '
-                'cocina, Datos personales y el tema oscuro.',
+                'cocina, Datos personales, Apariencia y el tema oscuro.',
           ),
           GuideItem(
             'Escáner de códigos',
@@ -1001,13 +1001,37 @@ const List<GuideSection> guiaDeUso = [
         ],
       ),
       GuideTopic(
+        id: 'apariencia',
+        titulo: 'Apariencia',
+        puntos: [
+          GuideItem(
+            'Paleta de colores',
+            'Violeta, Océano, Esmeralda, Atardecer, Frambuesa o Medianoche. '
+                'Cada una se ve en miniatura en claro y en oscuro; al tocarla '
+                'cambia el color de toda la app (barras, botones, anillos del '
+                'contador...) y queda guardada.',
+          ),
+          GuideItem(
+            'Modo',
+            '«Sistema» sigue al ajuste del móvil; «Claro» y «Oscuro» lo fijan. '
+                'Todas las paletas tienen las dos versiones.',
+          ),
+          GuideItem(
+            'Colores con significado',
+            'Verde (correcto), naranja (pendiente o aviso), azul (información '
+                'o aproximado) y rojo (error o exceso) se mantienen en todas '
+                'las paletas.',
+          ),
+        ],
+      ),
+      GuideTopic(
         id: 'tema',
         titulo: 'Tema oscuro',
         puntos: [
           GuideItem(
             'Tema oscuro',
             'Casilla del menú del engranaje: activa o desactiva el tema '
-                'oscuro.',
+                'oscuro al momento, con la paleta elegida.',
           ),
         ],
       ),
