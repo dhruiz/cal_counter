@@ -266,7 +266,7 @@ class _BarcodeScannerPanelState extends State<BarcodeScannerPanel>
       case MobileScannerErrorCode.permissionDenied:
         message =
             'La app no tiene permiso para usar la cámara.\n'
-            'Actívalo en Ajustes del teléfono → Aplicaciones → cal_counter → '
+            'Actívalo en Ajustes del teléfono → Aplicaciones → CalCounter → '
             'Permisos → Cámara, o escribe el código a mano.';
       case MobileScannerErrorCode.unsupported:
         message =
