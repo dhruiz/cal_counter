@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/styles.dart';
 import '../../domain/entities/food.dart';
 import '../providers/foods_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/food_search_body.dart';
 import 'barcode_scanner_view.dart';
 import 'food_flows.dart';
@@ -113,8 +113,7 @@ class _FoodPickerViewState extends ConsumerState<FoodPickerView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Escanear código',

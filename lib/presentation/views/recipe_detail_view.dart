@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/food.dart';
@@ -11,6 +12,7 @@ import '../../domain/services/ingredient_matcher.dart';
 import '../../domain/services/ingredient_text.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
@@ -86,8 +88,7 @@ class RecipeDetailView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(recipe?.nombre ?? 'Receta'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           if (recipe != null) ...[
             IconButton(
@@ -246,20 +247,20 @@ class _RecipeBody extends ConsumerWidget {
             ),
           ),
         if (av != null)
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Row(
               children: [
                 Icon(
                   Icons.check_circle,
                   size: 16,
-                  color: AppStyles.semaphGreen,
+                  color: context.colores.exito,
                 ),
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Lo tienes, según lo que escribiste en la búsqueda',
-                    style: AppStyles.labelText,
+                    style: AppStyles.etiqueta(context),
                   ),
                 ),
               ],
@@ -298,10 +299,13 @@ class _RecipeBody extends ConsumerWidget {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: AppStyles.primary,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     child: Text(
                       '${i + 1}',
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -342,20 +346,20 @@ class _RecipeBody extends ConsumerWidget {
     final food = ing.alimentoId == null ? null : alimentos[ing.alimentoId];
     // Un opcional que falta no se marca en rojo: no es imprescindible.
     final faltaColor = (ing.opcional || parseIngredientLine(linea).opcional)
-        ? AppStyles.neutral
-        : AppStyles.semaphRed;
+        ? context.colores.neutro
+        : context.colores.peligro;
     final Widget leading;
     if (tiene != null) {
       leading = Icon(
         tiene ? Icons.check_circle : Icons.radio_button_unchecked,
         size: 22,
-        color: tiene ? AppStyles.semaphGreen : faltaColor,
+        color: tiene ? context.colores.exito : faltaColor,
       );
     } else if (ing.ignorado) {
-      leading = const Icon(
+      leading = Icon(
         Icons.do_not_disturb_on_outlined,
         size: 20,
-        color: AppStyles.neutral,
+        color: context.colores.neutro,
       );
     } else {
       leading = Icon(
@@ -365,7 +369,7 @@ class _RecipeBody extends ConsumerWidget {
         size: food == null ? 8 : 20,
         color: food == null
             ? theme.colorScheme.primary
-            : (food.pendiente ? AppStyles.semaphOrange : AppStyles.semaphGreen),
+            : (food.pendiente ? context.colores.aviso : context.colores.exito),
       );
     }
     final vinculo = food == null
@@ -384,7 +388,7 @@ class _RecipeBody extends ConsumerWidget {
           ? null
           : Text(
               [?vinculo, if (ing.ignorado) kIgnoradoEnElCalculo].join(' · '),
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
       onTap: () => RecipeActions.edit(
         context,

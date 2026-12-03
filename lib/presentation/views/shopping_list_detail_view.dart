@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
@@ -13,6 +14,7 @@ import '../../domain/services/package_suggestion.dart';
 import '../../domain/services/store_totals.dart';
 import '../providers/foods_provider.dart';
 import '../providers/shopping_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/cart_price_sheet.dart';
 import '../widgets/dialog_controllers.dart';
 import 'cart_mode_view.dart';
@@ -369,7 +371,7 @@ class _ShoppingListDetailViewState
           child: Text(
             '${g.titulo} (${g.items.length})',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: AppStyles.primary,
+              color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -468,10 +470,13 @@ class _ShoppingListDetailViewState
       key: ValueKey('item_${item.id}'),
       direction: DismissDirection.endToStart,
       background: Container(
-        color: Colors.red,
+        color: context.colores.peligro,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: const Icon(Icons.delete, color: Colors.white),
+        child: Icon(
+          Icons.delete,
+          color: AppColors.textoSobre(context.colores.peligro),
+        ),
       ),
       onDismissed: (_) => _notifier.delete(item),
       child: ListTile(
@@ -526,8 +531,7 @@ class _ShoppingListDetailViewState
       child: Scaffold(
         appBar: AppBar(
           title: Text(list?.nombre ?? 'Lista de compra'),
-          backgroundColor: AppStyles.primary,
-          foregroundColor: Colors.white,
+          flexibleSpace: const AppBarGradient(),
           actions: [
             IconButton(
               tooltip: 'Modo carrito',
@@ -596,9 +600,9 @@ class _ShoppingListDetailViewState
                   ),
                   IconButton(
                     tooltip: 'Añadir',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_circle,
-                      color: AppStyles.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     onPressed: _addText,
                   ),
@@ -633,16 +637,16 @@ class _ShoppingListDetailViewState
                             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                             child: Text(
                               'Comprados (${comprados.length})',
-                              style: AppStyles.labelText,
+                              style: AppStyles.etiqueta(context),
                             ),
                           ),
                         ...comprados.map(_itemTile),
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.fromLTRB(16, 12, 16, 88),
                           child: Text(
                             'Toca para marcar · mantén pulsado para editar · '
                             'desliza a la izquierda para borrar',
-                            style: AppStyles.labelText,
+                            style: AppStyles.etiqueta(context),
                           ),
                         ),
                       ],

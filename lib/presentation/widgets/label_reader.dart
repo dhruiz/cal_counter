@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/nutrition_facts.dart';
@@ -190,8 +191,8 @@ class LabelReviewSheet extends StatelessWidget {
               ),
             ),
           if (nada)
-            const InfoBanner(
-              color: AppStyles.semaphRed,
+            InfoBanner(
+              color: context.colores.peligro,
               icon: Icons.error_outline,
               text:
                   'No se reconoció la tabla nutricional. Prueba otra foto: '
@@ -200,7 +201,7 @@ class LabelReviewSheet extends StatelessWidget {
           else ...[
             Text(
               'Por 100 $unidad · revisa los marcados con ⚠ antes de guardar.',
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
             const SizedBox(height: 8),
             for (final nut in Nutrient.values)
@@ -220,10 +221,10 @@ class LabelReviewSheet extends StatelessWidget {
                                 : Icons.check_circle),
                       size: 18,
                       color: n[nut] == null
-                          ? AppStyles.neutral
+                          ? context.colores.neutro
                           : (dudosos.contains(nut)
-                                ? AppStyles.semaphOrange
-                                : AppStyles.semaphGreen),
+                                ? context.colores.aviso
+                                : context.colores.exito),
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: Text(nut.etiqueta)),
@@ -240,7 +241,7 @@ class LabelReviewSheet extends StatelessWidget {
               ),
             if (result.porcion != null)
               InfoBanner(
-                color: AppStyles.semaphBlue,
+                color: context.colores.info,
                 icon: Icons.calculate_outlined,
                 text:
                     'La etiqueta daba valores por ración '
@@ -257,7 +258,7 @@ class LabelReviewSheet extends StatelessWidget {
               ),
             for (final a in result.avisos)
               InfoBanner(
-                color: AppStyles.semaphOrange,
+                color: context.colores.aviso,
                 icon: Icons.rule,
                 text: a,
               ),
@@ -283,7 +284,10 @@ class LabelReviewSheet extends StatelessWidget {
               tilePadding: EdgeInsets.zero,
               title: const Text('Texto reconocido'),
               children: [
-                Text(result.filas.join('\n'), style: AppStyles.labelText),
+                Text(
+                  result.filas.join('\n'),
+                  style: AppStyles.etiqueta(context),
+                ),
               ],
             ),
         ],

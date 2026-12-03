@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/constants.dart';
 import '../../core/styles.dart';
 import '../../data/backup/full_backup.dart';
@@ -69,7 +70,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
       if (!mounted) return;
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e'), backgroundColor: AppStyles.semaphRed),
+        SnackBar(content: Text('$e'), backgroundColor: context.colores.peligro),
       );
     }
   }
@@ -153,7 +154,20 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
           padding: const EdgeInsets.all(AppStyles.paddingLarge),
           children: [
             const SizedBox(height: 24),
-            Icon(Icons.kitchen, size: 64, color: theme.colorScheme.primary),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: context.colores.degradadoBarra,
+                ),
+                child: Icon(
+                  Icons.kitchen,
+                  size: 56,
+                  color: context.colores.sobreBarra,
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
             Text(
               'Tus alimentos, en el centro de todo',

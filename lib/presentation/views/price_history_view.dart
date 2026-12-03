@@ -5,12 +5,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/purchase.dart';
 import '../../domain/services/dates.dart';
 import '../../domain/services/text_filter.dart';
 import '../providers/purchases_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
 import 'food_detail_view.dart';
@@ -125,8 +127,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Historial de precios'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Exportar (CSV)',
@@ -179,12 +180,12 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
                                 const Divider(height: 0),
                             itemBuilder: (ctx, index) {
                               if (index == records.length) {
-                                return const Padding(
+                                return Padding(
                                   padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
                                   child: Text(
                                     'Desliza a la izquierda o mantén pulsado para '
                                     'borrar una compra del historial.',
-                                    style: AppStyles.labelText,
+                                    style: AppStyles.etiqueta(context),
                                   ),
                                 );
                               }
@@ -233,10 +234,13 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
       key: ValueKey('compra_${r.compra.id}'),
       direction: DismissDirection.endToStart,
       background: Container(
-        color: AppStyles.semaphRed,
+        color: context.colores.peligro,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.delete_outline, color: Colors.white),
+        child: Icon(
+          Icons.delete_outline,
+          color: AppColors.textoSobre(context.colores.peligro),
+        ),
       ),
       confirmDismiss: (_) => _confirmar(r),
       onDismissed: (_) => _borrar(r),
@@ -275,7 +279,7 @@ class _PriceHistoryViewState extends ConsumerState<PriceHistoryView> {
             if (pref != null)
               Text(
                 '${AppUtils.formatPrecioCent(pref.cent)}/${pref.unidad}',
-                style: AppStyles.labelText,
+                style: AppStyles.etiqueta(context),
               ),
           ],
         ),
@@ -334,9 +338,9 @@ class _SpendingCardState extends ConsumerState<_SpendingCard> {
             ),
             const SizedBox(height: 8),
             if (gasto.isEmpty)
-              const Text(
+              Text(
                 'Sin compras en este periodo.',
-                style: AppStyles.labelText,
+                style: AppStyles.etiqueta(context),
               )
             else ...[
               Text(

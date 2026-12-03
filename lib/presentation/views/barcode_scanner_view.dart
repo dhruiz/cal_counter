@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/dialog_controllers.dart';
 
 /// Lector de códigos de barras a pantalla completa. Devuelve el código leído
@@ -45,8 +47,7 @@ class _BarcodeScannerViewState extends State<BarcodeScannerView> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         title: Text(widget.title),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       body: BarcodeScannerPanel(onCode: _onCode),
     );
@@ -327,6 +328,9 @@ class _BarcodeScannerPanelState extends State<BarcodeScannerPanel>
   @override
   Widget build(BuildContext context) {
     final compacto = widget.compacto;
+    // La imagen de la cámara va siempre sobre negro y con texto blanco, sea
+    // cual sea el tema; la paleta se ve en el marco y en el panel.
+    final colores = context.colores;
     return ColoredBox(
       color: Colors.black,
       child: Stack(
@@ -344,7 +348,7 @@ class _BarcodeScannerPanelState extends State<BarcodeScannerPanel>
                 width: compacto ? 240 : 280,
                 height: compacto ? 110 : 160,
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.white, width: 3),
+                  border: Border.all(color: colores.vivo, width: 3),
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
@@ -383,7 +387,12 @@ class _BarcodeScannerPanelState extends State<BarcodeScannerPanel>
                   margin: const EdgeInsets.all(AppStyles.paddingMedium),
                   padding: const EdgeInsets.all(AppStyles.paddingMedium),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
+                    gradient: LinearGradient(
+                      colors: [
+                        colores.barraInicio.withValues(alpha: 0.88),
+                        colores.barraFin.withValues(alpha: 0.88),
+                      ],
+                    ),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(

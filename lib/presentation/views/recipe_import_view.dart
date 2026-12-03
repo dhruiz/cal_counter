@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../data/parsers/recipe_text_codec.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/services/ingredient_matcher.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import 'recipe_link_view.dart';
 
 /// Importación de recetas en dos pasos: (1) pegar texto (si no viene ya de
@@ -111,7 +113,7 @@ class _RecipeImportViewState extends ConsumerState<RecipeImportView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error al importar: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: context.colores.peligro,
         ),
       );
       return;
@@ -126,7 +128,7 @@ class _RecipeImportViewState extends ConsumerState<RecipeImportView> {
               : '$saved recetas importadas. Abre cada una para vincular sus '
                     'ingredientes a tus alimentos.',
         ),
-        backgroundColor: Colors.green,
+        backgroundColor: context.colores.exito,
       ),
     );
     // Una sola receta: se pasa directamente a vincular sus ingredientes.
@@ -246,7 +248,7 @@ class _RecipeImportViewState extends ConsumerState<RecipeImportView> {
                     ...warnings.map(
                       (w) => Text(
                         w,
-                        style: const TextStyle(color: AppStyles.semaphOrange),
+                        style: TextStyle(color: context.colores.aviso),
                       ),
                     ),
                   ],
@@ -287,8 +289,7 @@ class _RecipeImportViewState extends ConsumerState<RecipeImportView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(parsed == null ? 'Pegar recetas' : 'Revisar importación'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         leading: parsed != null && widget.initialRecipes == null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back),

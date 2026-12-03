@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/meal.dart';
@@ -289,7 +289,7 @@ class _AvisoAproximado extends ConsumerWidget {
         ? null
         : ref.watch(recipeByFoodProvider(id)).valueOrNull;
     return InfoBanner(
-      color: AppStyles.semaphBlue,
+      color: context.colores.info,
       icon: Icons.info_outline,
       text: aproximadoMotivo(receta),
     );

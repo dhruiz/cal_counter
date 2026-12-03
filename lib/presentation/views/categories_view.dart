@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/styles.dart';
+import '../../core/app_colors.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/errors/domain_errors.dart';
 import '../providers/foods_provider.dart';
 import '../providers/purchases_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/food_widgets.dart';
 
 /// Categorías (secciones del súper) y orden de los pasillos: el general o
@@ -107,8 +108,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Categorías y pasillos'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Nueva categoría',
@@ -145,7 +145,7 @@ class _CategoriesViewState extends ConsumerState<CategoriesView> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: InfoBanner(
-              color: AppStyles.semaphBlue,
+              color: context.colores.info,
               icon: Icons.drag_indicator,
               text: tienda == null
                   ? 'Arrastra las categorías según tu recorrido habitual. Las '

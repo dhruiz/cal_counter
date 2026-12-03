@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
+import '../widgets/app_bar_gradient.dart';
 import 'user_guide_content.dart';
 
 /// Ajustes → Guía de uso: todas las funciones de cada pantalla, con un
@@ -67,8 +69,7 @@ class _UserGuideViewState extends State<UserGuideView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Guía de uso'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       floatingActionButton: _verVolver
           ? FloatingActionButton.small(
@@ -253,23 +254,24 @@ class _TituloSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     return Container(
       margin: const EdgeInsets.only(top: 24),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppStyles.primary,
-        borderRadius: BorderRadius.circular(8),
+        gradient: colores.degradadoBarra,
+        borderRadius: BorderRadius.circular(AppStyles.borderRadius),
       ),
       child: Row(
         children: [
-          Icon(seccion.icono, color: Colors.white),
+          Icon(seccion.icono, color: colores.sobreBarra),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               '$numero. ${seccion.titulo}',
               key: ValueKey('titulo_${seccion.id}'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.white,
+                color: colores.sobreBarra,
                 fontWeight: FontWeight.bold,
               ),
             ),

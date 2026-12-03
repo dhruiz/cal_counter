@@ -248,7 +248,7 @@ class _ChoosePotSheetState extends ConsumerState<ChoosePotSheet> {
                   child: Text(
                     'Al terminar solo tendrás que pesar «${_elegido!.nombre}» '
                     'con la comida dentro.',
-                    style: AppStyles.labelText,
+                    style: AppStyles.etiqueta(context),
                     textAlign: TextAlign.center,
                   ),
                 ),

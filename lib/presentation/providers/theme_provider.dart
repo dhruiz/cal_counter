@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/palettes.dart';
+
 /// Provider for theme mode state management
 final themeProvider = StateNotifierProvider<ThemeNotifier, ThemeMode>((ref) {
   return ThemeNotifier();
@@ -48,4 +50,35 @@ class ThemeNotifier extends StateNotifier<ThemeMode> {
   static bool isDarkFor(ThemeMode mode, Brightness platformBrightness) =>
       mode == ThemeMode.dark ||
       (mode == ThemeMode.system && platformBrightness == Brightness.dark);
+}
+
+/// Paleta de colores elegida en Ajustes → Apariencia.
+final paletteProvider = StateNotifierProvider<PaletteNotifier, AppPalette>((
+  ref,
+) {
+  return PaletteNotifier();
+});
+
+/// Paleta persistida por su nombre (`AppPalette.name`) en
+/// SharedPreferences. Sin preferencia, o con una que ya no existe, se usa
+/// la de por defecto, que es también el estado inicial mientras se carga.
+class PaletteNotifier extends StateNotifier<AppPalette> {
+  static const String clave = 'paleta_colores';
+
+  PaletteNotifier() : super(AppPalette.porDefecto) {
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    final prefs = await SharedPreferences.getInstance();
+    final guardada = AppPalette.porNombre(prefs.getString(clave));
+    if (!mounted) return;
+    state = guardada;
+  }
+
+  Future<void> setPalette(AppPalette paleta) async {
+    state = paleta;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(clave, paleta.name);
+  }
 }

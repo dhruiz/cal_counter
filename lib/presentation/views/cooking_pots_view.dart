@@ -5,6 +5,7 @@ import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/cooking_pot.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/cooking_pot_widgets.dart';
 import '../widgets/empty_state.dart';
 
@@ -84,8 +85,7 @@ class _CookingPotsViewState extends ConsumerState<CookingPotsView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Recipientes de cocina'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'nuevo_recipiente',
@@ -114,12 +114,12 @@ class _CookingPotsViewState extends ConsumerState<CookingPotsView> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(8, 4, 8, 8),
                   child: Text(
                     'Antes de cocinar eliges en cuál vas a hacerlo; al pesar '
                     'la preparación terminada su peso se descuenta solo.',
-                    style: AppStyles.labelText,
+                    style: AppStyles.etiqueta(context),
                   ),
                 ),
                 for (final p in pots)

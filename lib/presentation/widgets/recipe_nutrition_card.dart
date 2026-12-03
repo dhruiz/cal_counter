@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/nutrition_facts.dart';
@@ -75,7 +76,9 @@ class RecipeNutritionCard extends ConsumerWidget {
                   n.exacta
                       ? Icons.local_fire_department
                       : Icons.local_fire_department_outlined,
-                  color: n.exacta ? AppStyles.ringKcal : AppStyles.neutral,
+                  color: n.exacta
+                      ? context.colores.anilloKcal
+                      : context.colores.neutro,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -100,7 +103,7 @@ class RecipeNutritionCard extends ConsumerWidget {
                 'Total: ${AppUtils.formatNumero(n.total.kcal ?? 0)} kcal en '
                 '${AppUtils.formatNumero(n.peso)} g'
                 '${n.pesoFinalConocido ? ' (peso final)' : ' (ingredientes en crudo)'}',
-                style: AppStyles.labelText,
+                style: AppStyles.etiqueta(context),
               ),
             ] else
               const Text(
@@ -115,7 +118,7 @@ class RecipeNutritionCard extends ConsumerWidget {
                     ? 'Para un cálculo exacto faltan:'
                     : 'Para calcular las calorías faltan:',
                 style: theme.textTheme.titleSmall?.copyWith(
-                  color: AppStyles.semaphOrange,
+                  color: context.colores.aviso,
                 ),
               ),
               for (final issue in n.issues)
@@ -124,7 +127,7 @@ class RecipeNutritionCard extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
                     _icon(issue.tipo),
-                    color: AppStyles.semaphOrange,
+                    color: context.colores.aviso,
                   ),
                   title: Text(
                     issue.alimento?.nombreCompleto ?? issue.ingrediente.texto,
@@ -240,7 +243,7 @@ class RecipeNutritionCard extends ConsumerWidget {
         : null;
     if (!n.pesoFinalConocido) {
       return InfoBanner(
-        color: AppStyles.semaphOrange,
+        color: context.colores.aviso,
         icon: Icons.scale_outlined,
         text:
             'Valor aproximado: falta el peso final de la preparación. Se '
@@ -254,13 +257,13 @@ class RecipeNutritionCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Row(
         children: [
-          const Icon(Icons.scale_outlined, size: 18, color: AppStyles.neutral),
+          Icon(Icons.scale_outlined, size: 18, color: context.colores.neutro),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               'Peso final: ${AppUtils.formatNumero(receta.pesoFinalG!)} g'
               '${fecha == null ? '' : ' · preparada el ${DateFormat('d/M/y').format(fecha)}'}',
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
           ),
           ?pedir,
@@ -293,7 +296,7 @@ class RecipeNutritionCard extends ConsumerWidget {
     }
     if (conflicto != null) {
       return InfoBanner(
-        color: AppStyles.semaphRed,
+        color: context.colores.peligro,
         icon: Icons.warning_amber_outlined,
         text:
             'Ya existe el alimento «${conflicto.nombreCompleto}» y no es de '
@@ -303,7 +306,7 @@ class RecipeNutritionCard extends ConsumerWidget {
     }
     if (n.tieneDatos) {
       return InfoBanner(
-        color: AppStyles.semaphBlue,
+        color: context.colores.info,
         icon: Icons.info_outline,
         text:
             'Se añadirá a tus alimentos como «${analisis.receta.nombre.trim()} '

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../domain/entities/cooking_pot.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/services/ingredient_text.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/cooking_pot_widgets.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/final_weight_dialog.dart';
@@ -126,7 +128,10 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
     final theme = Theme.of(context);
     if (analisis == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Cocinar')),
+        appBar: AppBar(
+          title: const Text('Cocinar'),
+          flexibleSpace: const AppBarGradient(),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -142,7 +147,7 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: InfoBanner(
-                color: AppStyles.semaphBlue,
+                color: context.colores.info,
                 icon: Icons.document_scanner_outlined,
                 text:
                     'Mientras cocinas, aprovecha para completar los datos que '
@@ -154,7 +159,7 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: InfoBanner(
-                color: AppStyles.semaphBlue,
+                color: context.colores.info,
                 icon: racionesOriginales(r) == null
                     ? Icons.tune
                     : Icons.people_alt_outlined,
@@ -212,10 +217,13 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: AppStyles.primary,
+                  backgroundColor: theme.colorScheme.primary,
                   child: Text(
                     '${i + 1}',
-                    style: const TextStyle(color: Colors.white, fontSize: 24),
+                    style: TextStyle(
+                      color: theme.colorScheme.onPrimary,
+                      fontSize: 24,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -231,10 +239,10 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
       ListView(
         children: [
           const SizedBox(height: 24),
-          const Icon(
+          Icon(
             Icons.celebration_outlined,
             size: 64,
-            color: AppStyles.semaphGreen,
+            color: context.colores.exito,
           ),
           const SizedBox(height: 12),
           Text(
@@ -261,12 +269,12 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
               ),
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Text(
               'Pésala recién hecha: así la tabla de su alimento es exacta.',
               textAlign: TextAlign.center,
-              style: AppStyles.labelText,
+              style: AppStyles.etiqueta(context),
             ),
           ),
           RecipeNutritionCard(analisis: analisis, factor: widget.factor),
@@ -277,8 +285,7 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(r.nombre),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       body: Column(
         children: [

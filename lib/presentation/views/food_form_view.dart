@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/styles.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/category.dart';
@@ -14,6 +15,7 @@ import '../../domain/services/money.dart';
 import '../../domain/usecases/food_registration.dart';
 import '../providers/foods_provider.dart';
 import '../providers/recipes_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/category_widgets.dart';
 import '../widgets/content_field.dart';
 import '../widgets/food_widgets.dart';
@@ -371,8 +373,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
             tooltip: 'Guardar',
@@ -390,7 +391,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
             children: [
               if (receta != null)
                 InfoBanner(
-                  color: AppStyles.semaphOrange,
+                  color: context.colores.aviso,
                   icon: Icons.warning_amber_rounded,
                   text:
                       'Este alimento fue creado desde la receta '
@@ -487,7 +488,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                 // desaparece, y encima desplazaría el campo que se escribe.
                 if (faltan.isNotEmpty)
                   InfoBanner(
-                    color: AppStyles.semaphOrange,
+                    color: context.colores.aviso,
                     icon: Icons.info_outline,
                     text:
                         'Faltan: ${faltan.map((n) => n.etiqueta.toLowerCase()).join(', ')}. '
@@ -517,12 +518,12 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                 ),
                 if (normalizeBarcode(_codeCtrl.text) != null &&
                     !isValidGtin(_codeCtrl.text))
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 4),
                     child: Text(
                       'El dígito de control no cuadra: revisa el código '
                       '(se permite guardarlo por si es un código de tienda).',
-                      style: TextStyle(color: AppStyles.semaphOrange),
+                      style: TextStyle(color: context.colores.aviso),
                     ),
                   ),
                 const SizedBox(height: 12),

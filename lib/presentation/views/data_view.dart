@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_colors.dart';
 import '../../core/constants.dart';
-import '../../core/styles.dart';
 import '../../data/backup/foods_tsv_codec.dart';
 import '../../data/backup/full_backup.dart';
 import '../../data/backup/legacy_db.dart';
@@ -10,6 +10,7 @@ import '../../data/backup/repertoire_codec.dart';
 import '../../domain/entities/repertoire.dart';
 import '../../domain/services/dates.dart';
 import '../providers/data_provider.dart';
+import '../widgets/app_bar_gradient.dart';
 import '../widgets/file_transfer.dart';
 import '../widgets/food_widgets.dart';
 
@@ -31,7 +32,7 @@ class _DataViewState extends ConsumerState<DataView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: error ? AppStyles.semaphRed : null,
+        backgroundColor: error ? context.colores.peligro : null,
       ),
     );
   }
@@ -223,8 +224,8 @@ class _DataViewState extends ConsumerState<DataView> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppStyles.semaphRed,
-              foregroundColor: Colors.white,
+              backgroundColor: context.colores.peligro,
+              foregroundColor: AppColors.textoSobre(context.colores.peligro),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Borrar'),
@@ -249,8 +250,7 @@ class _DataViewState extends ConsumerState<DataView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Datos y respaldos'),
-        backgroundColor: AppStyles.primary,
-        foregroundColor: Colors.white,
+        flexibleSpace: const AppBarGradient(),
       ),
       body: AbsorbPointer(
         absorbing: _busy,
@@ -262,7 +262,7 @@ class _DataViewState extends ConsumerState<DataView> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: InfoBanner(
-                  color: AppStyles.semaphBlue,
+                  color: context.colores.info,
                   icon: Icons.history,
                   text: 'Hay datos de la versión anterior de la app.',
                   action: Row(
@@ -355,9 +355,9 @@ class _Section extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
     child: Text(
       title,
-      style: Theme.of(
-        context,
-      ).textTheme.titleSmall?.copyWith(color: AppStyles.primary),
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
     ),
   );
 }

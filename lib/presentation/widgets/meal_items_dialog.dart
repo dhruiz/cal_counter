@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/app_colors.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/meal_item.dart';
 import '../providers/home_provider.dart';
@@ -63,7 +64,7 @@ class MealItemsDialog extends ConsumerWidget {
                                 'P: ${item.proteinas.toStringAsFixed(1)}g',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey[600],
+                                  color: context.colores.neutro,
                                 ),
                               ),
                             ],
@@ -73,7 +74,7 @@ class MealItemsDialog extends ConsumerWidget {
                           top: 0,
                           right: 0,
                           child: IconButton(
-                            icon: const Icon(Icons.edit, color: Colors.blue),
+                            icon: Icon(Icons.edit, color: context.colores.info),
                             onPressed: () {
                               _showEditQuantityDialog(context, ref, item);
                             },
@@ -87,7 +88,10 @@ class MealItemsDialog extends ConsumerWidget {
                           child: Align(
                             alignment: const Alignment(1.0, 0.5),
                             child: IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
+                              icon: Icon(
+                                Icons.delete,
+                                color: context.colores.peligro,
+                              ),
                               onPressed: () {
                                 _showDeleteConfirmation(context, ref, item);
                               },
@@ -187,7 +191,10 @@ class MealItemsDialog extends ConsumerWidget {
                 Navigator.pop(context); // Close the main dialog
               }
             },
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'Eliminar',
+              style: TextStyle(color: context.colores.peligro),
+            ),
           ),
         ],
       ),
