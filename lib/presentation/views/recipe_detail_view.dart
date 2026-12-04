@@ -13,6 +13,7 @@ import '../../domain/services/ingredient_text.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
 import '../widgets/app_bar_gradient.dart';
+import '../widgets/cooked_stock_sheet.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
@@ -113,7 +114,20 @@ class RecipeDetailView extends ConsumerWidget {
                   await ref
                       .read(recipeRepositoryProvider)
                       .setLastPrepared(recipe.id!, DateTime.now());
-                  if (context.mounted) {
+                  // Se ofrece anotar en «En casa» lo gastado y el plato.
+                  final analisis = ref
+                      .read(recipeAnalysisProvider(recipe.id!))
+                      .valueOrNull;
+                  final anotado =
+                      analisis != null &&
+                      context.mounted &&
+                      await CookedStockSheet.show(
+                        context,
+                        ref,
+                        analisis,
+                        factor: ref.read(recipeScaleProvider(recipe.id!)),
+                      );
+                  if (!anotado && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Marcada como preparada hoy'),

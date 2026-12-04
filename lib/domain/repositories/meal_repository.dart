@@ -27,5 +27,9 @@ abstract class MealRepository {
   Future<void> updateMealItem(int id, double newCantidad);
   Future<void> updateMealName(int id, String name);
   Future<bool> hasMealItems();
+
+  /// Vacía el día (tras exportarlo o descartarlo). Lo comido se guarda antes
+  /// en el inventario de casa: se comió igual. Borrar una comida o un
+  /// alimento a mano ([deleteMeal], [deleteMealItem]) sí lo quita de ahí.
   Future<void> clearMealsAndItems();
 }

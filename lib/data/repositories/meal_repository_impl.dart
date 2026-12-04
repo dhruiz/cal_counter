@@ -156,6 +156,19 @@ class MealRepositoryImpl implements MealRepository {
   @override
   Future<void> clearMealsAndItems() async {
     await db.transaction(() async {
+      // Lo comido no desaparece del inventario de casa: se guarda como
+      // movimiento (por alimento y día) antes de vaciar.
+      await db.customInsert(
+        'INSERT INTO movimientos_inventario '
+        '(alimento_id, fecha, creado, tipo, cantidad, unidad) '
+        "SELECT ic.alimento_id, co.fecha, ?, 'comida', -SUM(ic.cantidad), "
+        'a.unidad FROM items_comida ic '
+        'JOIN comidas co ON co.id = ic.comida_id '
+        'JOIN alimentos a ON a.id = ic.alimento_id '
+        'GROUP BY ic.alimento_id, co.fecha',
+        variables: [Variable.withString(nowIso())],
+        updates: {db.movimientosInventario},
+      );
       await db.delete(db.itemsComida).go();
       await db.delete(db.comidas).go();
     });

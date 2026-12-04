@@ -9,6 +9,7 @@ import '../../domain/entities/recipe.dart';
 import '../../domain/services/ingredient_text.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/app_bar_gradient.dart';
+import '../widgets/cooked_stock_sheet.dart';
 import '../widgets/cooking_pot_widgets.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/final_weight_dialog.dart';
@@ -19,8 +20,9 @@ import '../widgets/recipe_scale_widgets.dart';
 /// Modo cocina: la receta paso a paso con letra grande. La primera página
 /// reúne los ingredientes y, si falta algún dato nutricional, lo pide sin
 /// bloquear (es el momento ideal: el envase está en la mano para leer la
-/// etiqueta). Al terminar pide el peso final (descontando la olla) y marca
-/// la receta como preparada hoy. Con [factor] muestra las cantidades
+/// etiqueta). Al terminar pide el peso final (descontando la olla), marca
+/// la receta como preparada hoy y ofrece anotar en «En casa» lo gastado y el
+/// plato ([CookedStockSheet]). Con [factor] muestra las cantidades
 /// escaladas (las raciones se eligen al abrirlo con [open]).
 class CookModeView extends ConsumerStatefulWidget {
   final int recipeId;
@@ -93,11 +95,23 @@ class _CookModeViewState extends ConsumerState<CookModeView> {
     super.dispose();
   }
 
-  /// Al cerrar desde la última página: preparada hoy.
+  /// Al cerrar desde la última página: preparada hoy, y se ofrece anotar en
+  /// «En casa» lo gastado y el plato que queda.
   Future<void> _finish() async {
     await ref
         .read(recipeRepositoryProvider)
         .setLastPrepared(widget.recipeId, DateTime.now());
+    final analisis = ref
+        .read(recipeAnalysisProvider(widget.recipeId))
+        .valueOrNull;
+    if (analisis != null && mounted) {
+      await CookedStockSheet.show(
+        context,
+        ref,
+        analisis,
+        factor: widget.factor,
+      );
+    }
     if (mounted) Navigator.pop(context);
   }
 

@@ -4,7 +4,7 @@
 import 'package:drift/drift.dart';
 
 // Esquema de la base de datos (v1 en docs/PLAN_REDISENO_BD.md, sección 4;
-// v2 y v3 añaden las columnas marcadas).
+// v2 a v5 añaden las columnas marcadas y v6, las tablas del inventario).
 // Las claves foráneas se activan en cada apertura (`PRAGMA foreign_keys`).
 // Los días se guardan como TEXT 'YYYY-MM-DD'; las marcas de tiempo como
 // ISO 8601. El dinero, en céntimos (INTEGER).
@@ -301,4 +301,52 @@ class ItemsComida extends Table {
   RealColumn get azucares =>
       real().nullable().check(azucares.isBiggerOrEqualValue(0))();
   RealColumn get sal => real().nullable().check(sal.isBiggerOrEqualValue(0))();
+}
+
+/// Inventario de casa (v6): recuentos y lo que entra o sale sin pasar por las
+/// compras ni por el contador. Las compras y lo comido que aún no se ha
+/// vaciado se leen de sus tablas (nada se copia); al vaciar el día, lo comido
+/// se guarda aquí como `comida`.
+///
+/// [cantidad] va en [unidad] (g, ml o ud). En `recuento` y `saldo` es lo que
+/// había (absoluta, ≥ 0); en el resto lleva signo (+ entra, − sale).
+/// [previoDia] (solo `recuento`) es lo que ya había entrado y salido ese día
+/// al contar: el recuento vale `cantidad − previoDia` al empezar el día.
+@DataClassName('MovimientoInventarioRow')
+class MovimientosInventario extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get alimentoId =>
+      integer().references(Alimentos, #id, onDelete: KeyAction.cascade)();
+  TextColumn get fecha => text()();
+  TextColumn get creado => text()();
+  TextColumn get tipo => text().check(
+    tipo.isIn(['recuento', 'saldo', 'cocinado', 'receta', 'comida', 'gasto']),
+  )();
+  RealColumn get cantidad => real()();
+  TextColumn get unidad => text().check(unidad.isIn(['g', 'ml', 'ud']))();
+  RealColumn get previoDia => real().withDefault(const Constant(0))();
+  IntColumn get recetaId => integer().nullable().references(
+    Recetas,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  // Une los movimientos de una misma preparación (para deshacerla entera).
+  TextColumn get grupo => text().nullable()();
+}
+
+/// Ajustes del inventario por alimento (v6). Sin fila: se sigue y avisa
+/// cuando queda poco según lo que se suele comprar.
+@DataClassName('InventarioAlimentoRow')
+class InventarioAlimentos extends Table {
+  IntColumn get alimentoId =>
+      integer().references(Alimentos, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get seguir => boolean().withDefault(const Constant(true))();
+  // Avisar cuando quede esto o menos, en [unidadMinimo].
+  RealColumn get minimo =>
+      real().nullable().check(minimo.isBiggerOrEqualValue(0))();
+  TextColumn get unidadMinimo =>
+      text().nullable().check(unidadMinimo.isIn(['g', 'ml', 'ud']))();
+
+  @override
+  Set<Column> get primaryKey => {alimentoId};
 }

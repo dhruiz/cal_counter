@@ -7088,6 +7088,938 @@ class ItemsComidaCompanion extends UpdateCompanion<ItemComidaRow> {
   }
 }
 
+class $MovimientosInventarioTable extends MovimientosInventario
+    with TableInfo<$MovimientosInventarioTable, MovimientoInventarioRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MovimientosInventarioTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _alimentoIdMeta = const VerificationMeta(
+    'alimentoId',
+  );
+  @override
+  late final GeneratedColumn<int> alimentoId = GeneratedColumn<int>(
+    'alimento_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES alimentos (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<String> fecha = GeneratedColumn<String>(
+    'fecha',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoMeta = const VerificationMeta('creado');
+  @override
+  late final GeneratedColumn<String> creado = GeneratedColumn<String>(
+    'creado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    check: () => tipo.isIn([
+      'recuento',
+      'saldo',
+      'cocinado',
+      'receta',
+      'comida',
+      'gasto',
+    ]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cantidadMeta = const VerificationMeta(
+    'cantidad',
+  );
+  @override
+  late final GeneratedColumn<double> cantidad = GeneratedColumn<double>(
+    'cantidad',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unidadMeta = const VerificationMeta('unidad');
+  @override
+  late final GeneratedColumn<String> unidad = GeneratedColumn<String>(
+    'unidad',
+    aliasedName,
+    false,
+    check: () => unidad.isIn(['g', 'ml', 'ud']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previoDiaMeta = const VerificationMeta(
+    'previoDia',
+  );
+  @override
+  late final GeneratedColumn<double> previoDia = GeneratedColumn<double>(
+    'previo_dia',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _recetaIdMeta = const VerificationMeta(
+    'recetaId',
+  );
+  @override
+  late final GeneratedColumn<int> recetaId = GeneratedColumn<int>(
+    'receta_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES recetas (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _grupoMeta = const VerificationMeta('grupo');
+  @override
+  late final GeneratedColumn<String> grupo = GeneratedColumn<String>(
+    'grupo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    alimentoId,
+    fecha,
+    creado,
+    tipo,
+    cantidad,
+    unidad,
+    previoDia,
+    recetaId,
+    grupo,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'movimientos_inventario';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MovimientoInventarioRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('alimento_id')) {
+      context.handle(
+        _alimentoIdMeta,
+        alimentoId.isAcceptableOrUnknown(data['alimento_id']!, _alimentoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alimentoIdMeta);
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaMeta);
+    }
+    if (data.containsKey('creado')) {
+      context.handle(
+        _creadoMeta,
+        creado.isAcceptableOrUnknown(data['creado']!, _creadoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoMeta);
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('cantidad')) {
+      context.handle(
+        _cantidadMeta,
+        cantidad.isAcceptableOrUnknown(data['cantidad']!, _cantidadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cantidadMeta);
+    }
+    if (data.containsKey('unidad')) {
+      context.handle(
+        _unidadMeta,
+        unidad.isAcceptableOrUnknown(data['unidad']!, _unidadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unidadMeta);
+    }
+    if (data.containsKey('previo_dia')) {
+      context.handle(
+        _previoDiaMeta,
+        previoDia.isAcceptableOrUnknown(data['previo_dia']!, _previoDiaMeta),
+      );
+    }
+    if (data.containsKey('receta_id')) {
+      context.handle(
+        _recetaIdMeta,
+        recetaId.isAcceptableOrUnknown(data['receta_id']!, _recetaIdMeta),
+      );
+    }
+    if (data.containsKey('grupo')) {
+      context.handle(
+        _grupoMeta,
+        grupo.isAcceptableOrUnknown(data['grupo']!, _grupoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MovimientoInventarioRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MovimientoInventarioRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      alimentoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}alimento_id'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fecha'],
+      )!,
+      creado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}creado'],
+      )!,
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      cantidad: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cantidad'],
+      )!,
+      unidad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unidad'],
+      )!,
+      previoDia: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}previo_dia'],
+      )!,
+      recetaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}receta_id'],
+      ),
+      grupo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grupo'],
+      ),
+    );
+  }
+
+  @override
+  $MovimientosInventarioTable createAlias(String alias) {
+    return $MovimientosInventarioTable(attachedDatabase, alias);
+  }
+}
+
+class MovimientoInventarioRow extends DataClass
+    implements Insertable<MovimientoInventarioRow> {
+  final int id;
+  final int alimentoId;
+  final String fecha;
+  final String creado;
+  final String tipo;
+  final double cantidad;
+  final String unidad;
+  final double previoDia;
+  final int? recetaId;
+  final String? grupo;
+  const MovimientoInventarioRow({
+    required this.id,
+    required this.alimentoId,
+    required this.fecha,
+    required this.creado,
+    required this.tipo,
+    required this.cantidad,
+    required this.unidad,
+    required this.previoDia,
+    this.recetaId,
+    this.grupo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['alimento_id'] = Variable<int>(alimentoId);
+    map['fecha'] = Variable<String>(fecha);
+    map['creado'] = Variable<String>(creado);
+    map['tipo'] = Variable<String>(tipo);
+    map['cantidad'] = Variable<double>(cantidad);
+    map['unidad'] = Variable<String>(unidad);
+    map['previo_dia'] = Variable<double>(previoDia);
+    if (!nullToAbsent || recetaId != null) {
+      map['receta_id'] = Variable<int>(recetaId);
+    }
+    if (!nullToAbsent || grupo != null) {
+      map['grupo'] = Variable<String>(grupo);
+    }
+    return map;
+  }
+
+  MovimientosInventarioCompanion toCompanion(bool nullToAbsent) {
+    return MovimientosInventarioCompanion(
+      id: Value(id),
+      alimentoId: Value(alimentoId),
+      fecha: Value(fecha),
+      creado: Value(creado),
+      tipo: Value(tipo),
+      cantidad: Value(cantidad),
+      unidad: Value(unidad),
+      previoDia: Value(previoDia),
+      recetaId: recetaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recetaId),
+      grupo: grupo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grupo),
+    );
+  }
+
+  factory MovimientoInventarioRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MovimientoInventarioRow(
+      id: serializer.fromJson<int>(json['id']),
+      alimentoId: serializer.fromJson<int>(json['alimentoId']),
+      fecha: serializer.fromJson<String>(json['fecha']),
+      creado: serializer.fromJson<String>(json['creado']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      cantidad: serializer.fromJson<double>(json['cantidad']),
+      unidad: serializer.fromJson<String>(json['unidad']),
+      previoDia: serializer.fromJson<double>(json['previoDia']),
+      recetaId: serializer.fromJson<int?>(json['recetaId']),
+      grupo: serializer.fromJson<String?>(json['grupo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'alimentoId': serializer.toJson<int>(alimentoId),
+      'fecha': serializer.toJson<String>(fecha),
+      'creado': serializer.toJson<String>(creado),
+      'tipo': serializer.toJson<String>(tipo),
+      'cantidad': serializer.toJson<double>(cantidad),
+      'unidad': serializer.toJson<String>(unidad),
+      'previoDia': serializer.toJson<double>(previoDia),
+      'recetaId': serializer.toJson<int?>(recetaId),
+      'grupo': serializer.toJson<String?>(grupo),
+    };
+  }
+
+  MovimientoInventarioRow copyWith({
+    int? id,
+    int? alimentoId,
+    String? fecha,
+    String? creado,
+    String? tipo,
+    double? cantidad,
+    String? unidad,
+    double? previoDia,
+    Value<int?> recetaId = const Value.absent(),
+    Value<String?> grupo = const Value.absent(),
+  }) => MovimientoInventarioRow(
+    id: id ?? this.id,
+    alimentoId: alimentoId ?? this.alimentoId,
+    fecha: fecha ?? this.fecha,
+    creado: creado ?? this.creado,
+    tipo: tipo ?? this.tipo,
+    cantidad: cantidad ?? this.cantidad,
+    unidad: unidad ?? this.unidad,
+    previoDia: previoDia ?? this.previoDia,
+    recetaId: recetaId.present ? recetaId.value : this.recetaId,
+    grupo: grupo.present ? grupo.value : this.grupo,
+  );
+  MovimientoInventarioRow copyWithCompanion(
+    MovimientosInventarioCompanion data,
+  ) {
+    return MovimientoInventarioRow(
+      id: data.id.present ? data.id.value : this.id,
+      alimentoId: data.alimentoId.present
+          ? data.alimentoId.value
+          : this.alimentoId,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      creado: data.creado.present ? data.creado.value : this.creado,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      cantidad: data.cantidad.present ? data.cantidad.value : this.cantidad,
+      unidad: data.unidad.present ? data.unidad.value : this.unidad,
+      previoDia: data.previoDia.present ? data.previoDia.value : this.previoDia,
+      recetaId: data.recetaId.present ? data.recetaId.value : this.recetaId,
+      grupo: data.grupo.present ? data.grupo.value : this.grupo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MovimientoInventarioRow(')
+          ..write('id: $id, ')
+          ..write('alimentoId: $alimentoId, ')
+          ..write('fecha: $fecha, ')
+          ..write('creado: $creado, ')
+          ..write('tipo: $tipo, ')
+          ..write('cantidad: $cantidad, ')
+          ..write('unidad: $unidad, ')
+          ..write('previoDia: $previoDia, ')
+          ..write('recetaId: $recetaId, ')
+          ..write('grupo: $grupo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    alimentoId,
+    fecha,
+    creado,
+    tipo,
+    cantidad,
+    unidad,
+    previoDia,
+    recetaId,
+    grupo,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MovimientoInventarioRow &&
+          other.id == this.id &&
+          other.alimentoId == this.alimentoId &&
+          other.fecha == this.fecha &&
+          other.creado == this.creado &&
+          other.tipo == this.tipo &&
+          other.cantidad == this.cantidad &&
+          other.unidad == this.unidad &&
+          other.previoDia == this.previoDia &&
+          other.recetaId == this.recetaId &&
+          other.grupo == this.grupo);
+}
+
+class MovimientosInventarioCompanion
+    extends UpdateCompanion<MovimientoInventarioRow> {
+  final Value<int> id;
+  final Value<int> alimentoId;
+  final Value<String> fecha;
+  final Value<String> creado;
+  final Value<String> tipo;
+  final Value<double> cantidad;
+  final Value<String> unidad;
+  final Value<double> previoDia;
+  final Value<int?> recetaId;
+  final Value<String?> grupo;
+  const MovimientosInventarioCompanion({
+    this.id = const Value.absent(),
+    this.alimentoId = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.creado = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.cantidad = const Value.absent(),
+    this.unidad = const Value.absent(),
+    this.previoDia = const Value.absent(),
+    this.recetaId = const Value.absent(),
+    this.grupo = const Value.absent(),
+  });
+  MovimientosInventarioCompanion.insert({
+    this.id = const Value.absent(),
+    required int alimentoId,
+    required String fecha,
+    required String creado,
+    required String tipo,
+    required double cantidad,
+    required String unidad,
+    this.previoDia = const Value.absent(),
+    this.recetaId = const Value.absent(),
+    this.grupo = const Value.absent(),
+  }) : alimentoId = Value(alimentoId),
+       fecha = Value(fecha),
+       creado = Value(creado),
+       tipo = Value(tipo),
+       cantidad = Value(cantidad),
+       unidad = Value(unidad);
+  static Insertable<MovimientoInventarioRow> custom({
+    Expression<int>? id,
+    Expression<int>? alimentoId,
+    Expression<String>? fecha,
+    Expression<String>? creado,
+    Expression<String>? tipo,
+    Expression<double>? cantidad,
+    Expression<String>? unidad,
+    Expression<double>? previoDia,
+    Expression<int>? recetaId,
+    Expression<String>? grupo,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (alimentoId != null) 'alimento_id': alimentoId,
+      if (fecha != null) 'fecha': fecha,
+      if (creado != null) 'creado': creado,
+      if (tipo != null) 'tipo': tipo,
+      if (cantidad != null) 'cantidad': cantidad,
+      if (unidad != null) 'unidad': unidad,
+      if (previoDia != null) 'previo_dia': previoDia,
+      if (recetaId != null) 'receta_id': recetaId,
+      if (grupo != null) 'grupo': grupo,
+    });
+  }
+
+  MovimientosInventarioCompanion copyWith({
+    Value<int>? id,
+    Value<int>? alimentoId,
+    Value<String>? fecha,
+    Value<String>? creado,
+    Value<String>? tipo,
+    Value<double>? cantidad,
+    Value<String>? unidad,
+    Value<double>? previoDia,
+    Value<int?>? recetaId,
+    Value<String?>? grupo,
+  }) {
+    return MovimientosInventarioCompanion(
+      id: id ?? this.id,
+      alimentoId: alimentoId ?? this.alimentoId,
+      fecha: fecha ?? this.fecha,
+      creado: creado ?? this.creado,
+      tipo: tipo ?? this.tipo,
+      cantidad: cantidad ?? this.cantidad,
+      unidad: unidad ?? this.unidad,
+      previoDia: previoDia ?? this.previoDia,
+      recetaId: recetaId ?? this.recetaId,
+      grupo: grupo ?? this.grupo,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (alimentoId.present) {
+      map['alimento_id'] = Variable<int>(alimentoId.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<String>(fecha.value);
+    }
+    if (creado.present) {
+      map['creado'] = Variable<String>(creado.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (cantidad.present) {
+      map['cantidad'] = Variable<double>(cantidad.value);
+    }
+    if (unidad.present) {
+      map['unidad'] = Variable<String>(unidad.value);
+    }
+    if (previoDia.present) {
+      map['previo_dia'] = Variable<double>(previoDia.value);
+    }
+    if (recetaId.present) {
+      map['receta_id'] = Variable<int>(recetaId.value);
+    }
+    if (grupo.present) {
+      map['grupo'] = Variable<String>(grupo.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MovimientosInventarioCompanion(')
+          ..write('id: $id, ')
+          ..write('alimentoId: $alimentoId, ')
+          ..write('fecha: $fecha, ')
+          ..write('creado: $creado, ')
+          ..write('tipo: $tipo, ')
+          ..write('cantidad: $cantidad, ')
+          ..write('unidad: $unidad, ')
+          ..write('previoDia: $previoDia, ')
+          ..write('recetaId: $recetaId, ')
+          ..write('grupo: $grupo')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InventarioAlimentosTable extends InventarioAlimentos
+    with TableInfo<$InventarioAlimentosTable, InventarioAlimentoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventarioAlimentosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _alimentoIdMeta = const VerificationMeta(
+    'alimentoId',
+  );
+  @override
+  late final GeneratedColumn<int> alimentoId = GeneratedColumn<int>(
+    'alimento_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES alimentos (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _seguirMeta = const VerificationMeta('seguir');
+  @override
+  late final GeneratedColumn<bool> seguir = GeneratedColumn<bool>(
+    'seguir',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("seguir" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _minimoMeta = const VerificationMeta('minimo');
+  @override
+  late final GeneratedColumn<double> minimo = GeneratedColumn<double>(
+    'minimo',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(minimo).isBiggerOrEqualValue(0),
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unidadMinimoMeta = const VerificationMeta(
+    'unidadMinimo',
+  );
+  @override
+  late final GeneratedColumn<String> unidadMinimo = GeneratedColumn<String>(
+    'unidad_minimo',
+    aliasedName,
+    true,
+    check: () => unidadMinimo.isIn(['g', 'ml', 'ud']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    alimentoId,
+    seguir,
+    minimo,
+    unidadMinimo,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventario_alimentos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventarioAlimentoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('alimento_id')) {
+      context.handle(
+        _alimentoIdMeta,
+        alimentoId.isAcceptableOrUnknown(data['alimento_id']!, _alimentoIdMeta),
+      );
+    }
+    if (data.containsKey('seguir')) {
+      context.handle(
+        _seguirMeta,
+        seguir.isAcceptableOrUnknown(data['seguir']!, _seguirMeta),
+      );
+    }
+    if (data.containsKey('minimo')) {
+      context.handle(
+        _minimoMeta,
+        minimo.isAcceptableOrUnknown(data['minimo']!, _minimoMeta),
+      );
+    }
+    if (data.containsKey('unidad_minimo')) {
+      context.handle(
+        _unidadMinimoMeta,
+        unidadMinimo.isAcceptableOrUnknown(
+          data['unidad_minimo']!,
+          _unidadMinimoMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {alimentoId};
+  @override
+  InventarioAlimentoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventarioAlimentoRow(
+      alimentoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}alimento_id'],
+      )!,
+      seguir: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}seguir'],
+      )!,
+      minimo: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}minimo'],
+      ),
+      unidadMinimo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unidad_minimo'],
+      ),
+    );
+  }
+
+  @override
+  $InventarioAlimentosTable createAlias(String alias) {
+    return $InventarioAlimentosTable(attachedDatabase, alias);
+  }
+}
+
+class InventarioAlimentoRow extends DataClass
+    implements Insertable<InventarioAlimentoRow> {
+  final int alimentoId;
+  final bool seguir;
+  final double? minimo;
+  final String? unidadMinimo;
+  const InventarioAlimentoRow({
+    required this.alimentoId,
+    required this.seguir,
+    this.minimo,
+    this.unidadMinimo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['alimento_id'] = Variable<int>(alimentoId);
+    map['seguir'] = Variable<bool>(seguir);
+    if (!nullToAbsent || minimo != null) {
+      map['minimo'] = Variable<double>(minimo);
+    }
+    if (!nullToAbsent || unidadMinimo != null) {
+      map['unidad_minimo'] = Variable<String>(unidadMinimo);
+    }
+    return map;
+  }
+
+  InventarioAlimentosCompanion toCompanion(bool nullToAbsent) {
+    return InventarioAlimentosCompanion(
+      alimentoId: Value(alimentoId),
+      seguir: Value(seguir),
+      minimo: minimo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minimo),
+      unidadMinimo: unidadMinimo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unidadMinimo),
+    );
+  }
+
+  factory InventarioAlimentoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventarioAlimentoRow(
+      alimentoId: serializer.fromJson<int>(json['alimentoId']),
+      seguir: serializer.fromJson<bool>(json['seguir']),
+      minimo: serializer.fromJson<double?>(json['minimo']),
+      unidadMinimo: serializer.fromJson<String?>(json['unidadMinimo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'alimentoId': serializer.toJson<int>(alimentoId),
+      'seguir': serializer.toJson<bool>(seguir),
+      'minimo': serializer.toJson<double?>(minimo),
+      'unidadMinimo': serializer.toJson<String?>(unidadMinimo),
+    };
+  }
+
+  InventarioAlimentoRow copyWith({
+    int? alimentoId,
+    bool? seguir,
+    Value<double?> minimo = const Value.absent(),
+    Value<String?> unidadMinimo = const Value.absent(),
+  }) => InventarioAlimentoRow(
+    alimentoId: alimentoId ?? this.alimentoId,
+    seguir: seguir ?? this.seguir,
+    minimo: minimo.present ? minimo.value : this.minimo,
+    unidadMinimo: unidadMinimo.present ? unidadMinimo.value : this.unidadMinimo,
+  );
+  InventarioAlimentoRow copyWithCompanion(InventarioAlimentosCompanion data) {
+    return InventarioAlimentoRow(
+      alimentoId: data.alimentoId.present
+          ? data.alimentoId.value
+          : this.alimentoId,
+      seguir: data.seguir.present ? data.seguir.value : this.seguir,
+      minimo: data.minimo.present ? data.minimo.value : this.minimo,
+      unidadMinimo: data.unidadMinimo.present
+          ? data.unidadMinimo.value
+          : this.unidadMinimo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventarioAlimentoRow(')
+          ..write('alimentoId: $alimentoId, ')
+          ..write('seguir: $seguir, ')
+          ..write('minimo: $minimo, ')
+          ..write('unidadMinimo: $unidadMinimo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(alimentoId, seguir, minimo, unidadMinimo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventarioAlimentoRow &&
+          other.alimentoId == this.alimentoId &&
+          other.seguir == this.seguir &&
+          other.minimo == this.minimo &&
+          other.unidadMinimo == this.unidadMinimo);
+}
+
+class InventarioAlimentosCompanion
+    extends UpdateCompanion<InventarioAlimentoRow> {
+  final Value<int> alimentoId;
+  final Value<bool> seguir;
+  final Value<double?> minimo;
+  final Value<String?> unidadMinimo;
+  const InventarioAlimentosCompanion({
+    this.alimentoId = const Value.absent(),
+    this.seguir = const Value.absent(),
+    this.minimo = const Value.absent(),
+    this.unidadMinimo = const Value.absent(),
+  });
+  InventarioAlimentosCompanion.insert({
+    this.alimentoId = const Value.absent(),
+    this.seguir = const Value.absent(),
+    this.minimo = const Value.absent(),
+    this.unidadMinimo = const Value.absent(),
+  });
+  static Insertable<InventarioAlimentoRow> custom({
+    Expression<int>? alimentoId,
+    Expression<bool>? seguir,
+    Expression<double>? minimo,
+    Expression<String>? unidadMinimo,
+  }) {
+    return RawValuesInsertable({
+      if (alimentoId != null) 'alimento_id': alimentoId,
+      if (seguir != null) 'seguir': seguir,
+      if (minimo != null) 'minimo': minimo,
+      if (unidadMinimo != null) 'unidad_minimo': unidadMinimo,
+    });
+  }
+
+  InventarioAlimentosCompanion copyWith({
+    Value<int>? alimentoId,
+    Value<bool>? seguir,
+    Value<double?>? minimo,
+    Value<String?>? unidadMinimo,
+  }) {
+    return InventarioAlimentosCompanion(
+      alimentoId: alimentoId ?? this.alimentoId,
+      seguir: seguir ?? this.seguir,
+      minimo: minimo ?? this.minimo,
+      unidadMinimo: unidadMinimo ?? this.unidadMinimo,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (alimentoId.present) {
+      map['alimento_id'] = Variable<int>(alimentoId.value);
+    }
+    if (seguir.present) {
+      map['seguir'] = Variable<bool>(seguir.value);
+    }
+    if (minimo.present) {
+      map['minimo'] = Variable<double>(minimo.value);
+    }
+    if (unidadMinimo.present) {
+      map['unidad_minimo'] = Variable<String>(unidadMinimo.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventarioAlimentosCompanion(')
+          ..write('alimentoId: $alimentoId, ')
+          ..write('seguir: $seguir, ')
+          ..write('minimo: $minimo, ')
+          ..write('unidadMinimo: $unidadMinimo')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7108,6 +8040,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $IngredientesRecetaTable(this);
   late final $ComidasTable comidas = $ComidasTable(this);
   late final $ItemsComidaTable itemsComida = $ItemsComidaTable(this);
+  late final $MovimientosInventarioTable movimientosInventario =
+      $MovimientosInventarioTable(this);
+  late final $InventarioAlimentosTable inventarioAlimentos =
+      $InventarioAlimentosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7127,6 +8063,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ingredientesReceta,
     comidas,
     itemsComida,
+    movimientosInventario,
+    inventarioAlimentos,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7234,6 +8172,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('items_comida', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'alimentos',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('movimientos_inventario', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'recetas',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('movimientos_inventario', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'alimentos',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('inventario_alimentos', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -7774,6 +8733,55 @@ final class $$AlimentosTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $MovimientosInventarioTable,
+    List<MovimientoInventarioRow>
+  >
+  _movimientosInventarioRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.movimientosInventario,
+        aliasName: 'alimentos__id__movimientos_inventario__alimento_id',
+      );
+
+  $$MovimientosInventarioTableProcessedTableManager
+  get movimientosInventarioRefs {
+    final manager = $$MovimientosInventarioTableTableManager(
+      $_db,
+      $_db.movimientosInventario,
+    ).filter((f) => f.alimentoId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _movimientosInventarioRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $InventarioAlimentosTable,
+    List<InventarioAlimentoRow>
+  >
+  _inventarioAlimentosRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.inventarioAlimentos,
+        aliasName: 'alimentos__id__inventario_alimentos__alimento_id',
+      );
+
+  $$InventarioAlimentosTableProcessedTableManager get inventarioAlimentosRefs {
+    final manager = $$InventarioAlimentosTableTableManager(
+      $_db,
+      $_db.inventarioAlimentos,
+    ).filter((f) => f.alimentoId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _inventarioAlimentosRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AlimentosTableFilterComposer
@@ -8064,6 +9072,57 @@ class $$AlimentosTableFilterComposer
           }) => $$ItemsComidaTableFilterComposer(
             $db: $db,
             $table: $db.itemsComida,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> movimientosInventarioRefs(
+    Expression<bool> Function($$MovimientosInventarioTableFilterComposer f) f,
+  ) {
+    final $$MovimientosInventarioTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.movimientosInventario,
+          getReferencedColumn: (t) => t.alimentoId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MovimientosInventarioTableFilterComposer(
+                $db: $db,
+                $table: $db.movimientosInventario,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> inventarioAlimentosRefs(
+    Expression<bool> Function($$InventarioAlimentosTableFilterComposer f) f,
+  ) {
+    final $$InventarioAlimentosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.inventarioAlimentos,
+      getReferencedColumn: (t) => t.alimentoId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InventarioAlimentosTableFilterComposer(
+            $db: $db,
+            $table: $db.inventarioAlimentos,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8485,6 +9544,58 @@ class $$AlimentosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> movimientosInventarioRefs<T extends Object>(
+    Expression<T> Function($$MovimientosInventarioTableAnnotationComposer a) f,
+  ) {
+    final $$MovimientosInventarioTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.movimientosInventario,
+          getReferencedColumn: (t) => t.alimentoId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MovimientosInventarioTableAnnotationComposer(
+                $db: $db,
+                $table: $db.movimientosInventario,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> inventarioAlimentosRefs<T extends Object>(
+    Expression<T> Function($$InventarioAlimentosTableAnnotationComposer a) f,
+  ) {
+    final $$InventarioAlimentosTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.inventarioAlimentos,
+          getReferencedColumn: (t) => t.alimentoId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InventarioAlimentosTableAnnotationComposer(
+                $db: $db,
+                $table: $db.inventarioAlimentos,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$AlimentosTableTableManager
@@ -8508,6 +9619,8 @@ class $$AlimentosTableTableManager
             bool recetasRefs,
             bool ingredientesRecetaRefs,
             bool itemsComidaRefs,
+            bool movimientosInventarioRefs,
+            bool inventarioAlimentosRefs,
           })
         > {
   $$AlimentosTableTableManager(_$AppDatabase db, $AlimentosTable table)
@@ -8642,6 +9755,8 @@ class $$AlimentosTableTableManager
                 recetasRefs = false,
                 ingredientesRecetaRefs = false,
                 itemsComidaRefs = false,
+                movimientosInventarioRefs = false,
+                inventarioAlimentosRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8652,6 +9767,8 @@ class $$AlimentosTableTableManager
                     if (recetasRefs) db.recetas,
                     if (ingredientesRecetaRefs) db.ingredientesReceta,
                     if (itemsComidaRefs) db.itemsComida,
+                    if (movimientosInventarioRefs) db.movimientosInventario,
+                    if (inventarioAlimentosRefs) db.inventarioAlimentos,
                   ],
                   addJoins:
                       <
@@ -8807,6 +9924,46 @@ class $$AlimentosTableTableManager
                           referencedColumn: 'alimento_id',
                           typedResults: items,
                         ),
+                      if (movimientosInventarioRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AlimentoRow,
+                          $AlimentosTable,
+                          MovimientoInventarioRow,
+                          $MovimientosInventarioTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AlimentosTableReferences
+                              ._movimientosInventarioRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AlimentosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).movimientosInventarioRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'alimento_id',
+                          typedResults: items,
+                        ),
+                      if (inventarioAlimentosRefs)
+                        await $_getPrefetchedDataByColumns<
+                          AlimentoRow,
+                          $AlimentosTable,
+                          InventarioAlimentoRow,
+                          $InventarioAlimentosTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AlimentosTableReferences
+                              ._inventarioAlimentosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AlimentosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).inventarioAlimentosRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'alimento_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8835,6 +9992,8 @@ typedef $$AlimentosTableProcessedTableManager =
         bool recetasRefs,
         bool ingredientesRecetaRefs,
         bool itemsComidaRefs,
+        bool movimientosInventarioRefs,
+        bool inventarioAlimentosRefs,
       })
     >;
 typedef $$PorcionesTableCreateCompanionBuilder =
@@ -12440,6 +13599,31 @@ final class $$RecetasTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $MovimientosInventarioTable,
+    List<MovimientoInventarioRow>
+  >
+  _movimientosInventarioRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.movimientosInventario,
+        aliasName: 'recetas__id__movimientos_inventario__receta_id',
+      );
+
+  $$MovimientosInventarioTableProcessedTableManager
+  get movimientosInventarioRefs {
+    final manager = $$MovimientosInventarioTableTableManager(
+      $_db,
+      $_db.movimientosInventario,
+    ).filter((f) => f.recetaId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _movimientosInventarioRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RecetasTableFilterComposer
@@ -12561,6 +13745,32 @@ class $$RecetasTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> movimientosInventarioRefs(
+    Expression<bool> Function($$MovimientosInventarioTableFilterComposer f) f,
+  ) {
+    final $$MovimientosInventarioTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.movimientosInventario,
+          getReferencedColumn: (t) => t.recetaId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MovimientosInventarioTableFilterComposer(
+                $db: $db,
+                $table: $db.movimientosInventario,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -12767,6 +13977,32 @@ class $$RecetasTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> movimientosInventarioRefs<T extends Object>(
+    Expression<T> Function($$MovimientosInventarioTableAnnotationComposer a) f,
+  ) {
+    final $$MovimientosInventarioTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.movimientosInventario,
+          getReferencedColumn: (t) => t.recetaId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MovimientosInventarioTableAnnotationComposer(
+                $db: $db,
+                $table: $db.movimientosInventario,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$RecetasTableTableManager
@@ -12782,7 +14018,11 @@ class $$RecetasTableTableManager
           $$RecetasTableUpdateCompanionBuilder,
           (RecetaRow, $$RecetasTableReferences),
           RecetaRow,
-          PrefetchHooks Function({bool alimentoId, bool ingredientesRecetaRefs})
+          PrefetchHooks Function({
+            bool alimentoId,
+            bool ingredientesRecetaRefs,
+            bool movimientosInventarioRefs,
+          })
         > {
   $$RecetasTableTableManager(_$AppDatabase db, $RecetasTable table)
     : super(
@@ -12868,11 +14108,16 @@ class $$RecetasTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({alimentoId = false, ingredientesRecetaRefs = false}) {
+              ({
+                alimentoId = false,
+                ingredientesRecetaRefs = false,
+                movimientosInventarioRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (ingredientesRecetaRefs) db.ingredientesReceta,
+                    if (movimientosInventarioRefs) db.movimientosInventario,
                   ],
                   addJoins:
                       <
@@ -12928,6 +14173,26 @@ class $$RecetasTableTableManager
                           referencedColumn: 'receta_id',
                           typedResults: items,
                         ),
+                      if (movimientosInventarioRefs)
+                        await $_getPrefetchedDataByColumns<
+                          RecetaRow,
+                          $RecetasTable,
+                          MovimientoInventarioRow,
+                          $MovimientosInventarioTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RecetasTableReferences
+                              ._movimientosInventarioRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RecetasTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).movimientosInventarioRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'receta_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -12948,7 +14213,11 @@ typedef $$RecetasTableProcessedTableManager =
       $$RecetasTableUpdateCompanionBuilder,
       (RecetaRow, $$RecetasTableReferences),
       RecetaRow,
-      PrefetchHooks Function({bool alimentoId, bool ingredientesRecetaRefs})
+      PrefetchHooks Function({
+        bool alimentoId,
+        bool ingredientesRecetaRefs,
+        bool movimientosInventarioRefs,
+      })
     >;
 typedef $$IngredientesRecetaTableCreateCompanionBuilder =
     IngredientesRecetaCompanion Function({
@@ -14246,6 +15515,840 @@ typedef $$ItemsComidaTableProcessedTableManager =
       ItemComidaRow,
       PrefetchHooks Function({bool comidaId, bool alimentoId})
     >;
+typedef $$MovimientosInventarioTableCreateCompanionBuilder =
+    MovimientosInventarioCompanion Function({
+      Value<int> id,
+      required int alimentoId,
+      required String fecha,
+      required String creado,
+      required String tipo,
+      required double cantidad,
+      required String unidad,
+      Value<double> previoDia,
+      Value<int?> recetaId,
+      Value<String?> grupo,
+    });
+typedef $$MovimientosInventarioTableUpdateCompanionBuilder =
+    MovimientosInventarioCompanion Function({
+      Value<int> id,
+      Value<int> alimentoId,
+      Value<String> fecha,
+      Value<String> creado,
+      Value<String> tipo,
+      Value<double> cantidad,
+      Value<String> unidad,
+      Value<double> previoDia,
+      Value<int?> recetaId,
+      Value<String?> grupo,
+    });
+
+final class $$MovimientosInventarioTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $MovimientosInventarioTable,
+          MovimientoInventarioRow
+        > {
+  $$MovimientosInventarioTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AlimentosTable _alimentoIdTable(_$AppDatabase db) => db.alimentos
+      .createAlias('movimientos_inventario__alimento_id__alimentos__id');
+
+  $$AlimentosTableProcessedTableManager get alimentoId {
+    final $_column = $_itemColumn<int>('alimento_id')!;
+
+    final manager = $$AlimentosTableTableManager(
+      $_db,
+      $_db.alimentos,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_alimentoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RecetasTable _recetaIdTable(_$AppDatabase db) =>
+      db.recetas.createAlias('movimientos_inventario__receta_id__recetas__id');
+
+  $$RecetasTableProcessedTableManager? get recetaId {
+    final $_column = $_itemColumn<int>('receta_id');
+    if ($_column == null) return null;
+    final manager = $$RecetasTableTableManager(
+      $_db,
+      $_db.recetas,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_recetaIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MovimientosInventarioTableFilterComposer
+    extends Composer<_$AppDatabase, $MovimientosInventarioTable> {
+  $$MovimientosInventarioTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cantidad => $composableBuilder(
+    column: $table.cantidad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unidad => $composableBuilder(
+    column: $table.unidad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get previoDia => $composableBuilder(
+    column: $table.previoDia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grupo => $composableBuilder(
+    column: $table.grupo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AlimentosTableFilterComposer get alimentoId {
+    final $$AlimentosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.alimentoId,
+      referencedTable: $db.alimentos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlimentosTableFilterComposer(
+            $db: $db,
+            $table: $db.alimentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecetasTableFilterComposer get recetaId {
+    final $$RecetasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.recetaId,
+      referencedTable: $db.recetas,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecetasTableFilterComposer(
+            $db: $db,
+            $table: $db.recetas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MovimientosInventarioTableOrderingComposer
+    extends Composer<_$AppDatabase, $MovimientosInventarioTable> {
+  $$MovimientosInventarioTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cantidad => $composableBuilder(
+    column: $table.cantidad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unidad => $composableBuilder(
+    column: $table.unidad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get previoDia => $composableBuilder(
+    column: $table.previoDia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grupo => $composableBuilder(
+    column: $table.grupo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AlimentosTableOrderingComposer get alimentoId {
+    final $$AlimentosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.alimentoId,
+      referencedTable: $db.alimentos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlimentosTableOrderingComposer(
+            $db: $db,
+            $table: $db.alimentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecetasTableOrderingComposer get recetaId {
+    final $$RecetasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.recetaId,
+      referencedTable: $db.recetas,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecetasTableOrderingComposer(
+            $db: $db,
+            $table: $db.recetas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MovimientosInventarioTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MovimientosInventarioTable> {
+  $$MovimientosInventarioTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<String> get creado =>
+      $composableBuilder(column: $table.creado, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<double> get cantidad =>
+      $composableBuilder(column: $table.cantidad, builder: (column) => column);
+
+  GeneratedColumn<String> get unidad =>
+      $composableBuilder(column: $table.unidad, builder: (column) => column);
+
+  GeneratedColumn<double> get previoDia =>
+      $composableBuilder(column: $table.previoDia, builder: (column) => column);
+
+  GeneratedColumn<String> get grupo =>
+      $composableBuilder(column: $table.grupo, builder: (column) => column);
+
+  $$AlimentosTableAnnotationComposer get alimentoId {
+    final $$AlimentosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.alimentoId,
+      referencedTable: $db.alimentos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlimentosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.alimentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecetasTableAnnotationComposer get recetaId {
+    final $$RecetasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.recetaId,
+      referencedTable: $db.recetas,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecetasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recetas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MovimientosInventarioTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MovimientosInventarioTable,
+          MovimientoInventarioRow,
+          $$MovimientosInventarioTableFilterComposer,
+          $$MovimientosInventarioTableOrderingComposer,
+          $$MovimientosInventarioTableAnnotationComposer,
+          $$MovimientosInventarioTableCreateCompanionBuilder,
+          $$MovimientosInventarioTableUpdateCompanionBuilder,
+          (MovimientoInventarioRow, $$MovimientosInventarioTableReferences),
+          MovimientoInventarioRow,
+          PrefetchHooks Function({bool alimentoId, bool recetaId})
+        > {
+  $$MovimientosInventarioTableTableManager(
+    _$AppDatabase db,
+    $MovimientosInventarioTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MovimientosInventarioTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$MovimientosInventarioTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MovimientosInventarioTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> alimentoId = const Value.absent(),
+                Value<String> fecha = const Value.absent(),
+                Value<String> creado = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<double> cantidad = const Value.absent(),
+                Value<String> unidad = const Value.absent(),
+                Value<double> previoDia = const Value.absent(),
+                Value<int?> recetaId = const Value.absent(),
+                Value<String?> grupo = const Value.absent(),
+              }) => MovimientosInventarioCompanion(
+                id: id,
+                alimentoId: alimentoId,
+                fecha: fecha,
+                creado: creado,
+                tipo: tipo,
+                cantidad: cantidad,
+                unidad: unidad,
+                previoDia: previoDia,
+                recetaId: recetaId,
+                grupo: grupo,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int alimentoId,
+                required String fecha,
+                required String creado,
+                required String tipo,
+                required double cantidad,
+                required String unidad,
+                Value<double> previoDia = const Value.absent(),
+                Value<int?> recetaId = const Value.absent(),
+                Value<String?> grupo = const Value.absent(),
+              }) => MovimientosInventarioCompanion.insert(
+                id: id,
+                alimentoId: alimentoId,
+                fecha: fecha,
+                creado: creado,
+                tipo: tipo,
+                cantidad: cantidad,
+                unidad: unidad,
+                previoDia: previoDia,
+                recetaId: recetaId,
+                grupo: grupo,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $MovimientosInventarioTable,
+                    MovimientoInventarioRow
+                  >(table),
+                  $$MovimientosInventarioTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({alimentoId = false, recetaId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (alimentoId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.alimentoId,
+                                referencedTable:
+                                    $$MovimientosInventarioTableReferences
+                                        ._alimentoIdTable(db),
+                                referencedColumn:
+                                    $$MovimientosInventarioTableReferences
+                                        ._alimentoIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (recetaId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.recetaId,
+                                referencedTable:
+                                    $$MovimientosInventarioTableReferences
+                                        ._recetaIdTable(db),
+                                referencedColumn:
+                                    $$MovimientosInventarioTableReferences
+                                        ._recetaIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MovimientosInventarioTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MovimientosInventarioTable,
+      MovimientoInventarioRow,
+      $$MovimientosInventarioTableFilterComposer,
+      $$MovimientosInventarioTableOrderingComposer,
+      $$MovimientosInventarioTableAnnotationComposer,
+      $$MovimientosInventarioTableCreateCompanionBuilder,
+      $$MovimientosInventarioTableUpdateCompanionBuilder,
+      (MovimientoInventarioRow, $$MovimientosInventarioTableReferences),
+      MovimientoInventarioRow,
+      PrefetchHooks Function({bool alimentoId, bool recetaId})
+    >;
+typedef $$InventarioAlimentosTableCreateCompanionBuilder =
+    InventarioAlimentosCompanion Function({
+      Value<int> alimentoId,
+      Value<bool> seguir,
+      Value<double?> minimo,
+      Value<String?> unidadMinimo,
+    });
+typedef $$InventarioAlimentosTableUpdateCompanionBuilder =
+    InventarioAlimentosCompanion Function({
+      Value<int> alimentoId,
+      Value<bool> seguir,
+      Value<double?> minimo,
+      Value<String?> unidadMinimo,
+    });
+
+final class $$InventarioAlimentosTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $InventarioAlimentosTable,
+          InventarioAlimentoRow
+        > {
+  $$InventarioAlimentosTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $AlimentosTable _alimentoIdTable(_$AppDatabase db) => db.alimentos
+      .createAlias('inventario_alimentos__alimento_id__alimentos__id');
+
+  $$AlimentosTableProcessedTableManager get alimentoId {
+    final $_column = $_itemColumn<int>('alimento_id')!;
+
+    final manager = $$AlimentosTableTableManager(
+      $_db,
+      $_db.alimentos,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_alimentoIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InventarioAlimentosTableFilterComposer
+    extends Composer<_$AppDatabase, $InventarioAlimentosTable> {
+  $$InventarioAlimentosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<bool> get seguir => $composableBuilder(
+    column: $table.seguir,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get minimo => $composableBuilder(
+    column: $table.minimo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unidadMinimo => $composableBuilder(
+    column: $table.unidadMinimo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AlimentosTableFilterComposer get alimentoId {
+    final $$AlimentosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.alimentoId,
+      referencedTable: $db.alimentos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlimentosTableFilterComposer(
+            $db: $db,
+            $table: $db.alimentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventarioAlimentosTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventarioAlimentosTable> {
+  $$InventarioAlimentosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<bool> get seguir => $composableBuilder(
+    column: $table.seguir,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get minimo => $composableBuilder(
+    column: $table.minimo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unidadMinimo => $composableBuilder(
+    column: $table.unidadMinimo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AlimentosTableOrderingComposer get alimentoId {
+    final $$AlimentosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.alimentoId,
+      referencedTable: $db.alimentos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlimentosTableOrderingComposer(
+            $db: $db,
+            $table: $db.alimentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventarioAlimentosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventarioAlimentosTable> {
+  $$InventarioAlimentosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<bool> get seguir =>
+      $composableBuilder(column: $table.seguir, builder: (column) => column);
+
+  GeneratedColumn<double> get minimo =>
+      $composableBuilder(column: $table.minimo, builder: (column) => column);
+
+  GeneratedColumn<String> get unidadMinimo => $composableBuilder(
+    column: $table.unidadMinimo,
+    builder: (column) => column,
+  );
+
+  $$AlimentosTableAnnotationComposer get alimentoId {
+    final $$AlimentosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.alimentoId,
+      referencedTable: $db.alimentos,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlimentosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.alimentos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InventarioAlimentosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventarioAlimentosTable,
+          InventarioAlimentoRow,
+          $$InventarioAlimentosTableFilterComposer,
+          $$InventarioAlimentosTableOrderingComposer,
+          $$InventarioAlimentosTableAnnotationComposer,
+          $$InventarioAlimentosTableCreateCompanionBuilder,
+          $$InventarioAlimentosTableUpdateCompanionBuilder,
+          (InventarioAlimentoRow, $$InventarioAlimentosTableReferences),
+          InventarioAlimentoRow,
+          PrefetchHooks Function({bool alimentoId})
+        > {
+  $$InventarioAlimentosTableTableManager(
+    _$AppDatabase db,
+    $InventarioAlimentosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventarioAlimentosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventarioAlimentosTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InventarioAlimentosTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> alimentoId = const Value.absent(),
+                Value<bool> seguir = const Value.absent(),
+                Value<double?> minimo = const Value.absent(),
+                Value<String?> unidadMinimo = const Value.absent(),
+              }) => InventarioAlimentosCompanion(
+                alimentoId: alimentoId,
+                seguir: seguir,
+                minimo: minimo,
+                unidadMinimo: unidadMinimo,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> alimentoId = const Value.absent(),
+                Value<bool> seguir = const Value.absent(),
+                Value<double?> minimo = const Value.absent(),
+                Value<String?> unidadMinimo = const Value.absent(),
+              }) => InventarioAlimentosCompanion.insert(
+                alimentoId: alimentoId,
+                seguir: seguir,
+                minimo: minimo,
+                unidadMinimo: unidadMinimo,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InventarioAlimentosTable, InventarioAlimentoRow>(
+                    table,
+                  ),
+                  $$InventarioAlimentosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({alimentoId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (alimentoId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.alimentoId,
+                                referencedTable:
+                                    $$InventarioAlimentosTableReferences
+                                        ._alimentoIdTable(db),
+                                referencedColumn:
+                                    $$InventarioAlimentosTableReferences
+                                        ._alimentoIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InventarioAlimentosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventarioAlimentosTable,
+      InventarioAlimentoRow,
+      $$InventarioAlimentosTableFilterComposer,
+      $$InventarioAlimentosTableOrderingComposer,
+      $$InventarioAlimentosTableAnnotationComposer,
+      $$InventarioAlimentosTableCreateCompanionBuilder,
+      $$InventarioAlimentosTableUpdateCompanionBuilder,
+      (InventarioAlimentoRow, $$InventarioAlimentosTableReferences),
+      InventarioAlimentoRow,
+      PrefetchHooks Function({bool alimentoId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -14278,4 +16381,8 @@ class $AppDatabaseManager {
       $$ComidasTableTableManager(_db, _db.comidas);
   $$ItemsComidaTableTableManager get itemsComida =>
       $$ItemsComidaTableTableManager(_db, _db.itemsComida);
+  $$MovimientosInventarioTableTableManager get movimientosInventario =>
+      $$MovimientosInventarioTableTableManager(_db, _db.movimientosInventario);
+  $$InventarioAlimentosTableTableManager get inventarioAlimentos =>
+      $$InventarioAlimentosTableTableManager(_db, _db.inventarioAlimentos);
 }

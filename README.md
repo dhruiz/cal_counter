@@ -34,7 +34,9 @@ Cuatro pestañas (`MainShell`, `NavigationBar` + `IndexedStack`):
 | **Calorías** | «Balance nutricional del día»: anillos de kcal, proteínas, grasas y carbohidratos frente a los objetivos y totales de grasas saturadas, azúcares y sal; *Registrar ingesta de...* (buscar por texto o escanear) y *Gestionar ingestas del día* (editar cantidades, renombrar, guardar una comida como alimento, exportar el día). |
 | **Alimentos** | El repertorio: búsqueda sin tildes o por código de barras, filtros (pendientes, envasados, genéricos, preparados, **no alimentarios**, archivados) y **filtro por categoría**, insignia con los **pendientes de completar** y ficha de cada alimento (tabla nutricional, categoría, porciones caseras, presentaciones y códigos, precios por tienda y €/kg, recetas que lo usan). |
 | **Recetas** | Cada receta es **un alimento más** («Nombre · Receta», por 100 g) que se mantiene al día solo y se apunta en Calorías por gramos. Ingredientes elegidos **desde el buscador** (como en el contador) con su cantidad; **peso final** al terminar (descontando la olla) para una tabla exacta, o **aproximada** con aviso mientras falte; **escalar raciones** y llevarlas a la lista de compra como mínimo; **ideas** («Sugiéreme algo», ordenar por lo que hace tiempo que no preparas, filtrar por categoría); búsqueda por los ingredientes que tienes; modo cocina; importar desde texto/plantilla/JSON/CSV. |
-| **Compras** | Listas de compra con precio de referencia y **agrupadas por pasillos** (orden general o el de una tienda), cantidades **mínimas** de las recetas con el envase que las cubre, **modo carrito** con o sin lista (escanear lo que metes en el carrito con total en vivo **por tienda**, incluidas las **etiquetas de báscula** de los frescos al peso), artículos que **no son alimentos** (limpieza, higiene...) con su historial, e historial de precios exportable, con **buscador** y el **gasto por categoría**. |
+| **Compras** | Listas de compra con precio de referencia y **agrupadas por pasillos** (orden general o el de una tienda), cantidades **mínimas** de las recetas con el envase que las cubre, **modo carrito** con o sin lista (escanear lo que metes en el carrito con total en vivo **por tienda**, incluidas las **etiquetas de báscula** de los frescos al peso), artículos que **no son alimentos** (limpieza, higiene...) con su historial, e historial de precios exportable, con **buscador** y el **gasto por categoría**. Arriba, la tarjeta **En casa**. |
+
+**En casa** (icono de la casa en Alimentos y en Compras, `HomeStockView`): lo que hay en casa, **estimado** a partir de lo comprado y cocinado menos lo apuntado en el contador y lo gastado al cocinar, con lo que se acaba arriba. Como no todo se apunta (otros cocinan, recetas que no están en la app), se corrige con un **recuento rápido de dos toques** (abrir y tocar «½», «1», «Se acabó»...), con «Deshacer». Se ve también en la ficha de cada alimento, en el buscador de Alimentos, en las listas, en «Te falta» del modo carrito y al llevar una receta a la lista (lo que hay de sobra sale sin marcar). Ver [En casa (inventario)](#en-casa-inventario).
 
 **Ajustes**: el engranaje del AppBar de cada pestaña (`SettingsAction`) abre un menú con:
 
@@ -110,7 +112,7 @@ lib/
 
 ## Modelo de datos
 
-Esquema **v5** (`lib/data/db/tables.dart`, `schemaVersion = 5`). Las **claves foráneas están activas** (`PRAGMA foreign_keys = ON` en cada apertura). Los días se guardan como `TEXT 'YYYY-MM-DD'`, las marcas de tiempo en ISO 8601 y el dinero en **céntimos** (`INTEGER`).
+Esquema **v6** (`lib/data/db/tables.dart`, `schemaVersion = 6`). Las **claves foráneas están activas** (`PRAGMA foreign_keys = ON` en cada apertura). Los días se guardan como `TEXT 'YYYY-MM-DD'`, las marcas de tiempo en ISO 8601 y el dinero en **céntimos** (`INTEGER`).
 
 ```
 categorias ──< orden_pasillos >── establecimientos ──< codigos_bascula >── presentaciones
@@ -122,7 +124,9 @@ alimentos ──< porciones
     │                                                 ▲
     ├──< ingredientes_receta >── recetas              │ compra_id (carrito)
     ├──< items_lista >── listas_compra ───────────────┘
-    └──< items_comida (copia + vínculo) >── comidas
+    ├──< items_comida (copia + vínculo) >── comidas
+    ├──< movimientos_inventario >── recetas (SET NULL)
+    └─── inventario_alimentos (1:1)
 ```
 
 | Tabla | Qué guarda |
@@ -138,6 +142,8 @@ alimentos ──< porciones
 | `listas_compra` / `items_lista` | Listas y artículos (`alimento_id` opcional, `texto`, `cantidad`, `comprado`). En el carrito, `compra_id` apunta a la compra: unidades y precio se leen de ella, **no se copian**. v3: `cantidad_minima` (g/ml del alimento que piden las recetas, ya escalado y sumado entre recetas). |
 | `recetas` / `ingredientes_receta` | Receta (`uuid`, porciones, `peso_final_g` cocinado y sin olla, `alimento_id` del alimento "preparado" que la representa —se crea y actualiza solo—, v3: `ultima_preparacion`) e ingredientes: `texto` siempre (generado al elegir el alimento, o el original de recetas antiguas e importadas), más `alimento_id`, `cantidad`, `unidad` (`g`, `ml` o nombre de una porción), `opcional`, v3 `nota` y v5 `ignorado` (se usa en la receta pero no cuenta en el cálculo: sal, agua, hojas para envolver). |
 | `comidas` / `items_comida` | Registro del día. Los items guardan el nombre y los macros **ya escalados** (histórico inmutable) y un `alimento_id` informativo. v4: también `grasas_saturadas`, `azucares` y `sal` escalados (`NULL` si el alimento no los tenía). |
+| `movimientos_inventario` | «En casa» (v6): lo que no sale de otras tablas. `tipo`: `recuento` (cantidad que hay, absoluta), `saldo` (absoluta: lo que había al consolidar el historial antiguo), `cocinado` (+ el plato al cocinar), `receta` (− lo gastado de un ingrediente al cocinar), `comida` (− lo comido de un día ya vaciado) y `gasto` (− «Gasté uno»). `cantidad` en `unidad` (`g`, `ml` o `ud`), `fecha` (día) y `creado` (marca de tiempo), `previo_dia` (en un recuento, lo que ya sumaba ese día antes de contar), `receta_id` (`SET NULL`) y `grupo` (los movimientos de un mismo cocinado, para deshacerlo junto). Cascada al borrar el alimento. |
+| `inventario_alimentos` | Ajustes de «En casa» por alimento (v6, PK `alimento_id`, cascada): `seguir` (`false` = oculto) y `minimo` + `unidad_minimo` (avisar cuando quede menos). |
 | `alimentos_fts` | Índice FTS5 (`unicode61 remove_diacritics 2`) sobre nombre y marca, mantenido por triggers. |
 
 ### Reglas del modelo
@@ -148,12 +154,13 @@ alimentos ──< porciones
 - **Duplicados**: no puede haber dos alimentos con el mismo nombre y marca (sin tildes ni mayúsculas). Editar nunca borra y reinserta: se conservan el id, los vínculos y el uso.
 - **Códigos de barras**: se normalizan antes de guardar o buscar (solo dígitos; UPC-A de 12 → EAN-13 con un 0 delante). Se valida el dígito de control, pero se permite guardar un código que no cuadre (códigos internos de tienda).
 - **Búsqueda**: FTS5 por prefijo de palabra, sin tildes, con singular y sinónimos regionales (`papas` → patata). Detrás de esos resultados (con su orden: bm25 y uso) van los que contienen lo escrito **dentro** de una palabra, solo para las palabras de 4 letras o más (`FoodSearchRules.letrasParaBuscarDentro`, `TextFilter(dentroDesde:)`): «kohl» → Weißkohl, «hack» → Rinderhackfleisch, pero «sal» no trae «Physalis». La detección de duplicados (`findByNameAndBrand`, `findSimilar`) sigue solo por prefijo. Si lo escrito son 8–14 dígitos, se busca por código.
-- **Purga del historial**: al abrir la app (y antes de exportarlo) se borran las compras de más de 3 meses, **salvo la última de cada presentación**.
+- **Purga del historial**: al abrir la app (y antes de exportarlo) se borran las compras de más de 3 meses, **salvo la última de cada presentación**. Antes, en la misma transacción, `ConsolidateInventory` resume en un `saldo` lo que esas compras (y los movimientos anteriores) dejaban en casa, para que «En casa» no cambie al purgar.
 - **Categoría automática**: al insertar un alimento sin categoría, `FoodRepositoryImpl.saveFood` le asigna la que sugiere su nombre (`guessCategoryName`). El formulario pasa `adivinarCategoria: false` porque ya muestra la sugerencia en vivo y el usuario decide. Borrar una categoría deja sus alimentos sin categoría.
 - **Códigos de báscula**: un EAN-13 que empieza por `2` (`isVariableMeasure`) **nunca** se guarda como `codigo_barras` de una presentación; se guarda su clave en `codigos_bascula`, ligada a la tienda.
 
 ### Migraciones
 
+- **v5 → v6** (`from < 6`): crea `movimientos_inventario` e `inventario_alimentos` y sus índices (`ix_movimientos_inventario` por alimento y fecha, `_receta` y `_grupo`). No toca lo que había: lo ya comprado aparece en «En casa» desde el primer momento porque las compras se leen en vivo. Test: `test/unit/schema_v6_test.dart` parte de `test/fixtures/schema_v5.sql`.
 - **v4 → v5** (`from < 5`): `ADD COLUMN` de `ingredientes_receta.ignorado` (`false` para todo lo que había). Test: `test/unit/schema_v5_test.dart` parte de `test/fixtures/schema_v4.sql`.
 - **v3 → v4** (`from < 4`): `ADD COLUMN` de `items_comida.grasas_saturadas`, `items_comida.azucares`, `items_comida.sal` y `presentaciones.unidad`. Lo ya registrado en el día toma esos tres valores de su alimento (cantidad / 100 × valor; `NULL` si el alimento no lo tiene o ya no existe). Test: `test/unit/schema_v4_test.dart` parte de `test/fixtures/schema_v3.sql`.
 - **v2 → v3** (`from < 3`): solo `ADD COLUMN`: `alimentos.nutricion_aproximada`, `alimentos.es_alimento`, `recetas.ultima_preparacion`, `ingredientes_receta.nota` e `items_lista.cantidad_minima`. Al abrir la app actualizada, el vigilante de recetas crea los alimentos de las recetas que ya se pueden contar. Test: `test/unit/schema_v3_test.dart` parte de `test/fixtures/schema_v2.sql` y compara tablas, columnas, índices y triggers con una instalación nueva.
@@ -247,6 +254,21 @@ El gestor de recetas sirve para tener **ideas de cosas que ya has preparado**, y
 - `alimentos.es_alimento = false`: limpieza, higiene, hogar... Se dan de alta con el interruptor «Es un alimento» (formulario y alta rápida en la tienda), propuesto por el nombre (`pareceNoAlimentario`: categorías Limpieza e Higiene y cuidado personal).
 - No tienen tabla nutricional, **nunca están pendientes**, no salen en el buscador del contador ni como ingredientes (`search(soloAlimentos: true)`) y no se pueden registrar en el día. Se compran, se escanean y guardan su historial de precios y €/kg como cualquier producto. Filtro «No alimentarios» en Alimentos.
 
+### En casa (inventario)
+
+Una **estimación** de lo que hay en casa que se corrige contando. Dominio puro en `stock_estimate.dart` (cálculo), `stock_text.dart` (textos, historial y botones del recuento), `cooking_stock.dart` (lo que gasta un cocinado) y `home_stock.dart` (la pantalla); datos en `InventoryRepository` (`watchAll`/`watchFor` devuelven `FoodStockData`: el alimento, sus presentaciones, porciones, compras, lo comido, los movimientos y los ajustes); providers en `inventory_provider.dart`.
+
+- **Qué suma y qué resta**: las **compras** (unidades × contenido de la presentación, o `peso_g`) y lo **comido** (`items_comida.cantidad` con `alimento_id`) se leen **en vivo** de sus tablas: editar el carrito, quitar una compra o borrar una comida se refleja solo, sin copiar nada. Lo demás son `movimientos_inventario`: recuentos, cocinados y gastos. Cuando el día se vacía (`clearMealsAndItems`: exportar o descartar el día), lo comido se **pliega** antes en movimientos `comida` (uno por alimento y día) para que no vuelva a sumarse; «Eliminar Día» borra las comidas como si no se hubieran comido.
+- **Cálculo** (`estimateStock`): parte del último recuento o saldo (el «ancla») y recorre los días: suma compras y cocinados, resta lo comido y gastado y **nunca baja de 0**. Si tuvo que recortar (se gastó más de lo que constaba), `faltanCompras` avisa de que quizá faltan compras por anotar, mientras no haya entradas después. Un recuento guarda `previo_dia` (lo que ya sumaba ese día antes de contar), así que el ancla vale `cantidad − previo_dia` al empezar el día y lo de antes del recuento no se cuenta dos veces.
+- **Unidad**: la del alimento (g o ml), o `ud` si la presentación de referencia (la última comprada con contenido) es de unidades («cartón de 18 huevos»). Para pasar de unidades a gramos (lo comido) se usa el peso de una unidad (`unitWeight`: porción «unidad», «ud.», «pieza», la que empieza como el nombre del alimento o la única). Si falta el contenido del envase o ese peso, la ficha avisa (`StockIssueKind`) y «Indicar» lo pide.
+- **Seguido**: todo lo comprado, contado o cocinado, salvo lo que se deja de seguir (`inventario_alimentos.seguir = false`) o está archivado. Lo que no se sigue no muestra nada.
+- **Fiabilidad**: alta = contado hace ≤ 7 días; media = contado hace ≤ 30 días o con una compra o un cocinado en los últimos 7; baja, el resto. Un `saldo` no cuenta como recuento.
+- **Se acaba**: `agotado` (menos de media unidad en `ud`; en g/ml, menos del 2 % del envase de referencia, como poco 0,5), `quedaPoco` (hasta el mínimo indicado o, sin mínimo, por debajo de un 25 % de lo habitual: la compra media, en un plato lo último cocinado y, si no, un envase) y `quizaPoco` (por el **ritmo de compra**: con 3 días de compra o más, ya pasó el intervalo habitual desde la última y no está contado esta semana). En «Lo que se acaba, a la lista» los `quizaPoco` salen sin marcar.
+- **Recuento rápido** (`StockCountSheet`, dos toques: abrir y elegir): «Se acabó», ¼, ½, ¾, 1, 1½, 2 y 3 envases de la presentación de referencia, números en `ud`, partes del plato cocinado («Todo») o una cantidad escrita. Tras guardar, un `SnackBar` con «Deshacer» borra el movimiento. «Gasté uno» (`SpendStock`) resta un envase o una unidad.
+- **Platos**: el alimento de una receta suma al cocinarla (peso final, o la suma de los ingredientes, por la escala) y resta lo que se come de él; sus ingredientes se restan **al cocinar**, no al comer, para no contarlos dos veces. Lo anota `RegisterCooking` desde «La he preparado hoy» y al terminar el modo cocina (`CookedStockSheet`: cada ingrediente marcado salvo los opcionales, cantidades editables); `UndoCooking` borra el `grupo`.
+- **Receta → lista**: `AddToShoppingListDialog.showForRecipe` muestra lo que hay en casa de cada ingrediente y deja sin marcar los que alcanzan (no agotados, con cantidad suficiente y fiabilidad no baja).
+- **Historial** (`stockHistory`): compras, lo apuntado, recuentos, saldos, cocinados y gastos con su signo. Se pueden borrar los movimientos salvo el `saldo`; las compras y comidas se borran en su sitio.
+
 ---
 
 ## Exportar, importar y compartir
@@ -255,8 +277,8 @@ Todo se guarda y se abre con el selector del sistema (SAF en Android, sin permis
 
 | Formato | Contenido | Al importar |
 |---|---|---|
-| **Repertorio** `.json` (`RepertoireCodec`) | Alimentos con porciones, presentaciones y categoría (por nombre); recetas opcionales (con los ingredientes vinculados por `uuid`). **Sin datos personales**: ni comidas, ni compras, ni precios, ni uso, ni ajustes. | **Fusiona** (`ImportRepertoire`) |
-| **Respaldo completo** `.json` (`FullBackupService`) | Todas las tablas tal cual (incluidas `categorias`, `orden_pasillos` y `codigos_bascula`) + ajustes (SharedPreferences) | **Reemplaza** todo, en una transacción, después de guardar una copia automática del estado actual (`respaldo_automatico_*.json` en documentos). Un respaldo anterior a v2 se restaura y después se siembran las categorías y se clasifican los alimentos. Si el respaldo es anterior a la lista de frutas y verduras (no trae `catalogo_frutas_version`), esa marca se borra y la lista se vuelve a incorporar sola |
+| **Repertorio** `.json` (`RepertoireCodec`) | Alimentos con porciones, presentaciones y categoría (por nombre); recetas opcionales (con los ingredientes vinculados por `uuid`). **Sin datos personales**: ni comidas, ni compras, ni precios, ni uso, ni lo que hay en casa, ni ajustes. | **Fusiona** (`ImportRepertoire`) |
+| **Respaldo completo** `.json` (`FullBackupService`) | Todas las tablas tal cual (incluidas `categorias`, `orden_pasillos`, `codigos_bascula` y, desde v6, `movimientos_inventario` e `inventario_alimentos`) + ajustes (SharedPreferences) | **Reemplaza** todo, en una transacción, después de guardar una copia automática del estado actual (`respaldo_automatico_*.json` en documentos). Un respaldo anterior a v2 se restaura y después se siembran las categorías y se clasifican los alimentos. Si el respaldo es anterior a la lista de frutas y verduras (no trae `catalogo_frutas_version`), esa marca se borra y la lista se vuelve a incorporar sola |
 | **TSV** (`FoodsTsvCodec`) | `uuid nombre marca tipo unidad codigos kcal grasas grasas_saturadas carbohidratos azucares fibra proteinas sal categoria es_alimento` (TAB; celdas vacías = desconocido; `es_alimento` = `no` en los artículos que no son alimentos) | Fusiona. Las columnas se leen por nombre: acepta archivos sin `categoria` ni `es_alimento` y **también la cabecera antigua** `id alimento kCal grasas carbohidratos proteinas` |
 | **`.db` antiguo** (`LegacyData`) | `db_alimentos` de versiones anteriores | Fusiona los alimentos |
 | Recetas `.txt`/JSON/CSV (`RecipeTextCodec`) | Recetas sueltas | Omite las que ya existen por nombre |
@@ -379,6 +401,9 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - respaldo completo
   - lectura del `.db` de la v1.2 (`test/fixtures/`) y migración completa de una instalación antigua
 - `test/unit/nutrition_label_parser_test.dart`: 23 casos: una y dos columnas, ruido de OCR, solo kJ, multilingüe, alemán, ración, sodio, trazas, "<" y ">", incoherencias, agrupación por geometría y peso neto.
+- `test/unit/schema_v6_test.dart`: **migración v5 → v6** (desde `test/fixtures/schema_v5.sql`): crea las tablas de «En casa» sin tocar lo que había y deja el esquema idéntico a una instalación nueva.
+- `test/unit/inventory_test.dart`: «En casa» sin base de datos: compras, comidas y recuentos del mismo día, recorte a 0 y compras que faltan, unidades y peso de una unidad, fiabilidad, ritmo de compra, «se acaba», textos («≈ 600 g (1½ paquetes)»), botones del recuento, historial, la pantalla agrupada y lo que gasta un cocinado.
+- `test/unit/inventory_db_test.dart`: «En casa» con la base de datos: compras y cambios del carrito en vivo, lo comido plegado al vaciar el día, recontar, gastar y deshacer, cocinar y deshacer, ajustes, borrado en cascada, consolidación antes de purgar (y recuentos posteriores), `watchAll` y respaldo completo.
 - `test/unit/schema_v5_test.dart`: **migración v4 → v5** (desde `test/fixtures/schema_v4.sql`, esquema idéntico a una instalación nueva) e ingredientes ignorados: se guardan, no se proponen al vincular, la receta queda completa sin ellos y viajan en el repertorio.
 - `test/unit/schema_v4_test.dart`: **migración v3 → v4 con datos** (desde `test/fixtures/schema_v3.sql`): relleno de saturadas/azúcares/sal desde el alimento, unidad de la presentación y esquema idéntico a una instalación nueva.
 - `test/unit/package_content_test.dart`: contenido con unidad (formato, opciones, precio por unidad, envase sugerido) y su paso por el alta y el repertorio.
@@ -403,13 +428,14 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - `label_review_test.dart`: revisión de la lectura de etiquetas.
   - `phase7_widget_test.dart`: lista agrupada por pasillos, categoría sugerida y filtro; flujo completo de báscula en el modo carrito; pantalla de categorías.
   - `add_food_popup_test.dart`: "Nueva comida" no reutiliza un `Comida_N` existente y la cantidad acepta coma decimal.
-  - `recipes_v3_widget_test.dart`: peso final con olla guardada, aviso de tabla aproximada en el contador, escala de raciones hasta la lista de compra e ideas (sugerir, «La he preparado hoy», ordenar).
+  - `recipes_v3_widget_test.dart`: peso final con olla guardada, aviso de tabla aproximada en el contador, escala de raciones hasta la lista de compra e ideas (sugerir, «La he preparado hoy» con la hoja de «En casa», ordenar).
   - `non_food_widget_test.dart`: filtro «No alimentarios», fuera del contador y alta sin tabla nutricional.
   - `appearance_widget_test.dart`: Apariencia desde el engranaje (elegir paleta y modo, se guardan) y la app entera con la paleta guardada (tema, anillos y degradado de la barra en las cuatro pestañas; cambia sin reiniciar).
   - `user_guide_widget_test.dart`: menú del engranaje (abre cada pantalla y cambia el tema), contenido de la guía (identificadores únicos y símbolos con icono) y cada apartado del índice lleva su título arriba; el botón ↑ vuelve al índice.
   - `recipe_scaling_widget_test.dart`: cambiar las porciones en el formulario (ajustar cantidades, solo el número o cancelar), escribir las raciones en el detalle y «Guardar como receta nueva» (y con un nombre repetido), y «Cocinar» pregunta primero las raciones (con y sin raciones en la receta).
   - `recipe_ignored_widget_test.dart`: ignorar ingredientes en el cálculo desde lo que falta del detalle, desde el menú de la línea del formulario (y volver a contarlos) y en «Vincular automáticamente».
   - `recipes_fixes_widget_test.dart`: el formulario de recetas lleva al campo que falta, recipientes de cocina (gestión, elección al cocinar tras las raciones y descuento), peso final con olla desde el formulario y ficha del alimento de una receta.
+  - `inventory_widget_test.dart`: «En casa» en la ficha (lo comprado, recuento en dos toques, «Deshacer» y «Gasté uno»), ficha sin datos, la pantalla (se acaba, buscar y a la lista), contar tocando un alimento, la línea «En casa» en listas y buscador, la tarjeta de Compras y anotar un cocinado (y deshacerlo).
   - `shopping_fixes_widget_test.dart`: contenido en unidades, modo carrito sin lista, aviso «Añadir precio», totales por tienda en la lista y en el carrito, y borrado y búsqueda en el historial de precios (también con el teclado abierto en un móvil pequeño).
 - De la auditoría técnica (`docs/AUDITORIA_TECNICA.md`): `home_notifier_test.dart` (cambio de día con la app abierta, errores de carga, borrar el día), `meal_naming_test.dart`, `app_utils_test.dart` (decimales y ruta guardada), `ingredient_matcher_test.dart`, `recipe_text_codec_test.dart`, `settings_test.dart` y `theme_provider_test.dart` (también la paleta guardada).
 - `palettes_test.dart`: al menos 4 paletas; en cada una, claro y oscuro, contraste del texto sobre la barra, los botones y los colores con significado (≥ 4,5:1) y de los anillos (≥ 3:1); y que ninguna vista de `lib/presentation` use colores fijos (`Colors.*`, `Color(0x…)`), salvo el visor de la cámara.
@@ -441,6 +467,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 20. **Diálogos con campos de texto**: crear los controladores con `DialogControllers` (`widgets/dialog_controllers.dart`). Liberarlos justo después de `await showDialog` provoca "used after being disposed" mientras el diálogo aún se cierra.
 21. **El alimento de una receta es derivado**: lo crea y actualiza `SyncRecipeFoods` (marca `Receta`). No editarlo a mano desde el código ni sobrescribir con él otro alimento; para cambiarlo, cambiar la receta. Guardar recetas con `SaveRecipe` (nombre único).
 22. **Artículos que no son alimentos** (`es_alimento = false`): fuera del contador, de los ingredientes y de pendientes (`kPendienteSql`, `search(soloAlimentos: true)`), pero con compras y precios como cualquier producto.
+23. **«En casa» no copia**: compras y comidas se leen en vivo; solo se guardan los movimientos que no salen de otra tabla. Lo comido se pliega en movimientos **antes** de vaciar el día (`clearMealsAndItems`) y las compras se consolidan en un `saldo` **antes** de purgarlas (`PurgeOldPurchases` con `ConsolidateInventory`, en la misma transacción). Los ingredientes de un plato se restan al cocinar, nunca al comer el plato.
 
 \*\*
 NOTA PERSONAL:

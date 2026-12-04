@@ -170,7 +170,15 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.scrollUntilVisible(
+      find.text('18 uds.'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('18 uds.'), findsOneWidget);
+    // Que no quede debajo del aviso del guardado.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cartón'));
     await tester.pumpAndSettle();
     await tester.enterText(

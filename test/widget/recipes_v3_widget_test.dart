@@ -214,6 +214,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('La he preparado hoy'));
     await tester.pumpAndSettle();
+    // Se ofrece anotar en «En casa» lo gastado y el plato.
+    expect(find.text('Anotar en «En casa»'), findsOneWidget);
+    await tester.tap(find.text('Ahora no'));
+    await tester.pumpAndSettle();
+    expect(find.text('Marcada como preparada hoy'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Por nombre'));

@@ -28,6 +28,8 @@ const String kDatabaseName = 'cal_counter';
     IngredientesReceta,
     Comidas,
     ItemsComida,
+    MovimientosInventario,
+    InventarioAlimentos,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,9 +44,10 @@ class AppDatabase extends _$AppDatabase {
   /// alimentos (tabla aproximada, nota de ingrediente, última preparación),
   /// artículos que no son alimentos y cantidad mínima en las listas. v4:
   /// grasas saturadas, azúcares y sal en lo comido y unidad del contenido de
-  /// las presentaciones.
+  /// las presentaciones. v5: ingredientes ignorados en el cálculo. v6:
+  /// inventario de casa (movimientos y ajustes por alimento).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +55,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _crearIndices(_indices);
       await _crearIndices(_indicesV2);
+      await _crearIndices(_indicesV6);
       await _crearBusqueda();
       await sembrarCategorias();
     },
@@ -99,6 +103,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await m.addColumn(ingredientesReceta, ingredientesReceta.ignorado);
+      }
+      if (from < 6) {
+        await m.createTable(movimientosInventario);
+        await m.createTable(inventarioAlimentos);
+        await _crearIndices(_indicesV6);
       }
     },
     beforeOpen: (details) async {
@@ -184,6 +193,15 @@ const List<String> _indicesV2 = [
   'CREATE INDEX ix_alimentos_categoria ON alimentos(categoria_id)',
   'CREATE INDEX ix_codigos_bascula_presentacion '
       'ON codigos_bascula(presentacion_id)',
+];
+
+const List<String> _indicesV6 = [
+  'CREATE INDEX ix_movimientos_inventario '
+      'ON movimientos_inventario(alimento_id, fecha)',
+  'CREATE INDEX ix_movimientos_inventario_receta '
+      'ON movimientos_inventario(receta_id)',
+  'CREATE INDEX ix_movimientos_inventario_grupo '
+      'ON movimientos_inventario(grupo)',
 ];
 
 const List<String> _fts = [

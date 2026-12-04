@@ -96,6 +96,13 @@ const List<GuideSection> guiaDeUso = [
                 'hay y se marca como aproximada.',
           ),
           GuideItem(
+            'En casa',
+            'Lo que tienes en casa, estimado: lo comprado y lo cocinado menos '
+                'lo apuntado en Calorías y lo gastado al cocinar. No será '
+                'exacto (otros cocinan, no todo se apunta): cuéntalo de vez en '
+                'cuando, cuesta dos toques.',
+          ),
+          GuideItem(
             'No alimentario',
             'Limpieza, higiene, hogar...: sin tabla nutricional, nunca '
                 'pendiente y fuera del contador, pero con compras y precios.',
@@ -146,6 +153,11 @@ const List<GuideSection> guiaDeUso = [
             'Arriba a la derecha en cada pestaña. Abre el menú con esta guía, '
                 'Datos y respaldos, Categorías y pasillos, Recipientes de '
                 'cocina, Datos personales, Apariencia y el tema oscuro.',
+          ),
+          GuideItem(
+            'Icono de la casa',
+            'Arriba en Alimentos y en Compras: abre «En casa», con lo que '
+                'tienes y lo que se acaba.',
           ),
           GuideItem(
             'Escáner de códigos',
@@ -225,6 +237,11 @@ const List<GuideSection> guiaDeUso = [
                 'su receta, si es el alimento de una receta).',
           ),
           GuideItem(
+            'Se descuenta de «En casa»',
+            'Lo que registras se resta de lo que hay en casa (del plato, si es '
+                'una receta). Si lo quitas del día, vuelve a sumarse.',
+          ),
+          GuideItem(
             'Alimento de una receta aproximada',
             'Se registra igual, pero avisa de que su valor es aproximado y '
                 'por qué (por ejemplo, falta el peso final).',
@@ -249,9 +266,14 @@ const List<GuideSection> guiaDeUso = [
           GuideItem(
             'Exportar Día',
             'Guarda un archivo .csv (separado por tabuladores) con lo comido y '
-                'los totales. Tras exportar con éxito, el día se vacía.',
+                'los totales. Tras exportar con éxito, el día se vacía (lo '
+                'comido sigue descontado de «En casa»).',
           ),
-          GuideItem('Eliminar Día', 'Borra todas las comidas de hoy.'),
+          GuideItem(
+            'Eliminar Día',
+            'Borra todas las comidas de hoy, como si no se hubieran comido: '
+                'lo que descontaban de «En casa» vuelve.',
+          ),
         ],
       ),
       GuideTopic(
@@ -261,7 +283,9 @@ const List<GuideSection> guiaDeUso = [
           GuideItem(
             'Aviso «Nuevo Día Detectado»',
             'Si quedaron comidas de un día anterior, al abrir la app eliges '
-                'Exportar (y vaciar), Descartar o Cancelar. Si la app sigue '
+                'Exportar (y vaciar), Descartar o Cancelar. Exportar y '
+                'Descartar mantienen lo comido descontado de «En casa». Si la '
+                'app sigue '
                 'abierta pasada la medianoche, cambia sola al día nuevo.',
           ),
         ],
@@ -311,6 +335,11 @@ const List<GuideSection> guiaDeUso = [
             'Da de alta uno nuevo. Si buscabas algo que no existe, «Crear '
                 '«...»» lo crea con ese nombre.',
           ),
+          GuideItem(
+            'Línea «En casa»',
+            'Debajo de cada alimento que sigues, cuánto queda. Tócala para '
+                'contarlo.',
+          ),
           GuideItem('Tocar un alimento', 'Abre su ficha.'),
         ],
       ),
@@ -337,6 +366,26 @@ const List<GuideSection> guiaDeUso = [
             'Registrar compra',
             'Anota una compra: presentación, precio por unidad, unidades y '
                 'tienda.',
+          ),
+          GuideItem(
+            'En casa',
+            'Cuánto queda (estimado), cuándo se contó, si se acaba y cada '
+                'cuánto lo compras. «Contar lo que queda» fija la cantidad en '
+                'dos toques y «Gasté uno» resta un envase. Si falta el '
+                'contenido del envase o el peso de una unidad, «Indicar» lo '
+                'pide.',
+          ),
+          GuideItem(
+            'Menú ⋮ de «En casa»',
+            '«Avisar cuando quede poco...» fija un mínimo para que salga en '
+                '«Se acaba». «Dejar de seguir» lo oculta de «En casa» (y '
+                '«Volver a seguir» lo recupera).',
+          ),
+          GuideItem(
+            'Historial de «En casa»',
+            'Compras, lo apuntado en el contador, recuentos, cocinados y '
+                'gastos, con lo que sumó o restó cada uno. Puedes borrar un '
+                'recuento, un gasto o un cocinado equivocado.',
           ),
           GuideItem(
             'Porciones caseras',
@@ -461,7 +510,8 @@ const List<GuideSection> guiaDeUso = [
           ),
           GuideItem(
             'Menú ⋮',
-            'La he preparado hoy (cuenta para las ideas), Vincular '
+            'La he preparado hoy (cuenta para las ideas y anota en «En casa»), '
+                'Vincular '
                 'ingredientes, Copiar como texto (para WhatsApp o un correo) y '
                 'Eliminar (su alimento se conserva).',
           ),
@@ -500,9 +550,18 @@ const List<GuideSection> guiaDeUso = [
                 'vincular.',
           ),
           GuideItem(
+            'La he preparado hoy',
+            'Ofrece anotar en «En casa» lo gastado de cada ingrediente (con la '
+                'escala que estés viendo) y el plato que queda, con su peso '
+                'final. Toca una cantidad para cambiarla, desmarca lo que no '
+                'gastaste o elige «Ahora no». El aviso permite «Deshacer».',
+          ),
+          GuideItem(
             'Añadir a la lista de compra',
             'Marca qué necesitas y elige la lista: cada ingrediente entra con '
-                'su cantidad (escalada) como mínimo y el envase que la cubre.',
+                'su cantidad (escalada) como mínimo y el envase que la cubre. '
+                'Lo que tienes en casa de sobra sale sin marcar («En casa: ... '
+                '· suficiente»).',
           ),
           GuideItem(
             'Cocinar',
@@ -645,7 +704,9 @@ const List<GuideSection> guiaDeUso = [
           ),
           GuideItem(
             '¡Listo! · Pesar la preparación',
-            'Al terminar, pésala recién hecha para que la tabla sea exacta.',
+            'Al terminar, pésala recién hecha para que la tabla sea exacta. '
+                'Después ofrece anotar en «En casa» lo gastado y el plato, '
+                'como «La he preparado hoy».',
           ),
         ],
       ),
@@ -703,6 +764,11 @@ const List<GuideSection> guiaDeUso = [
             'Eliges la tienda y escaneas. Se crea una lista «Tienda · fecha» '
                 'que se borra sola si sales sin comprar nada.',
           ),
+          GuideItem(
+            'En casa',
+            'La tarjeta de arriba resume lo que hay en casa y cuánto se acaba. '
+                'Tócala para verlo.',
+          ),
           GuideItem('Historial de precios', 'Abre el historial de precios.'),
         ],
       ),
@@ -730,6 +796,11 @@ const List<GuideSection> guiaDeUso = [
             'Precio y Ver alimento',
             'Los botones del artículo registran lo que costó y abren la ficha '
                 'del alimento vinculado.',
+          ),
+          GuideItem(
+            'En casa: ...',
+            'Bajo cada artículo vinculado sin comprar, cuánto te queda. Tócalo '
+                'para contarlo.',
           ),
           GuideItem(
             'Mínimos de recetas',
@@ -785,8 +856,8 @@ const List<GuideSection> guiaDeUso = [
           GuideItem(
             'Te falta',
             'Lo pendiente de la lista, agrupado por los pasillos de la tienda. '
-                'Toca uno para meterlo sin escanear (eligiendo o creando su '
-                'alimento).',
+                'Cada uno dice cuánto queda en casa. Toca uno para meterlo sin '
+                'escanear (eligiendo o creando su alimento).',
           ),
           GuideItem(
             'Comprado en otras tiendas',
@@ -866,6 +937,70 @@ const List<GuideSection> guiaDeUso = [
           ),
         ],
       ),
+      GuideTopic(
+        id: 'en_casa',
+        titulo: 'En casa',
+        intro:
+            'Lo que tienes en casa, estimado. Suma lo que compras con la app y '
+            'los platos que cocinas, y resta lo apuntado en Calorías y lo '
+            'gastado al cocinar. No será exacto, porque otros cocinan y no '
+            'todo se apunta: cuéntalo de vez en cuando, cuesta dos toques.',
+        puntos: [
+          GuideItem(
+            'Se acaba',
+            'Arriba, lo que se acabó, lo que queda por debajo de lo habitual '
+                'o de tu mínimo, y lo que quizá toque comprar según cada cuánto '
+                'lo compras.',
+          ),
+          GuideItem(
+            'Por categorías',
+            'El resto, con cuánto queda en envases («1½ paquetes») y si está '
+                'contado («Contado hace 2 días») o es una estimación.',
+          ),
+          GuideItem(
+            'Tocar un alimento',
+            'Lo cuenta: toca cuántos envases quedan (¼, ½, 1, 2...), las '
+                'unidades, «Se acabó» u otra cantidad. El aviso permite '
+                '«Deshacer». Un recuento corrige todo lo anterior.',
+          ),
+          GuideItem(
+            'Contar y Contar escaneando',
+            'Cuenta algo que aún no aparece, eligiéndolo de tus alimentos o '
+                'escaneando su código.',
+          ),
+          GuideItem(
+            'Lo que se acaba, a la lista',
+            'Lo añade a una lista de compra; lo que quizá se acaba sale sin '
+                'marcar.',
+          ),
+          GuideItem(
+            'Buscar en casa',
+            'Por nombre, sin tildes («frijol» encuentra «Frijoles negros»).',
+          ),
+          GuideItem(
+            'Qué aparece',
+            'Todo lo que compras con la app, lo que cuentas y los platos que '
+                'cocinas. Un plato suma su peso final al cocinarlo y resta lo '
+                'que comes de él; sus ingredientes se restan al cocinar, no al '
+                'comer.',
+          ),
+          GuideItem(
+            'Contado o estimado',
+            'Contado en la última semana es fiable; si no, es una estimación. '
+                'Si se gastó más de lo que consta, avisa de que quizá faltan '
+                'compras por anotar.',
+          ),
+          GuideItem(
+            'Envases y unidades',
+            'Se cuenta en envases de su última presentación comprada, o en '
+                'unidades si el envase es de unidades (un cartón de 18 huevos).',
+          ),
+          GuideItem(
+            'Se acabó hace tiempo',
+            'Lo agotado hace más de 30 días, plegado al final.',
+          ),
+        ],
+      ),
     ],
   ),
 
@@ -894,7 +1029,7 @@ const List<GuideSection> guiaDeUso = [
             'Exportar repertorio',
             'Archivo .json con tus alimentos (y tus recetas si activas '
                 '«Incluir recetas») para pasarlo a otra persona. Nunca incluye '
-                'precios, comidas ni ajustes.',
+                'precios, comidas, lo que hay en casa ni ajustes.',
           ),
           GuideItem(
             'Importar',
@@ -909,7 +1044,8 @@ const List<GuideSection> guiaDeUso = [
           ),
           GuideItem(
             'Crear respaldo',
-            'Todo: alimentos, recetas, compras, listas, comidas y ajustes.',
+            'Todo: alimentos, recetas, compras, listas, comidas, lo que hay en '
+                'casa y ajustes.',
           ),
           GuideItem(
             'Restaurar un respaldo',
