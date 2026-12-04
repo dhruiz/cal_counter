@@ -8,14 +8,17 @@ import '../../domain/entities/category.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/repositories/food_repository.dart';
 import '../providers/foods_provider.dart';
+import '../providers/inventory_provider.dart';
 import '../widgets/app_bar_gradient.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/settings_action.dart';
+import '../widgets/stock_widgets.dart';
 import 'barcode_scanner_view.dart';
 import 'food_detail_view.dart';
 import 'food_flows.dart';
 import 'food_form_view.dart';
+import 'home_stock_view.dart';
 
 /// Pestaña "Alimentos": el repertorio, núcleo de recetas, compras y
 /// calorías. Búsqueda por texto o código, filtros y pendientes de completar.
@@ -112,12 +115,18 @@ class _FoodsViewState extends ConsumerState<FoodsView> {
   Widget build(BuildContext context) {
     final pendientes = ref.watch(pendingCountProvider).valueOrNull ?? 0;
     final results = _results();
+    final enCasa = ref.watch(stockEstimatesProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Alimentos'),
         flexibleSpace: const AppBarGradient(),
         actions: [
+          IconButton(
+            tooltip: 'En casa',
+            icon: const Icon(kIconoEnCasa),
+            onPressed: () => HomeStockView.open(context),
+          ),
           IconButton(
             tooltip: 'Escanear código',
             icon: const Icon(Icons.qr_code_scanner),
@@ -229,6 +238,10 @@ class _FoodsViewState extends ConsumerState<FoodsView> {
                     itemCount: results.length,
                     itemBuilder: (ctx, i) => FoodTile(
                       food: results[i],
+                      // Lo que queda en casa, si se sigue.
+                      extra: (enCasa[results[i].id]?.seguido ?? false)
+                          ? StockLine(alimentoId: results[i].id!)
+                          : null,
                       onTap: () => FoodDetailView.open(context, results[i].id!),
                     ),
                   ),

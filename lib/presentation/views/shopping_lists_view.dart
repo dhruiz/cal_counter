@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_colors.dart';
 import '../../core/utils.dart';
 import '../../domain/entities/shopping_list.dart';
+import '../providers/inventory_provider.dart';
 import '../providers/shopping_provider.dart';
 import '../widgets/app_bar_gradient.dart';
 import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/settings_action.dart';
+import '../widgets/stock_widgets.dart';
 import 'cart_mode_view.dart';
+import 'home_stock_view.dart';
 import 'price_history_view.dart';
 import 'shopping_list_detail_view.dart';
 
-/// Pestaña "Compras": listas de compra.
+/// Pestaña "Compras": listas de compra y acceso a «En casa» (lo que queda).
 class ShoppingListsView extends ConsumerWidget {
   const ShoppingListsView({super.key});
 
@@ -125,6 +128,11 @@ class ShoppingListsView extends ConsumerWidget {
         flexibleSpace: const AppBarGradient(),
         actions: [
           IconButton(
+            tooltip: 'En casa',
+            icon: const Icon(kIconoEnCasa),
+            onPressed: () => HomeStockView.open(context),
+          ),
+          IconButton(
             tooltip: 'Modo carrito sin lista',
             icon: const Icon(Icons.shopping_cart_checkout),
             onPressed: () => CartModeView.startWithoutList(context, ref),
@@ -167,13 +175,19 @@ class ShoppingListsView extends ConsumerWidget {
                   icon: const Icon(Icons.shopping_cart_checkout),
                   label: const Text('Ir de compras sin lista'),
                 ),
+                TextButton.icon(
+                  onPressed: () => HomeStockView.open(context),
+                  icon: const Icon(kIconoEnCasa),
+                  label: const Text('Ver lo que hay en casa'),
+                ),
               ],
             )
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
-              itemCount: lists.length,
-              itemBuilder: (ctx, i) {
-                final list = lists[i];
+              itemCount: lists.length + 1,
+              itemBuilder: (ctx, j) {
+                if (j == 0) return const _HomeStockCard();
+                final list = lists[j - 1];
                 final done =
                     list.totalItems > 0 && list.comprados == list.totalItems;
                 return Card(
@@ -226,6 +240,41 @@ class ShoppingListsView extends ConsumerWidget {
                 );
               },
             ),
+    );
+  }
+}
+
+/// Resumen de «En casa» encima de las listas: cuántos alimentos se siguen y
+/// cuántos se acaban. Oculto mientras no hay nada.
+class _HomeStockCard extends ConsumerWidget {
+  const _HomeStockCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seguidos = [
+      for (final e in ref.watch(stockEstimatesProvider).values)
+        if (e.seguido) e,
+    ];
+    if (seguidos.isEmpty) return const SizedBox.shrink();
+    final seAcaban = seguidos.where((e) => e.seAcaba).length;
+    final colores = context.colores;
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          kIconoEnCasa,
+          size: 32,
+          color: seAcaban > 0 ? colores.aviso : colores.exito,
+        ),
+        title: const Text('En casa'),
+        subtitle: Text(
+          seAcaban == 0
+              ? '${seguidos.length} alimentos · nada se está acabando'
+              : '$seAcaban ${seAcaban == 1 ? 'se acaba' : 'se acaban'} · '
+                    '${seguidos.length} alimentos',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => HomeStockView.open(context),
+      ),
     );
   }
 }

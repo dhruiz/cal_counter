@@ -17,9 +17,11 @@ import '../../domain/services/store_totals.dart';
 import '../../domain/usecases/food_registration.dart';
 import '../../domain/usecases/scale_labels.dart';
 import '../providers/foods_provider.dart';
+import '../providers/inventory_provider.dart';
 import '../providers/shopping_provider.dart';
 import '../widgets/app_bar_gradient.dart';
 import '../widgets/cart_price_sheet.dart';
+import '../widgets/stock_widgets.dart';
 import 'barcode_scanner_view.dart';
 import 'food_picker_view.dart';
 
@@ -646,6 +648,23 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
     if (mounted) Navigator.pop(context);
   }
 
+  /// Cantidad pedida y lo que queda en casa (si el alimento se sigue).
+  Widget? _pendienteSubtitulo(ShoppingItem i) {
+    final cantidad = (i.cantidad ?? '').isEmpty ? null : Text(i.cantidad!);
+    final id = i.alimentoId;
+    if (id == null || ref.watch(stockEstimateProvider(id)) == null) {
+      return cantidad;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ?cantidad,
+        StockLine(alimentoId: id),
+      ],
+    );
+  }
+
   Widget _cartTile(ShoppingItem item) {
     final precio = item.precioCent;
     final peso = item.pesoG;
@@ -882,9 +901,7 @@ class _CartModeViewState extends ConsumerState<CartModeView> {
                                     Icons.check_box_outline_blank,
                                   ),
                                   title: Text(i.texto),
-                                  subtitle: (i.cantidad ?? '').isEmpty
-                                      ? null
-                                      : Text(i.cantidad!),
+                                  subtitle: _pendienteSubtitulo(i),
                                   trailing: const Icon(Icons.add_shopping_cart),
                                   onTap: () => _addPendingItem(i),
                                 ),

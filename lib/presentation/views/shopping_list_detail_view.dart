@@ -13,10 +13,12 @@ import '../../domain/services/package_content.dart';
 import '../../domain/services/package_suggestion.dart';
 import '../../domain/services/store_totals.dart';
 import '../providers/foods_provider.dart';
+import '../providers/inventory_provider.dart';
 import '../providers/shopping_provider.dart';
 import '../widgets/app_bar_gradient.dart';
 import '../widgets/cart_price_sheet.dart';
 import '../widgets/dialog_controllers.dart';
+import '../widgets/stock_widgets.dart';
 import 'cart_mode_view.dart';
 import 'categories_view.dart';
 import 'food_detail_view.dart';
@@ -493,7 +495,22 @@ class _ShoppingListDetailViewState
                 )
               : null,
         ),
-        subtitle: info.isEmpty ? null : Text(info),
+        subtitle: () {
+          // Lo que queda en casa (si se sigue y aún no está en el carrito).
+          final id = item.alimentoId;
+          final enCasa =
+              id != null &&
+                  !item.comprado &&
+                  ref.watch(stockEstimateProvider(id)) != null
+              ? StockLine(alimentoId: id)
+              : null;
+          if (enCasa == null) return info.isEmpty ? null : Text(info);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [if (info.isNotEmpty) Text(info), enCasa],
+          );
+        }(),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

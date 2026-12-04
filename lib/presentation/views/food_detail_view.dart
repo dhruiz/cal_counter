@@ -13,7 +13,10 @@ import '../../domain/repositories/food_repository.dart';
 import '../../domain/services/barcode.dart';
 import '../../domain/services/money.dart';
 import '../../domain/services/package_content.dart';
+import '../../domain/services/stock_estimate.dart';
+import '../../domain/services/stock_text.dart';
 import '../providers/foods_provider.dart';
+import '../providers/inventory_provider.dart';
 import '../providers/recipes_provider.dart';
 import '../widgets/add_to_shopping_list_dialog.dart';
 import '../widgets/app_bar_gradient.dart';
@@ -23,13 +26,15 @@ import '../widgets/dialog_controllers.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/food_widgets.dart';
 import '../widgets/purchase_dialog.dart';
+import '../widgets/stock_widgets.dart';
 import 'barcode_scanner_view.dart';
 import 'food_flows.dart';
 import 'food_form_view.dart';
 import 'recipe_detail_view.dart';
 
-/// Ficha de un alimento del repertorio: tabla nutricional, porciones,
-/// presentaciones (códigos de barras), precios y recetas que lo usan.
+/// Ficha de un alimento del repertorio: tabla nutricional, lo que hay en
+/// casa, porciones, presentaciones (códigos de barras), precios y recetas que
+/// lo usan.
 class FoodDetailView extends ConsumerWidget {
   final int foodId;
 
@@ -137,6 +142,7 @@ class FoodDetailView extends ConsumerWidget {
                   _RecipeSourceCard(food: f),
                   if (f.esAlimento) _NutritionCard(food: f),
                   _Actions(food: f, receta: receta),
+                  _StockCard(food: f),
                   _PortionsCard(food: f),
                   // El alimento de una receta no se compra: se compran sus
                   // ingredientes (y su gasto queda en el historial).
@@ -499,6 +505,380 @@ class _PortionsCard extends ConsumerWidget {
   }
 }
 
+/// Edita (o borra) una presentación de [food].
+Future<void> _editPackage(
+  BuildContext context,
+  WidgetRef ref,
+  Food food,
+  FoodPackage p,
+) async {
+  final res = await showDialog<_PackageEdit>(
+    context: context,
+    builder: (_) => _PackageDialog(food: food, inicial: p),
+  );
+  if (res == null) return;
+  final repo = ref.read(foodRepositoryProvider);
+  try {
+    if (res.borrar) {
+      await repo.deletePackage(p.id!);
+    } else {
+      await repo.savePackage(res.presentacion!);
+    }
+  } on DuplicateBarcodeException catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
+}
+
+String _nombrePresentacion(FoodPackage? p) {
+  final d = p?.descripcion.trim() ?? '';
+  if (d.isNotEmpty) return d;
+  return p?.codigoBarras ?? 'sin nombre';
+}
+
+/// «En casa»: lo que se estima que queda, su fiabilidad y el ritmo de compra,
+/// con el recuento rápido, «Gasté uno», los avisos que impiden contar algo y
+/// el historial de lo que entra y sale.
+class _StockCard extends ConsumerWidget {
+  final Food food;
+
+  const _StockCard({required this.food});
+
+  Future<void> _spend(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(inventoryActionsProvider);
+    try {
+      final id = await actions.spend(food.id!);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Anotado: gastaste uno'),
+            persist: false,
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Deshacer',
+              onPressed: () => actions.deleteMovement(id),
+            ),
+          ),
+        );
+    } on ValidationException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.mensaje)));
+    }
+  }
+
+  Future<void> _minimum(
+    BuildContext context,
+    WidgetRef ref,
+    StockEstimate e,
+  ) async {
+    final unidad = e.unidad == ContentUnit.ud ? 'uds.' : e.unidad.clave;
+    final actual = e.minimo;
+    final res = await showDialog<({bool quitar, double? valor})>(
+      context: context,
+      builder: (ctx) => DialogControllers(
+        iniciales: [
+          actual == null ? '' : AppUtils.formatDecimalEditable(actual),
+        ],
+        builder: (ctx, c) => AlertDialog(
+          title: const Text('Avisar cuando quede poco'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Sin indicarlo, avisa cuando queda menos de una cuarta parte '
+                'de lo que sueles comprar.',
+                style: AppStyles.etiqueta(ctx),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: c[0],
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [AppUtils.decimalInputFormatter],
+                decoration: InputDecoration(
+                  labelText: 'Avisar con esto o menos',
+                  suffixText: unidad,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            if (actual != null)
+              TextButton(
+                onPressed: () =>
+                    Navigator.pop(ctx, (quitar: true, valor: null)),
+                child: const Text('Quitar'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final v = AppUtils.parseDecimal(c[0].text);
+                if (v == null || v < 0) return;
+                Navigator.pop(ctx, (quitar: false, valor: v));
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (res == null) return;
+    await ref
+        .read(inventoryActionsProvider)
+        .setMinimum(food.id!, res.quitar ? null : res.valor, e.unidad);
+  }
+
+  Future<void> _unitWeight(BuildContext context, WidgetRef ref) async {
+    final gramos = await showDialog<double>(
+      context: context,
+      builder: (ctx) => DialogControllers(
+        iniciales: const [''],
+        builder: (ctx, c) => AlertDialog(
+          title: const Text('¿Cuánto pesa una unidad?'),
+          content: TextField(
+            controller: c[0],
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [AppUtils.decimalInputFormatter],
+            decoration: InputDecoration(
+              labelText: 'Una unidad',
+              suffixText: food.u,
+              helperText: 'Se guarda como la porción «unidad».',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final v = AppUtils.parseDecimal(c[0].text);
+                if (v == null || v <= 0) return;
+                Navigator.pop(ctx, v);
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (gramos == null) return;
+    await ref
+        .read(foodRepositoryProvider)
+        .savePortion(
+          FoodPortion(alimentoId: food.id!, nombre: 'unidad', gramos: gramos),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(foodStockProvider(food.id!)).valueOrNull;
+    if (s == null) return const SizedBox.shrink();
+    final e = s.estimacion;
+    final hoy = ref.watch(stockClockProvider)();
+    final colores = context.colores;
+    final color = stockColor(context, e);
+    final conDatos = e.seguido || e.ultimoRecuento != null;
+    final motivo = lowStockReason(e);
+    final historial = stockHistory(s.datos);
+    final actions = ref.read(inventoryActionsProvider);
+    // Sin datos (o sin seguirlo), una sola línea para no ocupar la ficha.
+    if (e.oculto || (!conDatos && historial.isEmpty)) {
+      return Card(
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: ListTile(
+          leading: Icon(kIconoEnCasa, color: colores.neutro),
+          title: const Text('En casa'),
+          subtitle: Text(
+            e.oculto ? 'No lo sigues' : 'Sin datos: cuenta lo que hay',
+          ),
+          trailing: e.oculto
+              ? TextButton(
+                  onPressed: () => actions.setFollowed(food.id!, true),
+                  child: const Text('Volver a seguir'),
+                )
+              : TextButton(
+                  onPressed: () => StockCountSheet.show(context, ref, food.id!),
+                  child: const Text('Contar'),
+                ),
+        ),
+      );
+    }
+    return _SectionCard(
+      title: 'En casa',
+      trailing: PopupMenuButton<String>(
+        tooltip: 'Más opciones',
+        onSelected: (v) {
+          if (v == 'min') _minimum(context, ref, e);
+          if (v == 'seguir') actions.setFollowed(food.id!, e.oculto);
+        },
+        itemBuilder: (_) => [
+          if (!e.oculto)
+            const PopupMenuItem(
+              value: 'min',
+              child: Text('Avisar cuando quede poco…'),
+            ),
+          PopupMenuItem(
+            value: 'seguir',
+            child: Text(e.oculto ? 'Volver a seguir' : 'Dejar de seguir'),
+          ),
+        ],
+      ),
+      children: [
+        if (e.oculto)
+          Text(
+            'No lo sigues: no sale en «En casa» ni en las listas.',
+            style: AppStyles.etiqueta(context),
+          )
+        else if (!conDatos)
+          Text(
+            'Aún no hay datos. Se empieza a contar con la primera compra, al '
+            'cocinarlo o al contar lo que hay.',
+            style: AppStyles.etiqueta(context),
+          )
+        else ...[
+          Row(
+            children: [
+              Icon(kIconoEnCasa, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  stockQuantityText(e),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          Text(
+            reliabilityText(e, hoy),
+            style: AppStyles.etiqueta(context).copyWith(
+              color: e.fiabilidad == StockReliability.alta
+                  ? colores.exito
+                  : null,
+            ),
+          ),
+          if (motivo != null && !e.agotado)
+            Text(
+              motivo,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            ),
+          if (e.ritmo != null)
+            Text(rhythmText(e.ritmo!, hoy), style: AppStyles.etiqueta(context)),
+          if (e.minimo != null)
+            Text(
+              'Avisa con ${stockAmountText(e.minimo!, e.unidad)} o menos',
+              style: AppStyles.etiqueta(context),
+            ),
+        ],
+        if (!e.oculto && e.faltanCompras)
+          InfoBanner(
+            color: colores.aviso,
+            icon: Icons.help_outline,
+            text:
+                'Lo apuntado supera lo que había: quizá falta registrar '
+                'alguna compra. Cuenta lo que queda para corregirlo.',
+          ),
+        if (!e.oculto)
+          for (final a in e.avisos)
+            switch (a.tipo) {
+              StockIssueKind.contenidoDesconocido => InfoBanner(
+                color: colores.info,
+                icon: Icons.info_outline,
+                text:
+                    'La presentación «${_nombrePresentacion(a.presentacion)}» '
+                    'no indica su contenido: sus compras no suman.',
+                action: a.presentacion == null
+                    ? null
+                    : TextButton(
+                        onPressed: () =>
+                            _editPackage(context, ref, food, a.presentacion!),
+                        child: const Text('Indicar'),
+                      ),
+              ),
+              StockIssueKind.pesoUnidadDesconocido => InfoBanner(
+                color: colores.info,
+                icon: Icons.info_outline,
+                text:
+                    'Falta cuánto pesa una unidad para pasar de unidades a '
+                    '${food.u}.',
+                action: TextButton(
+                  onPressed: () => _unitWeight(context, ref),
+                  child: const Text('Indicar'),
+                ),
+              ),
+            },
+        const SizedBox(height: 8),
+        if (e.oculto)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: () => actions.setFollowed(food.id!, true),
+              child: const Text('Volver a seguir'),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: () => StockCountSheet.show(context, ref, food.id!),
+                icon: const Icon(Icons.fact_check_outlined),
+                label: const Text('Contar lo que queda'),
+              ),
+              if (conDatos &&
+                  !e.esPlato &&
+                  (e.unidad == ContentUnit.ud || e.referencia != null))
+                OutlinedButton.icon(
+                  onPressed: () => _spend(context, ref),
+                  icon: const Icon(Icons.remove_circle_outline),
+                  label: const Text('Gasté uno'),
+                ),
+            ],
+          ),
+        if (historial.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text('Historial (${historial.length})'),
+            children: [
+              for (final h in historial.take(40))
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(h.concepto),
+                  subtitle: Text(AppUtils.formatFecha(h.dia)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(h.cantidadTexto),
+                      if (h.movimiento != null)
+                        IconButton(
+                          tooltip: 'Borrar',
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () =>
+                              actions.deleteMovement(h.movimiento!.id!),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
 class _PackagesCard extends ConsumerWidget {
   final Food food;
 
@@ -539,27 +919,8 @@ class _PackagesCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _edit(BuildContext context, WidgetRef ref, FoodPackage p) async {
-    final res = await showDialog<_PackageEdit>(
-      context: context,
-      builder: (_) => _PackageDialog(food: food, inicial: p),
-    );
-    if (res == null) return;
-    final repo = ref.read(foodRepositoryProvider);
-    try {
-      if (res.borrar) {
-        await repo.deletePackage(p.id!);
-      } else {
-        await repo.savePackage(res.presentacion!);
-      }
-    } on DuplicateBarcodeException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
-    }
-  }
+  Future<void> _edit(BuildContext context, WidgetRef ref, FoodPackage p) =>
+      _editPackage(context, ref, food, p);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

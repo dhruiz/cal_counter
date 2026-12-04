@@ -135,7 +135,8 @@ class _DataViewState extends ConsumerState<DataView> {
         title: const Text('Restaurar respaldo'),
         content: Text(
           'Se REEMPLAZARÁ todo lo que hay ahora (alimentos, recetas, '
-          'compras, listas, comidas y ajustes) por el respaldo:\n\n'
+          'compras, listas, comidas, lo que hay en casa y ajustes) por el '
+          'respaldo:\n\n'
           '${counts['alimentos']} alimentos · ${counts['recetas']} recetas · '
           '${counts['compras']} compras · ${counts['listas_compra']} listas · '
           '${counts['comidas']} comidas.\n\n'

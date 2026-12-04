@@ -41,6 +41,8 @@ class FullBackupService {
     'ingredientes_receta',
     'comidas',
     'items_comida',
+    'movimientos_inventario',
+    'inventario_alimentos',
   ];
 
   /// Ajustes internos que no se restauran (dependen de la instalación).

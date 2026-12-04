@@ -113,12 +113,16 @@ class FoodTile extends StatelessWidget {
   final VoidCallback? onLongPress;
   final Widget? trailing;
 
+  /// Debajo del resumen (lo que queda en casa, en el buscador).
+  final Widget? extra;
+
   const FoodTile({
     super.key,
     required this.food,
     this.onTap,
     this.onLongPress,
     this.trailing,
+    this.extra,
   });
 
   IconData get _icon => !food.esAlimento
@@ -149,14 +153,23 @@ class FoodTile extends StatelessWidget {
           ],
         ],
       ),
-      subtitle: Text(
-        [
-          if (food.marca.isNotEmpty) food.marca,
-          nutritionSummary(food),
-        ].join('\n'),
-        style: AppStyles.etiqueta(context),
-      ),
-      isThreeLine: food.marca.isNotEmpty,
+      subtitle: () {
+        final texto = Text(
+          [
+            if (food.marca.isNotEmpty) food.marca,
+            nutritionSummary(food),
+          ].join('\n'),
+          style: AppStyles.etiqueta(context),
+        );
+        final e = extra;
+        if (e == null) return texto;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [texto, e],
+        );
+      }(),
+      isThreeLine: food.marca.isNotEmpty || extra != null,
       trailing: trailing,
       onTap: onTap,
       onLongPress: onLongPress,
