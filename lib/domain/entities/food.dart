@@ -97,6 +97,11 @@ class Food extends Equatable {
   /// y tiene historial de precios, pero no tabla nutricional ni contador.
   final bool esAlimento;
 
+  /// El alimento no tiene tabla nutricional (hierbas secas, especias... que
+  /// se venden sin ella): no queda pendiente, no se cuenta en el día y no
+  /// cuenta en el cálculo de las recetas. Solo tiene sentido si [esAlimento].
+  final bool sinTabla;
+
   const Food({
     this.id,
     this.uuid,
@@ -115,12 +120,17 @@ class Food extends Equatable {
     this.actualizado,
     this.aproximado = false,
     this.esAlimento = true,
+    this.sinTabla = false,
   });
 
+  /// Lleva tabla nutricional: es un alimento y no se marcó «sin tabla».
+  /// Solo estos se cuentan en el día y en el cálculo de las recetas.
+  bool get conTabla => esAlimento && !sinTabla;
+
   /// Le faltan datos nutricionales esenciales: no se puede registrar en el
-  /// contador hasta completarlo. Un artículo que no es un alimento nunca
-  /// está pendiente (no tiene tabla).
-  bool get pendiente => esAlimento && !nutricion.estaCompleta;
+  /// contador hasta completarlo. Un artículo que no es un alimento o un
+  /// alimento sin tabla nunca está pendiente (no hay nada que completar).
+  bool get pendiente => conTabla && !nutricion.estaCompleta;
 
   /// "Leche semidesnatada · Hacendado" (o solo el nombre si es genérico).
   String get nombreCompleto =>
@@ -147,6 +157,7 @@ class Food extends Equatable {
     bool? archivado,
     bool? aproximado,
     bool? esAlimento,
+    bool? sinTabla,
   }) {
     return Food(
       id: id ?? this.id,
@@ -168,6 +179,7 @@ class Food extends Equatable {
       actualizado: actualizado,
       aproximado: aproximado ?? this.aproximado,
       esAlimento: esAlimento ?? this.esAlimento,
+      sinTabla: sinTabla ?? this.sinTabla,
     );
   }
 
@@ -188,6 +200,7 @@ class Food extends Equatable {
     archivado,
     aproximado,
     esAlimento,
+    sinTabla,
   ];
 }
 

@@ -300,6 +300,7 @@ class SyncRecipeFoods {
         archivado: false,
         aproximado: !n.exacta,
         esAlimento: true,
+        sinTabla: false,
       );
       if (_difiere(actual, deseado)) {
         try {
@@ -337,7 +338,8 @@ class SyncRecipeFoods {
       a.origenNutricion != b.origenNutricion ||
       a.archivado != b.archivado ||
       a.aproximado != b.aproximado ||
-      a.esAlimento != b.esAlimento;
+      a.esAlimento != b.esAlimento ||
+      a.sinTabla != b.sinTabla;
 
   /// Porción "porción" = peso de una ración. Devuelve true si cambió.
   Future<bool> _sincronizarPorcion(

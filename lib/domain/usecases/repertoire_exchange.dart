@@ -166,6 +166,7 @@ class ImportRepertoire {
                 notas: imp.notas,
                 aproximado: imp.aproximado,
                 esAlimento: imp.esAlimento,
+                sinTabla: imp.sinTabla,
               ),
             );
           } on DuplicateFoodException catch (e) {
@@ -173,11 +174,20 @@ class ImportRepertoire {
           }
         }
       } else {
-        final merged = politica == ConflictPolicy.conservarMios
+        // Un alimento local «sin tabla» no toma la tabla importada (se
+        // declaró sin ella). Uno local sin ningún dato sí toma el «sin tabla»
+        // importado: es el hueco que rellena.
+        final merged = local.sinTabla
+            ? local.nutricion
+            : politica == ConflictPolicy.conservarMios
             ? local.nutricion.completadaCon(imp.nutricion)
             : imp.nutricion.completadaCon(local.nutricion);
-        final conflicto = _distintos(local.nutricion, imp.nutricion);
-        final cambia = merged != local.nutricion;
+        final conflicto =
+            !local.sinTabla && _distintos(local.nutricion, imp.nutricion);
+        final sinTabla =
+            local.sinTabla ||
+            (imp.sinTabla && local.esAlimento && merged.estaVacia);
+        final cambia = merged != local.nutricion || sinTabla != local.sinTabla;
         if (conflicto) {
           report.conflictos++;
           report.nombresEnConflicto.add(local.nombreCompleto);
@@ -199,9 +209,10 @@ class ImportRepertoire {
             local.copyWith(
               categoriaId: categoria,
               nutricion: merged,
-              origenNutricion: cambia
+              origenNutricion: merged != local.nutricion
                   ? (local.origenNutricion ?? NutritionSource.importado)
                   : local.origenNutricion,
+              sinTabla: sinTabla,
               notas: notas,
               archivado: false,
             ),

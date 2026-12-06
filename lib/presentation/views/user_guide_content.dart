@@ -72,6 +72,13 @@ const List<GuideSection> guiaDeUso = [
                 'pero no registrar en el día hasta completarlo.',
           ),
           GuideItem(
+            'Sin tabla nutricional',
+            'Para lo que se vende sin tabla (romero seco en frasco, '
+                'especias...): márcalo en el alimento y deja de estar '
+                'pendiente. No se registra en el día y en las recetas no '
+                'cuenta en el cálculo, como si estuviera ignorado.',
+          ),
+          GuideItem(
             'Porción casera',
             'Una equivalencia como «1 diente = 5 g» o «1 vaso = 250 ml». '
                 'Sirve de atajo al registrar y para calcular recetas escritas '
@@ -327,7 +334,8 @@ const List<GuideSection> guiaDeUso = [
           ),
           GuideItem(
             'Aviso de pendientes',
-            'Cuántos alimentos tienen la tabla incompleta. Tócalo para verlos, '
+            'Cuántos alimentos tienen la tabla incompleta (no cuentan los '
+                'marcados «Sin tabla nutricional»). Tócalo para verlos, '
                 'primero los usados en recetas y los comprados hace poco.',
           ),
           GuideItem(
@@ -358,7 +366,9 @@ const List<GuideSection> guiaDeUso = [
             'Tabla nutricional',
             'Por 100 g o 100 ml, con su origen (a mano, de la etiqueta, '
                 'importada o calculada de una receta) y una columna por '
-                'porción casera.',
+                'porción casera. Si el alimento está marcado «Sin tabla '
+                'nutricional», en su lugar lo indica (chip «Sin tabla») y no '
+                'ofrece «Añadir al día».',
           ),
           GuideItem('Añadir al día', 'Lo registra en Calorías.'),
           GuideItem('A la lista', 'Lo añade a una lista de compra.'),
@@ -429,6 +439,13 @@ const List<GuideSection> guiaDeUso = [
             'Es un alimento',
             'Desactívalo para limpieza, higiene u hogar: no tendrá tabla '
                 'nutricional. La app lo propone según el nombre.',
+          ),
+          GuideItem(
+            'Sin tabla nutricional',
+            'Actívalo si el envase no trae tabla (hierbas secas, especias...): '
+                'no pide los datos, no queda pendiente, no se registra en el '
+                'día y no cuenta en el cálculo de las recetas. Desactívalo si '
+                'encuentras sus datos. También está al completar un pendiente.',
           ),
           GuideItem('Categoría', 'Se sugiere por el nombre; puedes cambiarla.'),
           GuideItem(
@@ -528,6 +545,12 @@ const List<GuideSection> guiaDeUso = [
                 'envolver, onoto): no suma calorías y la receta deja de pedir '
                 'que lo vincules. Sigue en la receta, en el modo cocina y en '
                 'la lista de compra, con la marca «Ignorado en el cálculo».',
+          ),
+          GuideItem(
+            'Sin tabla nutricional: no cuenta',
+            'El alimento de esa línea está marcado sin tabla (romero seco, '
+                'especias...): queda fuera del cálculo como uno ignorado, sin '
+                'necesidad de ignorarlo ni de indicar la cantidad.',
           ),
           GuideItem(
             '¿Para cuántas raciones?',

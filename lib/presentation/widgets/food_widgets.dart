@@ -81,6 +81,16 @@ class NonFoodChip extends StatelessWidget {
       TagChip('No alimentario', color: context.colores.neutro);
 }
 
+/// Distintivo de un alimento marcado sin tabla nutricional (hierbas secas,
+/// especias...): no queda pendiente ni se cuenta.
+class NoTableChip extends StatelessWidget {
+  const NoTableChip({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      TagChip('Sin tabla', color: context.colores.neutro);
+}
+
 /// Por qué es aproximada la tabla del alimento de una receta.
 String aproximadoMotivo(Recipe? receta) {
   if (receta == null) {
@@ -100,7 +110,8 @@ String aproximadoMotivo(Recipe? receta) {
 String nutritionSummary(Food f) {
   final n = f.nutricion;
   if (!f.esAlimento) return 'Artículo que no es un alimento';
-  if (n.estaVacia) return 'Sin tabla nutricional';
+  if (f.sinTabla) return 'Sin tabla nutricional';
+  if (n.estaVacia) return 'Tabla nutricional por completar';
   String v(double? x) => x == null ? '—' : AppUtils.formatNumero(x);
   return '${v(n.kcal)} kcal · G ${v(n.grasas)} · C ${v(n.carbohidratos)} · '
       'P ${v(n.proteinas)} (por 100 ${f.u})';
@@ -150,6 +161,9 @@ class FoodTile extends StatelessWidget {
           if (!food.esAlimento) ...[
             const SizedBox(width: 6),
             const NonFoodChip(),
+          ] else if (food.sinTabla) ...[
+            const SizedBox(width: 6),
+            const NoTableChip(),
           ],
         ],
       ),
@@ -263,6 +277,10 @@ class NutritionTable extends StatelessWidget {
 /// Estado de un ingrediente de receta que no cuenta en el cálculo
 /// nutricional (sal, agua, hojas para envolver...).
 const String kIgnoradoEnElCalculo = 'Ignorado en el cálculo';
+
+/// Estado de un ingrediente cuyo alimento no tiene tabla nutricional: no
+/// cuenta en el cálculo, como uno ignorado.
+const String kSinTablaEnElCalculo = 'Sin tabla nutricional: no cuenta';
 
 /// Aviso con icono y color (información, avisos, éxito).
 class InfoBanner extends StatelessWidget {

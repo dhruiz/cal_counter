@@ -18,7 +18,7 @@ class FoodFlows {
 
   /// Devuelve el alimento con la tabla completa. Si está pendiente, ofrece
   /// completarla en ese momento (formulario + lectura de etiqueta). Null si
-  /// el usuario no la completa.
+  /// el usuario no la completa (o la marca «Sin tabla nutricional»).
   static Future<Food?> ensureComplete(
     BuildContext context,
     WidgetRef ref,
@@ -91,6 +91,20 @@ class FoodFlows {
     final id = await FoodFormView.open(context, food: food, completar: true);
     if (id == null) return null;
     final updated = await ref.read(foodRepositoryProvider).getFood(id);
+    if (updated != null && !updated.conTabla) {
+      // Se marcó «Sin tabla nutricional» (o como no alimento) al completarlo.
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '«${updated.nombreCompleto}» queda sin tabla nutricional: no se '
+              'cuenta en el día.',
+            ),
+          ),
+        );
+      }
+      return null;
+    }
     if (updated == null || updated.pendiente) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -117,6 +131,17 @@ class FoodFlows {
         SnackBar(
           content: Text(
             '«${food.nombreCompleto}» no es un alimento: no se cuenta en el día.',
+          ),
+        ),
+      );
+      return false;
+    }
+    if (food.sinTabla) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '«${food.nombreCompleto}» no tiene tabla nutricional: no se '
+            'cuenta en el día.',
           ),
         ),
       );

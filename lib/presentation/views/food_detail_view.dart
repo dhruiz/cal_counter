@@ -200,7 +200,10 @@ class _Header extends ConsumerWidget {
               Chip(label: Text(food.tipo.etiqueta)),
               if (food.pendiente) const PendingChip(dense: false),
               if (!food.pendiente && food.aproximado) const ApproxChip(),
-              if (!food.esAlimento) const NonFoodChip(),
+              if (!food.esAlimento)
+                const NonFoodChip()
+              else if (food.sinTabla)
+                const NoTableChip(),
               if (food.archivado)
                 const Chip(
                   avatar: Icon(Icons.archive_outlined, size: 18),
@@ -273,6 +276,27 @@ class _NutritionCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (food.sinTabla) {
+      return _SectionCard(
+        title: 'Tabla nutricional',
+        trailing: TextButton.icon(
+          onPressed: () => FoodFormView.open(context, food: food),
+          icon: const Icon(Icons.edit, size: 18),
+          label: const Text('Editar'),
+        ),
+        children: [
+          const SizedBox(height: 8),
+          InfoBanner(
+            color: context.colores.neutro,
+            icon: Icons.info_outline,
+            text:
+                'Sin tabla nutricional: no queda pendiente, no se cuenta en el '
+                'día y no cuenta en el cálculo de las recetas. Si encuentras '
+                'sus datos, edítalo y desmarca «Sin tabla nutricional».',
+          ),
+        ],
+      );
+    }
     final portions =
         ref.watch(foodPortionsProvider(food.id!)).valueOrNull ?? const [];
     final origen = _origen(food.origenNutricion);
@@ -338,7 +362,7 @@ class _Actions extends ConsumerWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          if (food.esAlimento)
+          if (food.conTabla)
             FilledButton.icon(
               onPressed: () async {
                 final ok = await FoodFlows.registerIntake(context, ref, food);

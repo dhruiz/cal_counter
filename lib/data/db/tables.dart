@@ -4,7 +4,8 @@
 import 'package:drift/drift.dart';
 
 // Esquema de la base de datos (v1 en docs/PLAN_REDISENO_BD.md, sección 4;
-// v2 a v5 añaden las columnas marcadas y v6, las tablas del inventario).
+// v2 a v5 y v7 añaden las columnas marcadas y v6, las tablas del
+// inventario).
 // Las claves foráneas se activan en cada apertura (`PRAGMA foreign_keys`).
 // Los días se guardan como TEXT 'YYYY-MM-DD'; las marcas de tiempo como
 // ISO 8601. El dinero, en céntimos (INTEGER).
@@ -71,6 +72,10 @@ class Alimentos extends Table {
   // v3: false = artículo que no es un alimento (limpieza, higiene...): se
   // compra y se lleva su historial, pero no tiene tabla nutricional.
   BoolColumn get esAlimento => boolean().withDefault(const Constant(true))();
+  // v7: el alimento no tiene tabla nutricional (especias, hierbas secas...):
+  // nunca está pendiente, no se cuenta en el día y no cuenta en el cálculo
+  // de las recetas.
+  BoolColumn get sinTabla => boolean().withDefault(const Constant(false))();
 
   @override
   List<Set<Column>> get uniqueKeys => [

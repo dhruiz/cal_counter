@@ -45,9 +45,10 @@ class AppDatabase extends _$AppDatabase {
   /// artículos que no son alimentos y cantidad mínima en las listas. v4:
   /// grasas saturadas, azúcares y sal en lo comido y unidad del contenido de
   /// las presentaciones. v5: ingredientes ignorados en el cálculo. v6:
-  /// inventario de casa (movimientos y ajustes por alimento).
+  /// inventario de casa (movimientos y ajustes por alimento). v7: alimentos
+  /// sin tabla nutricional.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -108,6 +109,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(movimientosInventario);
         await m.createTable(inventarioAlimentos);
         await _crearIndices(_indicesV6);
+      }
+      if (from < 7) {
+        await m.addColumn(alimentos, alimentos.sinTabla);
       }
     },
     beforeOpen: (details) async {

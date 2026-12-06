@@ -7,10 +7,11 @@ import '../../domain/services/barcode.dart';
 /// Alimentos en TSV (separador TAB) para hojas de cálculo.
 ///
 /// Cabecera actual:
-/// `uuid	nombre	marca	tipo	unidad	codigos	kcal	grasas	grasas_saturadas	carbohidratos	azucares	fibra	proteinas	sal	categoria	es_alimento`
+/// `uuid	nombre	marca	tipo	unidad	codigos	kcal	grasas	grasas_saturadas	carbohidratos	azucares	fibra	proteinas	sal	categoria	es_alimento	sin_tabla`
 /// (`codigos`: códigos de barras separados por comas; celdas vacías =
 /// desconocido; `es_alimento`: `no` en los artículos que no son alimentos,
-/// vacío en el resto). Las columnas se leen por nombre: los archivos sin
+/// vacío en el resto; `sin_tabla`: `sí` en los alimentos sin tabla
+/// nutricional, vacío en el resto). Las columnas se leen por nombre: los archivos sin
 /// las últimas columnas siguen valiendo. Al importar también se acepta la cabecera antigua de
 /// 6 columnas `id	alimento	kCal	grasas	carbohidratos	proteinas` (el id se
 /// ignora).
@@ -34,6 +35,7 @@ class FoodsTsvCodec {
     'sal',
     'categoria',
     'es_alimento',
+    'sin_tabla',
   ];
 
   static const List<String> columnasLegado = [
@@ -84,6 +86,7 @@ class FoodsTsvCodec {
             _num(f.nutricion[_nutrientes[c]!]),
           _clean(rf.categoria ?? ''),
           f.esAlimento ? '' : 'no',
+          f.esAlimento && f.sinTabla ? 'sí' : '',
         ].join('\t'),
       );
     }
@@ -148,6 +151,11 @@ class FoodsTsvCodec {
       });
       final uuid = cell(cols, 'uuid');
       final categoria = cell(cols, 'categoria');
+      final esAlimento = !const {
+        'no',
+        '0',
+        'false',
+      }.contains(cell(cols, 'es_alimento').toLowerCase());
       out.add(
         RepertoireFood(
           categoria: categoria.isEmpty ? null : categoria,
@@ -159,11 +167,15 @@ class FoodsTsvCodec {
             unidad: FoodUnit.fromClave(cell(cols, 'unidad')),
             nutricion: n,
             origenNutricion: n.estaVacia ? null : NutritionSource.importado,
-            esAlimento: !const {
-              'no',
-              '0',
-              'false',
-            }.contains(cell(cols, 'es_alimento').toLowerCase()),
+            esAlimento: esAlimento,
+            sinTabla:
+                esAlimento &&
+                const {
+                  'sí',
+                  'si',
+                  '1',
+                  'true',
+                }.contains(cell(cols, 'sin_tabla').toLowerCase()),
           ),
           presentaciones: [
             for (final c in cell(cols, 'codigos').split(','))

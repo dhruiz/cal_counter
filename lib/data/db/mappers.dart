@@ -66,6 +66,7 @@ Food foodFromRow(AlimentoRow r) => Food(
   actualizado: parseIso(r.actualizado),
   aproximado: r.nutricionAproximada,
   esAlimento: r.esAlimento,
+  sinTabla: r.sinTabla,
 );
 
 /// Campos editables del alimento (sin uuid, uso ni fechas).
@@ -91,6 +92,7 @@ AlimentosCompanion foodToCompanion(Food f) {
     archivado: Value(f.archivado),
     nutricionAproximada: Value(f.aproximado),
     esAlimento: Value(f.esAlimento),
+    sinTabla: Value(f.sinTabla),
   );
 }
 

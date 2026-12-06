@@ -369,7 +369,7 @@ class _RecipeBody extends ConsumerWidget {
         size: 22,
         color: tiene ? context.colores.exito : faltaColor,
       );
-    } else if (ing.ignorado) {
+    } else if (ing.ignorado || (food != null && food.sinTabla)) {
       leading = Icon(
         Icons.do_not_disturb_on_outlined,
         size: 20,
@@ -390,6 +390,9 @@ class _RecipeBody extends ConsumerWidget {
         ? null
         : '→ ${food.nombreCompleto}'
               '${food.pendiente && !ing.ignorado ? ' (pendiente)' : ''}';
+    final estado = ing.ignorado
+        ? kIgnoradoEnElCalculo
+        : (food != null && food.sinTabla ? kSinTablaEnElCalculo : null);
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,
@@ -398,10 +401,10 @@ class _RecipeBody extends ConsumerWidget {
         _texto(ing, alimentos, factor),
         style: const TextStyle(fontSize: 16),
       ),
-      subtitle: vinculo == null && !ing.ignorado
+      subtitle: vinculo == null && estado == null
           ? null
           : Text(
-              [?vinculo, if (ing.ignorado) kIgnoradoEnElCalculo].join(' · '),
+              [?vinculo, ?estado].join(' · '),
               style: AppStyles.etiqueta(context),
             ),
       onTap: () => RecipeActions.edit(

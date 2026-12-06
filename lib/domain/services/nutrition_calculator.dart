@@ -19,7 +19,7 @@ enum IngredientIssueKind {
   unidadSinEquivalencia('Falta el peso de la porción'),
 
   /// El alimento no tiene la tabla nutricional completa.
-  alimentoPendiente('Sin tabla nutricional'),
+  alimentoPendiente('Tabla nutricional incompleta'),
 
   /// Es el alimento de una receta que, a su vez, contiene esta receta: no se
   /// cuenta para no entrar en un bucle.
@@ -173,6 +173,9 @@ RecipeNutrition calculateRecipeNutrition(
       );
       continue;
     }
+    // Alimento sin tabla nutricional (romero seco...) o que no es un
+    // alimento: no aporta datos, así que cuenta como ignorado.
+    if (!food.conTabla) continue;
     final gramos = gramsForIngredient(ing, food, porciones[id] ?? const []);
     if (gramos == null) {
       final sinCantidad = ing.cantidad == null || ing.cantidad! <= 0;
