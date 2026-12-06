@@ -335,7 +335,10 @@ class _RecipeFormViewState extends ConsumerState<RecipeFormView> {
                   child: Text(
                     [
                       food == null ? '…' : '→ ${food.nombreCompleto}',
-                      if (ing.ignorado) kIgnoradoEnElCalculo,
+                      if (ing.ignorado)
+                        kIgnoradoEnElCalculo
+                      else if (food != null && food.sinTabla)
+                        kSinTablaEnElCalculo,
                     ].join(' · '),
                     style: AppStyles.etiqueta(context),
                   ),

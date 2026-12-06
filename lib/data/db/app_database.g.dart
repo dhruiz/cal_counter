@@ -538,6 +538,21 @@ class $AlimentosTable extends Alimentos
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _sinTablaMeta = const VerificationMeta(
+    'sinTabla',
+  );
+  @override
+  late final GeneratedColumn<bool> sinTabla = GeneratedColumn<bool>(
+    'sin_tabla',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sin_tabla" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -564,6 +579,7 @@ class $AlimentosTable extends Alimentos
     actualizado,
     nutricionAproximada,
     esAlimento,
+    sinTabla,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -744,6 +760,12 @@ class $AlimentosTable extends Alimentos
         esAlimento.isAcceptableOrUnknown(data['es_alimento']!, _esAlimentoMeta),
       );
     }
+    if (data.containsKey('sin_tabla')) {
+      context.handle(
+        _sinTablaMeta,
+        sinTabla.isAcceptableOrUnknown(data['sin_tabla']!, _sinTablaMeta),
+      );
+    }
     return context;
   }
 
@@ -853,6 +875,10 @@ class $AlimentosTable extends Alimentos
         DriftSqlType.bool,
         data['${effectivePrefix}es_alimento'],
       )!,
+      sinTabla: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sin_tabla'],
+      )!,
     );
   }
 
@@ -887,6 +913,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
   final String actualizado;
   final bool nutricionAproximada;
   final bool esAlimento;
+  final bool sinTabla;
   const AlimentoRow({
     required this.id,
     required this.uuid,
@@ -912,6 +939,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
     required this.actualizado,
     required this.nutricionAproximada,
     required this.esAlimento,
+    required this.sinTabla,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -964,6 +992,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
     map['actualizado'] = Variable<String>(actualizado);
     map['nutricion_aproximada'] = Variable<bool>(nutricionAproximada);
     map['es_alimento'] = Variable<bool>(esAlimento);
+    map['sin_tabla'] = Variable<bool>(sinTabla);
     return map;
   }
 
@@ -1013,6 +1042,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
       actualizado: Value(actualizado),
       nutricionAproximada: Value(nutricionAproximada),
       esAlimento: Value(esAlimento),
+      sinTabla: Value(sinTabla),
     );
   }
 
@@ -1048,6 +1078,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
         json['nutricionAproximada'],
       ),
       esAlimento: serializer.fromJson<bool>(json['esAlimento']),
+      sinTabla: serializer.fromJson<bool>(json['sinTabla']),
     );
   }
   @override
@@ -1078,6 +1109,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
       'actualizado': serializer.toJson<String>(actualizado),
       'nutricionAproximada': serializer.toJson<bool>(nutricionAproximada),
       'esAlimento': serializer.toJson<bool>(esAlimento),
+      'sinTabla': serializer.toJson<bool>(sinTabla),
     };
   }
 
@@ -1106,6 +1138,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
     String? actualizado,
     bool? nutricionAproximada,
     bool? esAlimento,
+    bool? sinTabla,
   }) => AlimentoRow(
     id: id ?? this.id,
     uuid: uuid ?? this.uuid,
@@ -1137,6 +1170,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
     actualizado: actualizado ?? this.actualizado,
     nutricionAproximada: nutricionAproximada ?? this.nutricionAproximada,
     esAlimento: esAlimento ?? this.esAlimento,
+    sinTabla: sinTabla ?? this.sinTabla,
   );
   AlimentoRow copyWithCompanion(AlimentosCompanion data) {
     return AlimentoRow(
@@ -1178,6 +1212,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
       esAlimento: data.esAlimento.present
           ? data.esAlimento.value
           : this.esAlimento,
+      sinTabla: data.sinTabla.present ? data.sinTabla.value : this.sinTabla,
     );
   }
 
@@ -1207,7 +1242,8 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
           ..write('creado: $creado, ')
           ..write('actualizado: $actualizado, ')
           ..write('nutricionAproximada: $nutricionAproximada, ')
-          ..write('esAlimento: $esAlimento')
+          ..write('esAlimento: $esAlimento, ')
+          ..write('sinTabla: $sinTabla')
           ..write(')'))
         .toString();
   }
@@ -1238,6 +1274,7 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
     actualizado,
     nutricionAproximada,
     esAlimento,
+    sinTabla,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1266,7 +1303,8 @@ class AlimentoRow extends DataClass implements Insertable<AlimentoRow> {
           other.creado == this.creado &&
           other.actualizado == this.actualizado &&
           other.nutricionAproximada == this.nutricionAproximada &&
-          other.esAlimento == this.esAlimento);
+          other.esAlimento == this.esAlimento &&
+          other.sinTabla == this.sinTabla);
 }
 
 class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
@@ -1294,6 +1332,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
   final Value<String> actualizado;
   final Value<bool> nutricionAproximada;
   final Value<bool> esAlimento;
+  final Value<bool> sinTabla;
   const AlimentosCompanion({
     this.id = const Value.absent(),
     this.uuid = const Value.absent(),
@@ -1319,6 +1358,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
     this.actualizado = const Value.absent(),
     this.nutricionAproximada = const Value.absent(),
     this.esAlimento = const Value.absent(),
+    this.sinTabla = const Value.absent(),
   });
   AlimentosCompanion.insert({
     this.id = const Value.absent(),
@@ -1345,6 +1385,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
     required String actualizado,
     this.nutricionAproximada = const Value.absent(),
     this.esAlimento = const Value.absent(),
+    this.sinTabla = const Value.absent(),
   }) : uuid = Value(uuid),
        nombre = Value(nombre),
        creado = Value(creado),
@@ -1374,6 +1415,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
     Expression<String>? actualizado,
     Expression<bool>? nutricionAproximada,
     Expression<bool>? esAlimento,
+    Expression<bool>? sinTabla,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1401,6 +1443,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
       if (nutricionAproximada != null)
         'nutricion_aproximada': nutricionAproximada,
       if (esAlimento != null) 'es_alimento': esAlimento,
+      if (sinTabla != null) 'sin_tabla': sinTabla,
     });
   }
 
@@ -1429,6 +1472,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
     Value<String>? actualizado,
     Value<bool>? nutricionAproximada,
     Value<bool>? esAlimento,
+    Value<bool>? sinTabla,
   }) {
     return AlimentosCompanion(
       id: id ?? this.id,
@@ -1455,6 +1499,7 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
       actualizado: actualizado ?? this.actualizado,
       nutricionAproximada: nutricionAproximada ?? this.nutricionAproximada,
       esAlimento: esAlimento ?? this.esAlimento,
+      sinTabla: sinTabla ?? this.sinTabla,
     );
   }
 
@@ -1533,6 +1578,9 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
     if (esAlimento.present) {
       map['es_alimento'] = Variable<bool>(esAlimento.value);
     }
+    if (sinTabla.present) {
+      map['sin_tabla'] = Variable<bool>(sinTabla.value);
+    }
     return map;
   }
 
@@ -1562,7 +1610,8 @@ class AlimentosCompanion extends UpdateCompanion<AlimentoRow> {
           ..write('creado: $creado, ')
           ..write('actualizado: $actualizado, ')
           ..write('nutricionAproximada: $nutricionAproximada, ')
-          ..write('esAlimento: $esAlimento')
+          ..write('esAlimento: $esAlimento, ')
+          ..write('sinTabla: $sinTabla')
           ..write(')'))
         .toString();
   }
@@ -8569,6 +8618,7 @@ typedef $$AlimentosTableCreateCompanionBuilder =
       required String actualizado,
       Value<bool> nutricionAproximada,
       Value<bool> esAlimento,
+      Value<bool> sinTabla,
     });
 typedef $$AlimentosTableUpdateCompanionBuilder =
     AlimentosCompanion Function({
@@ -8596,6 +8646,7 @@ typedef $$AlimentosTableUpdateCompanionBuilder =
       Value<String> actualizado,
       Value<bool> nutricionAproximada,
       Value<bool> esAlimento,
+      Value<bool> sinTabla,
     });
 
 final class $$AlimentosTableReferences
@@ -8905,6 +8956,11 @@ class $$AlimentosTableFilterComposer
 
   ColumnFilters<bool> get esAlimento => $composableBuilder(
     column: $table.esAlimento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get sinTabla => $composableBuilder(
+    column: $table.sinTabla,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9257,6 +9313,11 @@ class $$AlimentosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get sinTabla => $composableBuilder(
+    column: $table.sinTabla,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriasTableOrderingComposer get categoriaId {
     final $$CategoriasTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9370,6 +9431,9 @@ class $$AlimentosTableAnnotationComposer
     column: $table.esAlimento,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get sinTabla =>
+      $composableBuilder(column: $table.sinTabla, builder: (column) => column);
 
   $$CategoriasTableAnnotationComposer get categoriaId {
     final $$CategoriasTableAnnotationComposer composer = $composerBuilder(
@@ -9660,6 +9724,7 @@ class $$AlimentosTableTableManager
                 Value<String> actualizado = const Value.absent(),
                 Value<bool> nutricionAproximada = const Value.absent(),
                 Value<bool> esAlimento = const Value.absent(),
+                Value<bool> sinTabla = const Value.absent(),
               }) => AlimentosCompanion(
                 id: id,
                 uuid: uuid,
@@ -9685,6 +9750,7 @@ class $$AlimentosTableTableManager
                 actualizado: actualizado,
                 nutricionAproximada: nutricionAproximada,
                 esAlimento: esAlimento,
+                sinTabla: sinTabla,
               ),
           createCompanionCallback:
               ({
@@ -9712,6 +9778,7 @@ class $$AlimentosTableTableManager
                 required String actualizado,
                 Value<bool> nutricionAproximada = const Value.absent(),
                 Value<bool> esAlimento = const Value.absent(),
+                Value<bool> sinTabla = const Value.absent(),
               }) => AlimentosCompanion.insert(
                 id: id,
                 uuid: uuid,
@@ -9737,6 +9804,7 @@ class $$AlimentosTableTableManager
                 actualizado: actualizado,
                 nutricionAproximada: nutricionAproximada,
                 esAlimento: esAlimento,
+                sinTabla: sinTabla,
               ),
           withReferenceMapper: (p0) => p0
               .map(

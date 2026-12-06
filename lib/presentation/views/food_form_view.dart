@@ -33,6 +33,10 @@ import 'barcode_scanner_view.dart';
 /// También da de alta artículos que no son alimentos (limpieza, higiene...):
 /// sin tabla nutricional, pero con sus compras y precios. Con [soloAlimento]
 /// (ingredientes de recetas) no se ofrece esa opción.
+///
+/// Un alimento se puede marcar «Sin tabla nutricional» (romero seco en
+/// frasco, especias...): no queda pendiente, no se cuenta en el día y no
+/// cuenta en el cálculo de las recetas.
 class FoodFormView extends ConsumerStatefulWidget {
   final Food? food;
   final String? nombreInicial;
@@ -98,7 +102,17 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
   /// Elección del usuario sobre «Es un alimento» (null = la propuesta).
   bool? _esAlimentoElegido;
 
+  /// «Sin tabla nutricional»: el envase no la trae (solo para alimentos).
+  late bool _sinTabla;
+
   bool get _isNew => widget.food == null;
+
+  /// Es el alimento de una receta: su tabla se calcula, no se marca «sin
+  /// tabla».
+  bool get _esDeReceta {
+    final id = widget.food?.id;
+    return id != null && ref.read(recipeByFoodProvider(id)).valueOrNull != null;
+  }
 
   /// Es un alimento: lo elegido, lo que ya era o lo que sugiere el nombre.
   bool get _esAlimento {
@@ -132,6 +146,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
     _categoriaId = f?.categoriaId;
     _categoriaElegida = f != null;
     _origen = f?.origenNutricion;
+    _sinTabla = f?.sinTabla ?? false;
   }
 
   /// Categoría efectiva: la elegida, o la que sugiere el nombre al crear.
@@ -237,8 +252,10 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
       return;
     }
     final esAlimento = _esAlimento;
-    final nutricion = esAlimento ? _nutricion : NutritionFacts.vacia;
-    if (esAlimento && !await _confirmAvisos(nutricion.avisos)) return;
+    final sinTabla = esAlimento && _sinTabla && !_esDeReceta;
+    final conTabla = esAlimento && !sinTabla;
+    final nutricion = conTabla ? _nutricion : NutritionFacts.vacia;
+    if (conTabla && !await _confirmAvisos(nutricion.avisos)) return;
 
     final base = widget.food ?? const Food(nombre: '');
     final cambioTabla = nutricion != (widget.food?.nutricion);
@@ -258,6 +275,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
           : (_origen ?? NutritionSource.manual),
       notas: _notesCtrl.text.trim(),
       esAlimento: esAlimento,
+      sinTabla: sinTabla,
     );
 
     setState(() => _saving = true);
@@ -364,6 +382,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
     final receta = foodId == null
         ? null
         : ref.watch(recipeByFoodProvider(foodId)).valueOrNull;
+    final sinTabla = esAlimento && _sinTabla && receta == null;
     final title = widget.completar
         ? 'Completar tabla nutricional'
         : (_isNew
@@ -434,6 +453,21 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                   value: esAlimento,
                   onChanged: (v) => setState(() => _esAlimentoElegido = v),
                 ),
+              if (esAlimento && receta == null)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Sin tabla nutricional'),
+                  subtitle: Text(
+                    sinTabla
+                        ? 'El envase no la trae (hierbas secas, especias...): '
+                              'no queda pendiente, no se cuenta en el día y no '
+                              'cuenta en el cálculo de las recetas.'
+                        : 'Márcalo si el envase no trae tabla nutricional '
+                              '(hierbas secas, especias...).',
+                  ),
+                  value: sinTabla,
+                  onChanged: (v) => setState(() => _sinTabla = v),
+                ),
               const SizedBox(height: 12),
               SegmentedButton<FoodType>(
                 segments: [
@@ -459,7 +493,9 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                 children: [
                   Expanded(
                     child: Text(
-                      esAlimento ? 'Tabla nutricional' : 'Se mide en',
+                      esAlimento && !sinTabla
+                          ? 'Tabla nutricional'
+                          : 'Se mide en',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -475,7 +511,7 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                   ),
                 ],
               ),
-              if (esAlimento) ...[
+              if (esAlimento && !sinTabla) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _readLabel,
@@ -493,7 +529,9 @@ class _FoodFormViewState extends ConsumerState<FoodFormView> {
                     text:
                         'Faltan: ${faltan.map((n) => n.etiqueta.toLowerCase()).join(', ')}. '
                         'Puedes guardar igualmente: quedará pendiente y no se '
-                        'podrá registrar en el contador hasta completarlo.',
+                        'podrá registrar en el contador hasta completarlo.'
+                        '${receta == null ? ' Si el envase no trae tabla, '
+                                  'marca «Sin tabla nutricional».' : ''}',
                   ),
               ],
               if (_isNew) ...[

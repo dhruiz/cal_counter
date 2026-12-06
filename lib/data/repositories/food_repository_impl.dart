@@ -10,11 +10,12 @@ import '../../domain/services/text_filter.dart';
 import '../db/app_database.dart';
 import '../db/mappers.dart';
 
-/// Condición SQL (sobre el alias `a`) de un alimento pendiente de completar.
-/// Un artículo que no es un alimento nunca está pendiente.
+/// Condición SQL (sobre el alias `a`) de un alimento pendiente de completar
+/// (como `Food.pendiente`). Un artículo que no es un alimento o un alimento
+/// sin tabla nunca está pendiente.
 const String kPendienteSql =
-    '(a.es_alimento = 1 AND (a.kcal IS NULL OR a.proteinas IS NULL '
-    'OR a.grasas IS NULL OR a.carbohidratos IS NULL))';
+    '(a.es_alimento = 1 AND a.sin_tabla = 0 AND (a.kcal IS NULL '
+    'OR a.proteinas IS NULL OR a.grasas IS NULL OR a.carbohidratos IS NULL))';
 
 /// Repertorio de alimentos sobre Drift.
 class FoodRepositoryImpl implements FoodRepository {

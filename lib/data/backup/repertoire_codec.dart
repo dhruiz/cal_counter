@@ -11,7 +11,7 @@ import '../../domain/errors/domain_errors.dart';
 /// ```json
 /// {"formato": "cal_counter/repertorio", "version": 1, "exportado": "...",
 ///  "alimentos": [{"uuid", "nombre", "marca", "tipo", "unidad", "categoria",
-///    "es_alimento" (solo si es false),
+///    "es_alimento" (solo si es false), "sin_tabla" (solo si es true),
 ///    "nutricion": {"kcal", ..., "origen", "aproximada" (solo si true)},
 ///    "notas",
 ///    "porciones": [{"nombre", "gramos"}],
@@ -66,6 +66,7 @@ class RepertoireCodec {
       'unidad': f.unidad.clave,
       if ((rf.categoria ?? '').isNotEmpty) 'categoria': rf.categoria,
       if (!f.esAlimento) 'es_alimento': false,
+      if (f.esAlimento && f.sinTabla) 'sin_tabla': true,
       if (!n.estaVacia)
         'nutricion': {
           for (final e in _claves.entries)
@@ -206,6 +207,7 @@ class RepertoireCodec {
         notas: _str(a['notas']).isEmpty ? null : _str(a['notas']),
         aproximado: aproximada,
         esAlimento: a['es_alimento'] != false,
+        sinTabla: a['es_alimento'] != false && a['sin_tabla'] == true,
       ),
       porciones: [
         for (final p in (a['porciones'] as List?) ?? const [])

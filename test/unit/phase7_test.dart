@@ -287,7 +287,7 @@ void main() {
 
         final tsv = FoodsTsvCodec.encode(rep);
         expect(
-          tsv.split('\n').first.endsWith('\tcategoria\tes_alimento'),
+          tsv.split('\n').first.endsWith('\tcategoria\tes_alimento\tsin_tabla'),
           isTrue,
         );
         expect(

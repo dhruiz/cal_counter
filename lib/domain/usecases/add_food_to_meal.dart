@@ -7,7 +7,8 @@ import '../repositories/meal_repository.dart';
 /// guardan YA escalados: `factor = cantidad / 100`.
 ///
 /// Un alimento pendiente (sin tabla nutricional completa) no se registra:
-/// sería contar ceros. La UI pide completarlo antes.
+/// sería contar ceros. La UI pide completarlo antes. Tampoco uno marcado
+/// «sin tabla» ni un artículo que no es un alimento.
 class AddFoodToMeal {
   static double? _escalar(double? v, double factor) =>
       v == null ? null : v * factor;
@@ -23,6 +24,15 @@ class AddFoodToMeal {
   }) async {
     if (quantity <= 0) {
       throw const ValidationException('La cantidad debe ser mayor que 0.');
+    }
+    if (!food.conTabla) {
+      throw ValidationException(
+        food.esAlimento
+            ? '"${food.nombreCompleto}" no tiene tabla nutricional: no se '
+                  'cuenta en el día.'
+            : '"${food.nombreCompleto}" no es un alimento: no se cuenta en '
+                  'el día.',
+      );
     }
     final n = food.nutricion;
     if (!n.estaCompleta) {
