@@ -203,6 +203,15 @@ const List<GuideSection> guiaDeUso = [
             'Salen de Datos personales (engranaje). Los carbohidratos son lo '
                 'que queda de las kcal tras las proteínas y las grasas.',
           ),
+          GuideItem(
+            'Widget en la pantalla de inicio',
+            'Los cuatro anillos de hoy sin abrir la app. Mantén pulsado un '
+                'hueco de la pantalla de inicio, toca Widgets y elige '
+                '«Balance del día» de CalCounter. Se actualiza al registrar o '
+                'borrar una ingesta y al cambiar los objetivos o la paleta, y '
+                'a medianoche vuelve a empezar. Tócalo para abrir la app. '
+                'Sigue el modo claro u oscuro del móvil.',
+          ),
         ],
       ),
       GuideTopic(

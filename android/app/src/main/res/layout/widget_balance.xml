@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget «Balance del día» (BalanceWidget.kt): los cuatro anillos de
+     Calorías en columnas. Los anillos y los textos los pone el código; aquí
+     quedan los de un widget sin datos (también es la vista previa). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_fondo"
+    android:orientation="horizontal"
+    android:paddingStart="6dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:id="@+id/columna_kcal"
+        style="@style/WidgetColumna">
+
+        <ImageView
+            android:id="@+id/anillo_kcal"
+            style="@style/WidgetAnillo" />
+
+        <TextView
+            style="@style/WidgetNombre"
+            android:text="@string/widget_calorias" />
+
+        <TextView
+            android:id="@+id/valor_kcal"
+            style="@style/WidgetValor" />
+
+        <TextView
+            android:id="@+id/resto_kcal"
+            style="@style/WidgetResto" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/columna_proteinas"
+        style="@style/WidgetColumna">
+
+        <ImageView
+            android:id="@+id/anillo_proteinas"
+            style="@style/WidgetAnillo" />
+
+        <TextView
+            style="@style/WidgetNombre"
+            android:text="@string/widget_proteinas" />
+
+        <TextView
+            android:id="@+id/valor_proteinas"
+            style="@style/WidgetValor" />
+
+        <TextView
+            android:id="@+id/resto_proteinas"
+            style="@style/WidgetResto" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/columna_grasas"
+        style="@style/WidgetColumna">
+
+        <ImageView
+            android:id="@+id/anillo_grasas"
+            style="@style/WidgetAnillo" />
+
+        <TextView
+            style="@style/WidgetNombre"
+            android:text="@string/widget_grasas" />
+
+        <TextView
+            android:id="@+id/valor_grasas"
+            style="@style/WidgetValor" />
+
+        <TextView
+            android:id="@+id/resto_grasas"
+            style="@style/WidgetResto" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/columna_carbohidratos"
+        style="@style/WidgetColumna">
+
+        <ImageView
+            android:id="@+id/anillo_carbohidratos"
+            style="@style/WidgetAnillo" />
+
+        <TextView
+            style="@style/WidgetNombre"
+            android:text="@string/widget_carbohidratos" />
+
+        <TextView
+            android:id="@+id/valor_carbohidratos"
+            style="@style/WidgetValor" />
+
+        <TextView
+            android:id="@+id/resto_carbohidratos"
+            style="@style/WidgetResto" />
+    </LinearLayout>
+</LinearLayout>

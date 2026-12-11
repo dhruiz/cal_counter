@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget «Balance del día» (BalanceWidget.kt). Los colores de los anillos
+     son los de la paleta de la app; estos son el fondo y los textos (los del
+     modo oscuro, en values-night). -->
+<resources>
+    <string name="widget_balance_nombre">Balance del día</string>
+    <string name="widget_balance_descripcion">Calorías, proteínas, grasas y carbohidratos de hoy frente a tus objetivos</string>
+    <string name="widget_calorias">Calorías</string>
+    <string name="widget_proteinas">Proteínas</string>
+    <string name="widget_grasas">Grasas</string>
+    <string name="widget_carbohidratos">Carbohidratos</string>
+    <string name="widget_sin_dato">—</string>
+
+    <color name="widget_fondo">#FFFAF8FD</color>
+    <color name="widget_texto">#FF1C1B1F</color>
+    <color name="widget_texto_suave">#FF49454F</color>
+    <color name="widget_pista">#2449454F</color>
+    <!-- El anilloExceso de AppColors. -->
+    <color name="widget_exceso">#FFC62828</color>
+
+    <style name="WidgetColumna">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+    </style>
+
+    <style name="WidgetAnillo">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:src">@drawable/widget_anillo_vacio</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- En Android 8+ (values-v26) el texto además se encoge si no cabe. -->
+    <style name="WidgetTexto">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="WidgetNombre" parent="WidgetTexto">
+        <item name="android:layout_height">17dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_texto</item>
+    </style>
+
+    <style name="WidgetValor" parent="WidgetTexto">
+        <item name="android:layout_height">15dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:text">@string/widget_sin_dato</item>
+        <item name="android:textColor">@color/widget_texto</item>
+    </style>
+
+    <style name="WidgetResto" parent="WidgetTexto">
+        <item name="android:layout_height">15dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/widget_texto_suave</item>
+    </style>
+</resources>

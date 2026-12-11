@@ -31,7 +31,7 @@ Cuatro pestañas (`MainShell`, `NavigationBar` + `IndexedStack`):
 
 | Pestaña | Contenido |
 |---|---|
-| **Calorías** | «Balance nutricional del día»: anillos de kcal, proteínas, grasas y carbohidratos frente a los objetivos y totales de grasas saturadas, azúcares y sal; *Registrar ingesta de...* (buscar por texto o escanear) y *Gestionar ingestas del día* (editar cantidades, renombrar, guardar una comida como alimento, exportar el día). |
+| **Calorías** | «Balance nutricional del día»: anillos de kcal, proteínas, grasas y carbohidratos frente a los objetivos y totales de grasas saturadas, azúcares y sal; *Registrar ingesta de...* (buscar por texto o escanear) y *Gestionar ingestas del día* (editar cantidades, renombrar, guardar una comida como alimento, exportar el día). Los cuatro anillos también están en un **widget de la pantalla de inicio** de Android («Balance del día»). |
 | **Alimentos** | El repertorio: búsqueda sin tildes o por código de barras, filtros (pendientes, envasados, genéricos, preparados, **no alimentarios**, archivados) y **filtro por categoría**, insignia con los **pendientes de completar** y ficha de cada alimento (tabla nutricional, categoría, porciones caseras, presentaciones y códigos, precios por tienda y €/kg, recetas que lo usan). |
 | **Recetas** | Cada receta es **un alimento más** («Nombre · Receta», por 100 g) que se mantiene al día solo y se apunta en Calorías por gramos. Ingredientes elegidos **desde el buscador** (como en el contador) con su cantidad; **peso final** al terminar (descontando la olla) para una tabla exacta, o **aproximada** con aviso mientras falte; **escalar raciones** y llevarlas a la lista de compra como mínimo; **ideas** («Sugiéreme algo», ordenar por lo que hace tiempo que no preparas, filtrar por categoría); búsqueda por los ingredientes que tienes; modo cocina; importar desde texto/plantilla/JSON/CSV. |
 | **Compras** | Listas de compra con precio de referencia y **agrupadas por pasillos** (orden general o el de una tienda), cantidades **mínimas** de las recetas con el envase que las cubre, **modo carrito** con o sin lista (escanear lo que metes en el carrito con total en vivo **por tienda**, incluidas las **etiquetas de báscula** de los frescos al peso), artículos que **no son alimentos** (limpieza, higiene...) con su historial, e historial de precios exportable, con **buscador** y el **gasto por categoría**. Arriba, la tarjeta **En casa**. |
@@ -96,6 +96,7 @@ lib/
     repositories/  implementaciones Drift
     backup/        repertoire_codec (JSON), foods_tsv_codec, full_backup, legacy_db
     ocr/           mlkit_text_recognizer
+    home_widget/   android_home_screen_widget (canal con el widget «Balance del día»)
     parsers/       recipe_text_codec (importar recetas desde texto)
   presentation/
     providers/     core_providers.dart (BD, repositorios, casos de uso) y uno por módulo
@@ -361,6 +362,11 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 - **Exportar el día** (`ExportDayToCsv`): TAB, cabecera `nombre_comida\tcantidad\talimento\tgrasas\tcarbos\tproteinas\tkcal`, fila final `Total`. **Tras exportar con éxito vacía `comidas` e `items_comida`.**
 - **Nuevo día** (`CheckNewDayOnStartup`): al abrir la app **o al volver a primer plano** (`AppLifecycleListener` → `HomeNotifier.syncToday()`), si hay items **y** la última fecha es anterior a hoy, se ofrece exportar o descartar el día anterior. Si la app quedó abierta pasada la medianoche, el contador pasa solo al día nuevo.
 - **Decimales**: los campos numéricos aceptan coma o punto, y Material está en español (`flutter_localizations`, `es-ES`).
+- **Widget «Balance del día»** (pantalla de inicio de Android, 4 × 2 celdas, redimensionable): los cuatro anillos de hoy con el porcentaje, lo consumido / el objetivo y lo que queda o el exceso. Tocarlo abre la app.
+  - **Lo dibuja Android** (`BalanceWidget.kt`: `AppWidgetProvider`, `RemoteViews` con `layout/widget_balance.xml`; los anillos se pintan como `NutrientRing` en mapas de bits). Sin paquetes de Flutter.
+  - **La app le envía los datos** por el canal `cal_counter/widget` (`AndroidHomeScreenWidget`, `homeScreenWidgetProvider`): `balanceWidgetDataProvider` reúne los totales de `homeProvider`, los objetivos de `settingsProvider` y los colores de los anillos de la paleta (claro y oscuro), y `balanceWidgetSyncProvider` (escuchado en `MainShell`) los envía cuando cambian; datos iguales no se reenvían. Android los guarda en sus `SharedPreferences` (`widget_balance`) y redibuja los widgets colocados.
+  - **Cambio de día sin abrir la app**: si los datos son de otro día, el widget muestra el día vacío con los objetivos. Una alarma inexacta (sin despertar el móvil) lo redibuja poco después de medianoche, y también al cambiar la hora o la zona horaria. Sin actualización periódica.
+  - **Claro y oscuro**: sigue el modo del sistema. En Android 12+ el lanzador recibe los anillos en las dos versiones y cambia solo; antes se pintan con el modo del momento. Fondo y textos en `values/` y `values-night/widget_balance.xml`.
 
 ---
 
@@ -377,6 +383,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
 - **iOS**: `Info.plist` incluye `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription`. No se ha probado en iOS.
 - `file_saver` se eliminó (aplicaba KGP y bloqueaba la toolchain); no reintroducirlo.
 - **Nombre visible: «CalCounter»** (`android:label` del manifiesto y `title` de `MaterialApp`, que es el de la lista de apps recientes). El paquete, la base de datos, los nombres de archivo y los formatos de intercambio (`cal_counter/repertorio`, `cal_counter/respaldo`) siguen siendo `cal_counter`: cambiarlos rompería los respaldos ya guardados.
+- **Widget «Balance del día»**: receptor `.BalanceWidgetProvider` (no exportado) en el manifiesto, `xml/widget_balance_info.xml` y el canal en `MainActivity`. Ver [Calorías: objetivos, TDEE y día](#calorías-objetivos-tdee-y-día).
 - **Icono**: anillo de progreso abierto con una hoja (una manzana), sobre fondo violeta. Adaptativo (`mipmap-anydpi-v26/ic_launcher.xml`: fondo, frente y capa monocroma para el icono temático de Android 13+) y clásico (`ic_launcher.png`) para Android 7. Todo lo genera `tool/icono/generar_icono.py` (Pillow y numpy) a partir de su geometría y sus colores, junto con el logo en `docs/marca/` (`icono.svg`, `simbolo.svg` sin fondo, `icono_1024.png` e `icono_play_512.png` para la ficha de Google Play). No editar los PNG a mano: cambiar las constantes del script y volver a ejecutarlo.
 
 ---
@@ -409,6 +416,7 @@ El reconocedor se inyecta con `labelRecognizerProvider` (sustituible en tests).
   - respaldo completo
   - lectura del `.db` de la v1.2 (`test/fixtures/`) y migración completa de una instalación antigua
 - `test/unit/nutrition_label_parser_test.dart`: 23 casos: una y dos columnas, ruido de OCR, solo kJ, multilingüe, alemán, ración, sodio, trazas, "<" y ">", incoherencias, agrupación por geometría y peso neto.
+- `test/unit/balance_widget_test.dart`: widget «Balance del día»: mensaje a Android (claves que lee `BalanceWidget.kt`), sin la parte nativa o fuera de Android no falla, y la app envía los anillos de hoy al abrir y al cambiar una ingesta, los objetivos o la paleta (no los reenvía si no cambian).
 - `test/unit/schema_v7_test.dart`: **migración v6 → v7** (desde `test/fixtures/schema_v6.sql`): los alimentos existentes siguen con su tabla (y los pendientes, pendientes), marcar uno sin tabla lo saca de los pendientes y el esquema queda idéntico a una instalación nueva.
 - `test/unit/no_table_test.dart`: alimentos sin tabla nutricional: nunca pendientes (también en SQL y en el filtro), fuera del contador, fuera del cálculo de las recetas (con y sin cantidad; el alimento de la receta sale exacto y nunca se marca), repertorio (solo si es verdad; al importar rellena el hueco de un alimento vacío y no pisa la marca local), TSV y respaldo completo (también los anteriores, sin la columna).
 - `test/unit/schema_v6_test.dart`: **migración v5 → v6** (desde `test/fixtures/schema_v5.sql`): crea las tablas de «En casa» sin tocar lo que había y deja el esquema idéntico a una instalación nueva.
