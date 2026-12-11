@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget «Balance del día» con los colores del sistema (Material You),
+     modo claro: tonos del fondo de pantalla, como los iconos tematizados. -->
+<resources>
+    <color name="widget_fondo_sistema">@android:color/system_accent2_50</color>
+    <color name="widget_texto_sistema">@android:color/system_neutral1_900</color>
+    <color name="widget_texto_suave_sistema">@android:color/system_neutral2_700</color>
+</resources>

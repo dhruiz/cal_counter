@@ -17,6 +17,11 @@
     <color name="widget_pista">#2449454F</color>
     <!-- El anilloExceso de AppColors. -->
     <color name="widget_exceso">#FFC62828</color>
+    <!-- Colores del sistema (Material You): en values-v31 y values-night-v31.
+         Solo se usan en Android 12+; estos los hacen existir antes. -->
+    <color name="widget_fondo_sistema">@color/widget_fondo</color>
+    <color name="widget_texto_sistema">@color/widget_texto</color>
+    <color name="widget_texto_suave_sistema">@color/widget_texto_suave</color>
 
     <style name="WidgetColumna">
         <item name="android:layout_width">0dp</item>
@@ -37,9 +42,11 @@
         <item name="android:importantForAccessibility">no</item>
     </style>
 
-    <!-- En Android 8+ (values-v26) el texto además se encoge si no cabe. -->
+    <!-- El tamaño lo ajusta el código para que quepan (BalanceWidget.kt);
+         estos son los del diseño sin datos y la vista previa. -->
     <style name="WidgetTexto">
         <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
@@ -47,7 +54,6 @@
     </style>
 
     <style name="WidgetNombre" parent="WidgetTexto">
-        <item name="android:layout_height">17dp</item>
         <item name="android:layout_marginTop">4dp</item>
         <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -55,15 +61,34 @@
     </style>
 
     <style name="WidgetValor" parent="WidgetTexto">
-        <item name="android:layout_height">15dp</item>
         <item name="android:textSize">11sp</item>
         <item name="android:text">@string/widget_sin_dato</item>
         <item name="android:textColor">@color/widget_texto</item>
     </style>
 
     <style name="WidgetResto" parent="WidgetTexto">
-        <item name="android:layout_height">15dp</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textColor">@color/widget_texto_suave</item>
+    </style>
+
+    <!-- Fondo transparente con texto claro (widget_balance_sombra.xml): la
+         sombra lo hace legible aunque el fondo de pantalla tenga zonas claras
+         o mucho detalle. -->
+    <style name="WidgetNombre.Sombra">
+        <item name="android:shadowColor">#B3000000</item>
+        <item name="android:shadowRadius">4</item>
+        <item name="android:shadowDy">1</item>
+    </style>
+
+    <style name="WidgetValor.Sombra">
+        <item name="android:shadowColor">#B3000000</item>
+        <item name="android:shadowRadius">4</item>
+        <item name="android:shadowDy">1</item>
+    </style>
+
+    <style name="WidgetResto.Sombra">
+        <item name="android:shadowColor">#B3000000</item>
+        <item name="android:shadowRadius">4</item>
+        <item name="android:shadowDy">1</item>
     </style>
 </resources>

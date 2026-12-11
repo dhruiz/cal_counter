@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del widget con la forma «redonda» (WidgetForma). El color lo cambia
+     el código con los colores del sistema. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/widget_fondo" />
+    <corners android:radius="32dp" />
+</shape>

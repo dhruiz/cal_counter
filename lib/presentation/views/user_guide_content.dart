@@ -208,9 +208,20 @@ const List<GuideSection> guiaDeUso = [
             'Los cuatro anillos de hoy sin abrir la app. Mantén pulsado un '
                 'hueco de la pantalla de inicio, toca Widgets y elige '
                 '«Balance del día» de CalCounter. Se actualiza al registrar o '
-                'borrar una ingesta y al cambiar los objetivos o la paleta, y '
-                'a medianoche vuelve a empezar. Tócalo para abrir la app. '
-                'Sigue el modo claro u oscuro del móvil.',
+                'borrar una ingesta y al cambiar los objetivos, la paleta o su '
+                'estilo, y a medianoche vuelve a empezar. Tócalo para abrir la '
+                'app. Sigue el modo claro u oscuro del móvil.',
+          ),
+          GuideItem(
+            'Estilo del widget',
+            'En el engranaje → Apariencia, «Widget de la pantalla de '
+                'inicio», con una vista previa: fondo opaco, translúcido o '
+                'transparente (los anillos sobre el fondo de pantalla, con el '
+                'texto claro u oscuro según este), colores de la paleta de la '
+                'app o del sistema (Android 12 o posterior: los del fondo de '
+                'pantalla, a juego con los iconos), forma de las esquinas, '
+                'tamaño del texto y grosor de los anillos. El tamaño del '
+                'widget se cambia estirándolo en la pantalla de inicio.',
           ),
         ],
       ),
