@@ -9,8 +9,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- El fondo va aparte para cambiar su forma, su opacidad y su color
-         (estilo del widget en Ajustes → Apariencia) sin tocar lo demás. -->
+    <!-- El fondo va aparte para cambiar su opacidad y su color (ajustes del
+         widget, WidgetConfigActivity) sin tocar lo demás. -->
     <ImageView
         android:id="@+id/fondo"
         android:layout_width="match_parent"
@@ -20,7 +20,6 @@
         android:src="@drawable/widget_fondo" />
 
     <LinearLayout
-        android:id="@+id/contenido"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"

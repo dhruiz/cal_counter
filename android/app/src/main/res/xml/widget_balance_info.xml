@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget «Balance del día»: 4 × 2 celdas por defecto, redimensionable. Sin
-     actualización periódica: lo actualiza la app al cambiar el día y una
-     alarma poco después de medianoche (BalanceWidget.kt). -->
+<!-- Widget «Balance del día»: 4 × 2 celdas por defecto; se puede estirar
+     desde 2 × 1 y cambia de forma con el tamaño. Sin actualización
+     periódica: lo actualiza la app al cambiar el día y una alarma poco
+     después de medianoche (BalanceWidget.kt). Ajustes al mantenerlo pulsado
+     (Android 12+; antes, al colocarlo): WidgetConfigActivity. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.example.cal_counter.WidgetConfigActivity"
     android:description="@string/widget_balance_descripcion"
     android:initialLayout="@layout/widget_balance"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="180dp"
-    android:minResizeHeight="100dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="50dp"
     android:previewLayout="@layout/widget_balance"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

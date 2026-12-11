@@ -208,20 +208,28 @@ const List<GuideSection> guiaDeUso = [
             'Los cuatro anillos de hoy sin abrir la app. Mantén pulsado un '
                 'hueco de la pantalla de inicio, toca Widgets y elige '
                 '«Balance del día» de CalCounter. Se actualiza al registrar o '
-                'borrar una ingesta y al cambiar los objetivos, la paleta o su '
-                'estilo, y a medianoche vuelve a empezar. Tócalo para abrir la '
-                'app. Sigue el modo claro u oscuro del móvil.',
+                'borrar una ingesta y al cambiar los objetivos o la paleta, y '
+                'a medianoche vuelve a empezar. Tócalo para abrir la app.',
           ),
           GuideItem(
-            'Estilo del widget',
-            'En el engranaje → Apariencia, «Widget de la pantalla de '
-                'inicio», con una vista previa: fondo opaco, translúcido o '
-                'transparente (los anillos sobre el fondo de pantalla, con el '
-                'texto claro u oscuro según este), colores de la paleta de la '
-                'app o del sistema (Android 12 o posterior: los del fondo de '
-                'pantalla, a juego con los iconos), forma de las esquinas, '
-                'tamaño del texto y grosor de los anillos. El tamaño del '
-                'widget se cambia estirándolo en la pantalla de inicio.',
+            'Tamaño y forma del widget',
+            'Mantenlo pulsado y arrastra sus bordes: desde 2 × 1 celdas. '
+                'Cambia de forma con el tamaño: grande, cuatro columnas con '
+                'lo comido, el objetivo y lo que queda; ancho y bajo, una '
+                'píldora con los cuatro anillos; cuadrado, los cuatro anillos '
+                'uno dentro de otro con las kcal que quedan; y pequeño, una '
+                'píldora con las kcal.',
+          ),
+          GuideItem(
+            'Ajustes del widget',
+            'Mantenlo pulsado y toca Ajustes (en Android 11 o anterior salen '
+                'al colocarlo). Con la vista previa sobre tu fondo de pantalla '
+                'eliges los colores (desde Android 12, los del sistema, a '
+                'juego con el fondo de pantalla y los iconos, o los de la '
+                'app), el modo (como el móvil, claro u oscuro) y la '
+                'transparencia. Con mucha transparencia, el texto se pone '
+                'claro u oscuro según el fondo de pantalla. Cada widget tiene '
+                'sus ajustes.',
           ),
         ],
       ),
