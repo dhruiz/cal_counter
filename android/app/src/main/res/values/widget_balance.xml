@@ -11,6 +11,18 @@
     <string name="widget_carbohidratos">Carbohidratos</string>
     <string name="widget_sin_dato">—</string>
 
+    <!-- Ajustes del widget (WidgetConfigActivity). -->
+    <string name="widget_ajustes_titulo">Personalizar widget</string>
+    <string name="widget_ajustes_colores">Colores</string>
+    <string name="widget_ajustes_colores_sistema">Del sistema, a juego con el fondo de pantalla</string>
+    <string name="widget_ajustes_colores_app">De la app</string>
+    <string name="widget_ajustes_modo">Modo</string>
+    <string name="widget_ajustes_modo_automatico">Como el móvil</string>
+    <string name="widget_ajustes_modo_claro">Claro</string>
+    <string name="widget_ajustes_modo_oscuro">Oscuro</string>
+    <string name="widget_ajustes_modo_sin_fondo">Con tanta transparencia, el texto se adapta al fondo de pantalla.</string>
+    <string name="widget_ajustes_transparencia">Transparencia: %1$d %%</string>
+
     <color name="widget_fondo">#FFFAF8FD</color>
     <color name="widget_texto">#FF1C1B1F</color>
     <color name="widget_texto_suave">#FF49454F</color>
@@ -22,6 +34,34 @@
     <color name="widget_fondo_sistema">@color/widget_fondo</color>
     <color name="widget_texto_sistema">@color/widget_texto</color>
     <color name="widget_texto_suave_sistema">@color/widget_texto_suave</color>
+    <color name="widget_anillo1_sistema">@color/widget_texto_suave</color>
+    <color name="widget_anillo2_sistema">@color/widget_texto_suave</color>
+    <color name="widget_anillo3_sistema">@color/widget_texto_suave</color>
+
+    <!-- Ajustes del widget: el fondo de pantalla detrás de la vista previa.
+         El padre, claro aquí y oscuro en values-night. -->
+    <style name="WidgetAjustesPadre" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+
+    <style name="WidgetAjustesTema" parent="WidgetAjustesPadre">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">?android:attr/colorBackground</item>
+    </style>
+
+    <style name="WidgetAjustesApartado">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:textAppearance">?android:attr/textAppearanceMedium</item>
+        <item name="android:textColor">?android:attr/colorAccent</item>
+    </style>
+
+    <style name="WidgetAjustesOpcion">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
 
     <style name="WidgetColumna">
         <item name="android:layout_width">0dp</item>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ajustes del widget «Balance del día» (WidgetConfigActivity): arriba, el
+     widget tal cual sobre el fondo de pantalla; abajo, las opciones. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/vista_previa"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="160dp"
+        android:padding="24dp" />
+
+    <ScrollView
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_ajustes_panel">
+
+        <LinearLayout
+            android:id="@+id/opciones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_ajustes_titulo"
+                android:textAppearance="?android:attr/textAppearanceLarge" />
+
+            <TextView
+                android:id="@+id/titulo_colores"
+                style="@style/WidgetAjustesApartado"
+                android:text="@string/widget_ajustes_colores" />
+
+            <RadioGroup
+                android:id="@+id/colores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/colores_sistema"
+                    style="@style/WidgetAjustesOpcion"
+                    android:text="@string/widget_ajustes_colores_sistema" />
+
+                <RadioButton
+                    android:id="@+id/colores_app"
+                    style="@style/WidgetAjustesOpcion"
+                    android:text="@string/widget_ajustes_colores_app" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/WidgetAjustesApartado"
+                android:text="@string/widget_ajustes_modo" />
+
+            <RadioGroup
+                android:id="@+id/modo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/modo_automatico"
+                    style="@style/WidgetAjustesOpcion"
+                    android:text="@string/widget_ajustes_modo_automatico" />
+
+                <RadioButton
+                    android:id="@+id/modo_claro"
+                    style="@style/WidgetAjustesOpcion"
+                    android:text="@string/widget_ajustes_modo_claro" />
+
+                <RadioButton
+                    android:id="@+id/modo_oscuro"
+                    style="@style/WidgetAjustesOpcion"
+                    android:text="@string/widget_ajustes_modo_oscuro" />
+            </RadioGroup>
+
+            <!-- Con poco fondo, el modo no se usa: manda el fondo de pantalla. -->
+            <TextView
+                android:id="@+id/modo_sin_fondo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_ajustes_modo_sin_fondo"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/titulo_transparencia"
+                style="@style/WidgetAjustesApartado" />
+
+            <SeekBar
+                android:id="@+id/transparencia"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:max="100" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -12,50 +12,47 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
+import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import androidx.annotation.RequiresApi
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
 
 /**
  * Widget «Balance del día» de la pantalla de inicio: los cuatro anillos de
  * Calorías (calorías, proteínas, grasas y carbohidratos de hoy frente al
- * objetivo). Tocarlo abre la app.
+ * objetivo). Tocarlo abre la app; mantenerlo pulsado → Ajustes abre
+ * [WidgetConfigActivity] (colores, modo y transparencia de cada widget).
  *
  * La app le envía los datos por el canal [BalanceWidget.CANAL] cada vez que
  * cambian (`balanceWidgetSyncProvider`); aquí se guardan y se dibujan. Si los
  * datos son de otro día (pasó la medianoche sin abrir la app), muestra el día
  * vacío con los objetivos: una alarma lo redibuja poco después de medianoche.
  *
- * Estilo (`WidgetStyle`, Ajustes → Apariencia): opacidad del fondo, colores
- * de la paleta de la app o del sistema (Material You, Android 12+), forma de
- * las esquinas, tamaño del texto y grosor de los anillos. Sin fondo, el texto
- * es claro (con sombra) u oscuro según el fondo de pantalla al dibujarlo.
+ * Forma y diseño según el tamaño, como los widgets de Google: cuatro
+ * columnas con textos, una píldora con los anillos en fila (bajo y ancho),
+ * una «galleta» con los anillos concéntricos (cuadrado) o una píldora con las
+ * kcal (bajo y estrecho). En Android 12+ va un diseño por orientación y el
+ * lanzador cambia solo al estirarlo.
  */
 class BalanceWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         BalanceWidget.actualizar(context, manager, ids)
     }
 
-    /** Al cambiar de tamaño: los textos se ajustan al nuevo hueco. */
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,
@@ -63,6 +60,10 @@ class BalanceWidgetProvider : AppWidgetProvider() {
         opciones: Bundle,
     ) {
         BalanceWidget.actualizar(context, manager, intArrayOf(id))
+    }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        BalanceWidget.borrarEstilos(context, ids)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -79,6 +80,17 @@ class BalanceWidgetProvider : AppWidgetProvider() {
     }
 }
 
+/** Estilo de un widget colocado; lo elige su pantalla de ajustes. */
+data class WidgetEstilo(
+    /** Colores del sistema (Material You, Android 12+) en vez de los de la app. */
+    val coloresSistema: Boolean = false,
+    val modo: Modo = Modo.AUTOMATICO,
+    /** 1 = fondo opaco; 0 = sin fondo. */
+    val opacidad: Float = 1f,
+) {
+    enum class Modo { AUTOMATICO, CLARO, OSCURO }
+}
+
 object BalanceWidget {
     /** Canal de la app (`AndroidHomeScreenWidget`). */
     const val CANAL = "cal_counter/widget"
@@ -87,36 +99,29 @@ object BalanceWidget {
     private const val PREFERENCIAS = "widget_balance"
     private const val FECHA = "fecha"
 
-    // Estilo (`WidgetStyle.toMap`), con los valores por defecto de la app.
-    private const val OPACIDAD = "opacidadFondo"
-    private const val COLORES = "colores"
-    private const val FORMA = "forma"
-    private const val ESCALA_TEXTO = "escalaTexto"
-    private const val GROSOR = "grosor"
-    private const val GROSOR_NORMAL = 0.09f
+    /** Por debajo de esta opacidad, el texto va sobre el fondo de pantalla. */
+    const val OPACIDAD_SOBRE_FONDO = 0.5f
 
-    private val FONDOS = mapOf(
-        "recta" to R.drawable.widget_fondo_recta,
-        "redonda" to R.drawable.widget_fondo_redonda,
-        "pildora" to R.drawable.widget_fondo_pildora,
-    )
-
-    /** Lado de los anillos dibujados; el diseño los encaja en su hueco. */
-    private const val LADO_DP = 96
-    private const val LADO_MAX_PX = 288
+    /** Tamaños (dp) que separan los diseños. */
+    private const val ANCHO_FILA = 200f
+    private const val ALTO_COLUMNAS = 100f
 
     /** Hueco del widget si el lanzador no lo dice (el de widget_balance_info). */
-    private const val ANCHO_DP = 250
-    private const val ALTO_DP = 110
+    private const val ANCHO_DP = 250f
+    private const val ALTO_DP = 110f
 
-    /** Márgenes del contenido (los de widget_balance.xml) y de cada columna. */
+    /** Lado mayor de las imágenes de los diseños pequeños (memoria de RemoteViews). */
+    private const val IMAGEN_MAX_PX = 640f
+    private const val ANILLO_MAX_PX = 288
+
+    /** Márgenes de widget_balance.xml. */
     private const val MARGEN_LADO_DP = 6f
     private const val MARGEN_ARRIBA_DP = 10f
     private const val MARGEN_ABAJO_DP = 8f
     private const val MARGEN_COLUMNA_DP = 4f
     private const val MARGEN_NOMBRE_DP = 4f
 
-    /** Tamaños del texto con escala 1 y el mínimo al encogerlo. */
+    /** Tamaños del texto de las columnas y el mínimo al encogerlo. */
     private const val NOMBRE_SP = 12f
     private const val VALOR_SP = 11f
     private const val MINIMO_SP = 7f
@@ -124,31 +129,6 @@ object BalanceWidget {
     /** Los textos no ocupan más de esta parte del alto: el resto, los anillos. */
     private const val PARTE_TEXTOS = 0.5f
     private const val INTERLINEADO = 1.2f
-
-    /** Tinta de los textos y del anillo pintado. */
-    private class Tinta(
-        val texto: Int,
-        val suave: Int,
-        val exceso: Int,
-        val alfaPista: Float,
-        val sombra: Boolean,
-    )
-
-    /** Sin fondo, sobre un fondo de pantalla oscuro o claro. */
-    private val TINTA_CLARA = Tinta(
-        texto = 0xFFFFFFFF.toInt(),
-        suave = 0xE6FFFFFF.toInt(),
-        exceso = 0xFFFF8A80.toInt(),
-        alfaPista = 0.3f,
-        sombra = true,
-    )
-    private val TINTA_OSCURA = Tinta(
-        texto = 0xFF1C1B1F.toInt(),
-        suave = 0xFF3B383E.toInt(),
-        exceso = 0xFFB71C1C.toInt(),
-        alfaPista = 0.3f,
-        sombra = false,
-    )
 
     private class Anillo(
         /** Clave del mensaje y de las preferencias (`BalanceWidgetData`). */
@@ -188,6 +168,14 @@ object BalanceWidget {
         ),
     )
 
+    /** La versión clara y la oscura; la misma si no la elige el lanzador. */
+    private class Tintas(val clara: Tinta, val oscura: Tinta) {
+        val fija get() = clara === oscura
+    }
+
+    /** Lo que se dibuja en una actualización, sea cual sea el tamaño. */
+    private class Dibujo(val balance: Balance, val tintas: Tintas, val opacidad: Float)
+
     /** Guarda los datos que envía la app (`BalanceWidgetData.toMap`). */
     fun guardar(context: Context, datos: Map<*, *>) {
         val e = preferencias(context).edit()
@@ -198,12 +186,33 @@ object BalanceWidget {
         }
         colores(datos["coloresClaros"]).forEachIndexed { i, c -> e.putInt("claro$i", c) }
         colores(datos["coloresOscuros"]).forEachIndexed { i, c -> e.putInt("oscuro$i", c) }
-        // Lo que falte, con su valor por defecto al leerlo.
-        for (clave in listOf(OPACIDAD, ESCALA_TEXTO, GROSOR)) {
-            val v = datos[clave] as? Number
-            if (v != null) e.putFloat(clave, v.toFloat()) else e.remove(clave)
+        e.apply()
+    }
+
+    fun estilo(context: Context, id: Int): WidgetEstilo {
+        val p = preferencias(context)
+        return WidgetEstilo(
+            coloresSistema = p.getBoolean("estilo${id}_sistema", false),
+            modo = WidgetEstilo.Modo.entries.getOrElse(p.getInt("estilo${id}_modo", 0)) {
+                WidgetEstilo.Modo.AUTOMATICO
+            },
+            opacidad = p.getFloat("estilo${id}_opacidad", 1f),
+        )
+    }
+
+    fun guardarEstilo(context: Context, id: Int, estilo: WidgetEstilo) {
+        preferencias(context).edit()
+            .putBoolean("estilo${id}_sistema", estilo.coloresSistema)
+            .putInt("estilo${id}_modo", estilo.modo.ordinal)
+            .putFloat("estilo${id}_opacidad", estilo.opacidad)
+            .apply()
+    }
+
+    fun borrarEstilos(context: Context, ids: IntArray) {
+        val e = preferencias(context).edit()
+        for (id in ids) {
+            for (sufijo in listOf("sistema", "modo", "opacidad")) e.remove("estilo${id}_$sufijo")
         }
-        for (clave in listOf(COLORES, FORMA)) e.putString(clave, datos[clave] as? String)
         e.apply()
     }
 
@@ -216,177 +225,238 @@ object BalanceWidget {
         if (ids.isNotEmpty()) actualizar(context, manager, ids)
     }
 
-    /** Cada widget por separado: los textos se ajustan a su tamaño. */
+    /** Cada widget con su estilo y su tamaño. */
     fun actualizar(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, vista(context, manager.getAppWidgetOptions(id)))
+        for (id in ids) {
+            val dibujo = dibujo(context, estilo(context, id))
+            val tamanos = tamanos(manager.getAppWidgetOptions(id))
+            val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && tamanos.size > 1) {
+                RemoteViews(tamanos.associateWith { vista(context, dibujo, it, conClic = true) })
+            } else {
+                vista(context, dibujo, tamanos.first(), conClic = true)
+            }
+            manager.updateAppWidget(id, views)
+        }
         programarMedianoche(context)
     }
 
-    private fun vista(context: Context, opciones: Bundle): RemoteViews {
-        val p = preferencias(context)
-        val opacidad = p.getFloat(OPACIDAD, 1f)
-        val sistema = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            p.getString(COLORES, null) == "sistema"
-        val noche = esNoche(context)
-        // Sin fondo, la tinta la decide el fondo de pantalla. Con fondo, en
-        // Android 12+ el lanzador elige la versión clara u oscura (null);
-        // antes, la del modo del momento.
-        val sobreFondo = when {
-            opacidad > 0f -> null
-            fondoDePantallaClaro(context) -> TINTA_OSCURA
-            else -> TINTA_CLARA
-        }
-        val tintaFija = when {
-            sobreFondo != null -> sobreFondo
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> null
-            else -> tintaDeModo(context, noche, sistema = false)
-        }
+    /** El widget con [estilo] a [tamano] (dp), sin abrir la app al tocarlo: la vista previa de los ajustes. */
+    fun vistaPrevia(context: Context, estilo: WidgetEstilo, tamano: SizeF): RemoteViews =
+        vista(context, dibujo(context, estilo), tamano, conClic = false)
 
+    /** Tamaños del widget (dp): el de cada orientación en Android 12+; antes, el de vertical. */
+    fun tamanos(opciones: Bundle): List<SizeF> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val lista = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                opciones.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                opciones.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            }
+            if (!lista.isNullOrEmpty()) return lista.distinct()
+        }
+        val ancho = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val alto = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        return listOf(
+            SizeF(
+                if (ancho > 0) ancho.toFloat() else ANCHO_DP,
+                if (alto > 0) alto.toFloat() else ALTO_DP,
+            ),
+        )
+    }
+
+    private fun vista(context: Context, d: Dibujo, tamano: SizeF, conClic: Boolean): RemoteViews {
+        val views = if (tamano.width >= ANCHO_FILA && tamano.height >= ALTO_COLUMNAS) {
+            columnas(context, d, tamano)
+        } else {
+            imagen(context, d, tamano)
+        }
+        if (conClic) views.setOnClickPendingIntent(android.R.id.background, abrirApp(context))
+        return views
+    }
+
+    /** Diseños pequeños: forma, anillos y textos en una sola imagen. */
+    private fun imagen(context: Context, d: Dibujo, tamano: SizeF): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_balance_imagen)
+        val escala = min(context.resources.displayMetrics.density, IMAGEN_MAX_PX / max(tamano.width, tamano.height))
+        val w = max(1, (tamano.width * escala).roundToInt())
+        val h = max(1, (tamano.height * escala).roundToInt())
+        val b = d.balance
+        val pintar: (Tinta) -> Bitmap = when {
+            tamano.width >= ANCHO_FILA -> { t -> WidgetPintor.fila(w, h, b, t) }
+            tamano.height >= ALTO_COLUMNAS -> { t -> WidgetPintor.compacto(w, h, b, t) }
+            else -> { t -> WidgetPintor.estrecho(w, h, b, t) }
+        }
+        imagen(views, R.id.imagen, d.tintas, pintar)
+        if (b.conDatos) {
+            views.setContentDescription(R.id.imagen, ANILLOS.indices.joinToString(" ") { descripcion(b, it) })
+        }
+        return views
+    }
+
+    /** Cuatro columnas: anillo, nombre, consumido / objetivo y lo que queda. */
+    private fun columnas(context: Context, d: Dibujo, tamano: SizeF): RemoteViews {
+        val tintas = d.tintas
         val views = RemoteViews(
             context.packageName,
-            if (sobreFondo?.sombra == true) R.layout.widget_balance_sombra else R.layout.widget_balance,
+            if (tintas.fija && tintas.clara.sombra) R.layout.widget_balance_sombra else R.layout.widget_balance,
         )
-        views.setOnClickPendingIntent(android.R.id.background, abrirApp(context))
-
-        val forma = p.getString(FORMA, null)
-        val pildora = forma == "pildora"
-        if (opacidad <= 0f) {
+        if (d.opacidad <= 0f) {
             views.setViewVisibility(R.id.fondo, View.GONE)
         } else {
-            FONDOS[forma]?.let { views.setImageViewResource(R.id.fondo, it) }
-            if (opacidad < 1f) views.setInt(R.id.fondo, "setImageAlpha", (opacidad * 255).roundToInt())
-            // Con el modo del sistema: el lanzador resuelve el recurso.
-            if (sistema) views.setColor(R.id.fondo, "setColorFilter", R.color.widget_fondo_sistema)
+            if (d.opacidad < 1f) views.setInt(R.id.fondo, "setImageAlpha", (d.opacidad * 255).roundToInt())
+            color(views, R.id.fondo, "setColorFilter", tintas) { it.fondo }
         }
 
-        // Hueco de cada columna (en vertical: el ancho mínimo y el alto máximo).
+        // Hueco de cada columna y de los textos.
         val m = context.resources.displayMetrics
-        val ancho = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: ANCHO_DP
-        val alto = opciones.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: ALTO_DP
-        // La píldora curva los extremos: más margen a los lados.
-        val lado = MARGEN_LADO_DP + if (pildora) alto * 0.15f else 0f
-        if (pildora) {
-            views.setViewPadding(
-                R.id.contenido,
-                px(lado, m), px(MARGEN_ARRIBA_DP, m), px(lado, m), px(MARGEN_ABAJO_DP, m),
-            )
-        }
-        val anchoColumna = px((ancho - 2 * lado) / ANILLOS.size - MARGEN_COLUMNA_DP, m).toFloat()
-        val altoTextos = px((alto - MARGEN_ARRIBA_DP - MARGEN_ABAJO_DP) * PARTE_TEXTOS - MARGEN_NOMBRE_DP, m)
+        val anchoColumna = px((tamano.width - 2 * MARGEN_LADO_DP) / ANILLOS.size - MARGEN_COLUMNA_DP, m)
+        val altoContenido = px(tamano.height - MARGEN_ARRIBA_DP - MARGEN_ABAJO_DP, m)
+        val altoTextos = altoContenido * PARTE_TEXTOS - px(MARGEN_NOMBRE_DP, m)
 
-        val conDatos = p.contains(FECHA)
-        val deHoy = p.getString(FECHA, null) == fechaDeHoy()
-        val consumidos = ANILLOS.map { if (deHoy) p.getFloat(it.clave, 0f).toDouble() else 0.0 }
-        val objetivos = ANILLOS.map { p.getFloat(it.clave + "Objetivo", 0f).toDouble() }
+        val b = d.balance
         // Sin datos (la app aún no se ha abierto) quedan los del diseño.
         val valores = ANILLOS.mapIndexed { i, a ->
-            if (conDatos) "${entero(consumidos[i])} / ${entero(objetivos[i])}${a.unidadColumna}"
+            if (b.conDatos) "${entero(b.consumidos[i])} / ${entero(b.objetivos[i])}${a.unidadColumna}"
             else context.getString(R.string.widget_sin_dato)
         }
-        val restantes = ANILLOS.indices.map { objetivos[it] - consumidos[it] }
-        val restos = restantes.map { if (it < 0) "Exceso: ${entero(-it)}" else "Quedan ${entero(it)}" }
-        val restosColumna = ANILLOS.mapIndexed { i, a ->
-            if (conDatos) restos[i] + a.unidadColumna else ""
-        }
+        val restos = ANILLOS.mapIndexed { i, a -> if (b.conDatos) resto(b, i) + a.unidadColumna else "" }
 
         // El mismo tamaño en las cuatro columnas: el que quepa en todas.
-        val escala = p.getFloat(ESCALA_TEXTO, 1f)
-        var nombrePx = tamanoQueCabe(ANILLOS.map { it.nombre }, NOMBRE_SP * escala, true, anchoColumna, m)
-        var valorPx = tamanoQueCabe(valores + restosColumna, VALOR_SP * escala, false, anchoColumna, m)
+        var nombrePx = tamanoQueCabe(ANILLOS.map { it.nombre }, NOMBRE_SP, true, anchoColumna, m)
+        var valorPx = tamanoQueCabe(valores + restos, VALOR_SP, false, anchoColumna, m)
         val altura = (nombrePx + 2 * valorPx) * INTERLINEADO
         if (altura > altoTextos) {
             val minimo = sp(MINIMO_SP, m)
             nombrePx = max(minimo, nombrePx * altoTextos / altura)
             valorPx = max(minimo, valorPx * altoTextos / altura)
         }
+        val lado = min(
+            ANILLO_MAX_PX,
+            min(anchoColumna, altoContenido - (nombrePx + 2 * valorPx) * INTERLINEADO - px(MARGEN_NOMBRE_DP, m))
+                .roundToInt().coerceAtLeast(1),
+        )
 
-        val grosor = p.getFloat(GROSOR, GROSOR_NORMAL)
-        val ladoAnillo = min(LADO_MAX_PX, px(LADO_DP.toFloat(), m))
-        val gris = context.getColor(R.color.widget_texto_suave)
-        val sistemaClaro = if (sistema) coloresSistema(context, oscuro = false) else null
-        val sistemaOscuro = if (sistema) coloresSistema(context, oscuro = true) else null
-        // Las dos versiones que elige el lanzador (solo sin tinta fija).
-        val tintaClara by lazy { tintaDeModo(context, false, sistema) }
-        val tintaOscura by lazy { tintaDeModo(context, true, sistema) }
         ANILLOS.forEachIndexed { i, a ->
             views.setTextViewTextSize(a.nombreVista, TypedValue.COMPLEX_UNIT_PX, nombrePx)
             views.setTextViewTextSize(a.valor, TypedValue.COMPLEX_UNIT_PX, valorPx)
             views.setTextViewTextSize(a.resto, TypedValue.COMPLEX_UNIT_PX, valorPx)
             views.setTextViewText(a.valor, valores[i])
-            views.setTextViewText(a.resto, restosColumna[i])
-            val exceso = conDatos && restantes[i] < 0
-            if (tintaFija != null) {
-                views.setTextColor(a.nombreVista, tintaFija.texto)
-                views.setTextColor(a.valor, tintaFija.texto)
-                views.setTextColor(a.resto, if (exceso) tintaFija.exceso else tintaFija.suave)
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Recursos: el lanzador los resuelve con el modo del sistema.
-                // Los de la app ya los pone el diseño.
-                if (sistema) {
-                    views.setColor(a.nombreVista, "setTextColor", R.color.widget_texto_sistema)
-                    views.setColor(a.valor, "setTextColor", R.color.widget_texto_sistema)
-                    views.setColor(a.resto, "setTextColor", R.color.widget_texto_suave_sistema)
-                }
-                if (exceso) views.setColor(a.resto, "setTextColor", R.color.widget_exceso)
-            }
-            if (!conDatos) return@forEachIndexed
-
-            views.setContentDescription(
-                a.columna,
-                "${a.nombre}: ${entero(consumidos[i])} de ${entero(objetivos[i])} ${a.unidad}. " +
-                    "${restos[i]} ${a.unidad}.",
-            )
-            val claro = sistemaClaro?.get(i) ?: p.getInt("claro$i", gris)
-            val oscuro = sistemaOscuro?.get(i) ?: p.getInt("oscuro$i", gris)
-            fun anillo(color: Int, tinta: Tinta) =
-                pintar(context, consumidos[i], objetivos[i], color, tinta, grosor, ladoAnillo)
-            if (tintaFija != null) {
-                // Texto claro (fondo de pantalla oscuro o modo oscuro): los
-                // colores del modo oscuro.
-                val versionOscura = sobreFondo?.sombra ?: noche
-                views.setImageViewBitmap(a.anillo, anillo(if (versionOscura) oscuro else claro, tintaFija))
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                views.setIcon(
-                    a.anillo,
-                    "setImageIcon",
-                    Icon.createWithBitmap(anillo(claro, tintaClara)),
-                    Icon.createWithBitmap(anillo(oscuro, tintaOscura)),
-                )
+            views.setTextViewText(a.resto, restos[i])
+            val exceso = b.conDatos && b.restante(i) < 0
+            color(views, a.nombreVista, "setTextColor", tintas) { it.texto }
+            color(views, a.valor, "setTextColor", tintas) { it.texto }
+            color(views, a.resto, "setTextColor", tintas) { if (exceso) it.exceso else it.suave }
+            if (b.conDatos) {
+                views.setContentDescription(a.columna, descripcion(b, i))
+                imagen(views, a.anillo, tintas) { WidgetPintor.anilloSuelto(lado, b, i, it) }
             }
         }
         return views
     }
 
-    /** Tinta con fondo (opaco o translúcido) en el modo claro u oscuro. */
-    private fun tintaDeModo(context: Context, noche: Boolean, sistema: Boolean): Tinta {
-        val c = contextoDeModo(context, noche)
-        return Tinta(
-            texto = c.getColor(if (sistema) R.color.widget_texto_sistema else R.color.widget_texto),
-            suave = c.getColor(
-                if (sistema) R.color.widget_texto_suave_sistema else R.color.widget_texto_suave,
-            ),
-            exceso = c.getColor(R.color.widget_exceso),
-            alfaPista = 0.14f,
-            sombra = false,
+    /** Un color de cada versión: fijo, o el lanzador lo elige con el modo del sistema. */
+    private fun color(views: RemoteViews, id: Int, metodo: String, t: Tintas, elegir: (Tinta) -> Int) {
+        if (!t.fija && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorInt(id, metodo, elegir(t.clara), elegir(t.oscura))
+        } else {
+            views.setInt(id, metodo, elegir(t.clara))
+        }
+    }
+
+    private fun imagen(views: RemoteViews, id: Int, t: Tintas, pintar: (Tinta) -> Bitmap) {
+        if (!t.fija && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setIcon(
+                id,
+                "setImageIcon",
+                Icon.createWithBitmap(pintar(t.clara)),
+                Icon.createWithBitmap(pintar(t.oscura)),
+            )
+        } else {
+            views.setImageViewBitmap(id, pintar(t.clara))
+        }
+    }
+
+    private fun resto(b: Balance, i: Int): String {
+        val r = b.restante(i)
+        return if (r < 0) "Exceso: ${entero(-r)}" else "Quedan ${entero(r)}"
+    }
+
+    private fun descripcion(b: Balance, i: Int): String {
+        val a = ANILLOS[i]
+        return "${a.nombre}: ${entero(b.consumidos[i])} de ${entero(b.objetivos[i])} ${a.unidad}. " +
+            "${resto(b, i)} ${a.unidad}."
+    }
+
+    private fun dibujo(context: Context, estilo: WidgetEstilo): Dibujo {
+        val p = preferencias(context)
+        val deHoy = p.getString(FECHA, null) == fechaDeHoy()
+        val balance = Balance(
+            conDatos = p.contains(FECHA),
+            consumidos = ANILLOS.map { if (deHoy) p.getFloat(it.clave, 0f).toDouble() else 0.0 },
+            objetivos = ANILLOS.map { p.getFloat(it.clave + "Objetivo", 0f).toDouble() },
         )
+        return Dibujo(balance, tintas(context, estilo), estilo.opacidad)
     }
 
     /**
-     * Anillos con los colores del sistema (los del fondo de pantalla): el
-     * acento principal, el terciario, el secundario (más apagado) y el
-     * principal girado hacia un tono vecino. Tono claro sobre oscuro y al
-     * revés, como los de la paleta.
+     * Casi sin fondo, la versión la decide el fondo de pantalla (texto claro
+     * con sombra u oscuro). Con fondo, la del modo elegido; en automático,
+     * en Android 12+ el lanzador elige la clara o la oscura y antes se usa
+     * la del modo del momento.
      */
-    @RequiresApi(Build.VERSION_CODES.S)
-    private fun coloresSistema(context: Context, oscuro: Boolean): List<Int> {
-        fun acento(claro: Int, enOscuro: Int) = context.getColor(if (oscuro) enOscuro else claro)
-        val a1 = acento(android.R.color.system_accent1_600, android.R.color.system_accent1_200)
-        val a2 = acento(android.R.color.system_accent2_600, android.R.color.system_accent2_200)
-        val a3 = acento(android.R.color.system_accent3_600, android.R.color.system_accent3_200)
+    private fun tintas(context: Context, estilo: WidgetEstilo): Tintas {
+        val sistema = estilo.coloresSistema && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val p = preferencias(context)
+        val gris = context.getColor(R.color.widget_texto_suave)
+        fun tinta(noche: Boolean, sobreFondo: Boolean): Tinta {
+            val c = contextoDeModo(context, noche)
+            val anillos = if (sistema) {
+                coloresSistema(c)
+            } else {
+                List(ANILLOS.size) { p.getInt(if (noche) "oscuro$it" else "claro$it", gris) }
+            }
+            return Tinta(
+                texto = c.getColor(if (sistema) R.color.widget_texto_sistema else R.color.widget_texto),
+                suave = c.getColor(
+                    if (sistema) R.color.widget_texto_suave_sistema else R.color.widget_texto_suave,
+                ),
+                exceso = c.getColor(R.color.widget_exceso),
+                fondo = c.getColor(if (sistema) R.color.widget_fondo_sistema else R.color.widget_fondo),
+                opacidad = estilo.opacidad,
+                alfaPista = if (sobreFondo) 0.3f else 0.14f,
+                sombra = sobreFondo && noche,
+                anillos = anillos,
+            )
+        }
+
+        val noche = when {
+            estilo.opacidad < OPACIDAD_SOBRE_FONDO -> !fondoDePantallaClaro(context)
+            estilo.modo == WidgetEstilo.Modo.CLARO -> false
+            estilo.modo == WidgetEstilo.Modo.OSCURO -> true
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> null
+            else -> esNoche(context)
+        }
+        if (noche == null) return Tintas(tinta(false, false), tinta(true, false))
+        val t = tinta(noche, estilo.opacidad < OPACIDAD_SOBRE_FONDO)
+        return Tintas(t, t)
+    }
+
+    /**
+     * Anillos con los colores del sistema (los del fondo de pantalla, en el
+     * modo de [c]): tres acentos y el principal girado hacia un tono vecino.
+     */
+    private fun coloresSistema(c: Context): List<Int> {
+        val principal = c.getColor(R.color.widget_anillo1_sistema)
         val hsv = FloatArray(3)
-        Color.colorToHSV(a1, hsv)
+        Color.colorToHSV(principal, hsv)
         hsv[0] = (hsv[0] + 320f) % 360f
-        return listOf(a1, a3, a2, Color.HSVToColor(hsv))
+        return listOf(
+            principal,
+            c.getColor(R.color.widget_anillo2_sistema),
+            c.getColor(R.color.widget_anillo3_sistema),
+            Color.HSVToColor(hsv),
+        )
     }
 
     /**
@@ -422,63 +492,6 @@ object BalanceWidget {
         }
         val mayor = textos.maxOf { letra.measureText(it) }
         return if (mayor <= ancho) letra.textSize else max(sp(MINIMO_SP, m), letra.textSize * ancho / mayor)
-    }
-
-    /**
-     * Anillo como el de la app (`NutrientRing`): pista tenue, tramo consumido
-     * hasta el 100 %, el excedente en el color de exceso encima y el
-     * porcentaje en el centro.
-     */
-    private fun pintar(
-        context: Context,
-        consumido: Double,
-        objetivo: Double,
-        color: Int,
-        tinta: Tinta,
-        grosorRelativo: Float,
-        lado: Int,
-    ): Bitmap {
-        val bitmap = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val progreso = (if (objetivo > 0) consumido / objetivo else 0.0)
-            .takeIf { it.isFinite() } ?: 0.0
-        val grosor = lado * grosorRelativo
-        val centro = lado / 2f
-        val radio = (lado - grosor) / 2f
-        val rect = RectF(centro - radio, centro - radio, centro + radio, centro + radio)
-
-        val trazo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = grosor
-        }
-        trazo.color = conAlfa(color, tinta.alfaPista)
-        canvas.drawCircle(centro, centro, radio, trazo)
-
-        trazo.strokeCap = Paint.Cap.ROUND
-        val barrido = 360f * progreso.coerceIn(0.0, 1.0).toFloat()
-        if (barrido > 0f) {
-            trazo.color = color
-            canvas.drawArc(rect, -90f, barrido, false, trazo)
-        }
-        if (progreso > 1) {
-            trazo.color = tinta.exceso
-            canvas.drawArc(rect, -90f, 360f * (progreso - 1).coerceIn(0.0, 1.0).toFloat(), false, trazo)
-        }
-
-        val texto = if (objetivo > 0) "${(progreso * 100).roundToLong()} %" else "—"
-        val letra = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = if (progreso > 1) tinta.exceso else tinta.texto
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            textSize = lado * 0.22f
-            if (tinta.sombra) setShadowLayer(lado * 0.03f, 0f, lado * 0.01f, 0xB3000000.toInt())
-        }
-        // Que quepa dentro del anillo (como el FittedBox de la app).
-        val hueco = lado - 2 * (grosor + 2 * context.resources.displayMetrics.density)
-        val ancho = letra.measureText(texto)
-        if (ancho > hueco && hueco > 0) letra.textSize *= hueco / ancho
-        canvas.drawText(texto, centro, centro - (letra.descent() + letra.ascent()) / 2, letra)
-        return bitmap
     }
 
     private fun programarMedianoche(context: Context) {
@@ -536,31 +549,16 @@ object BalanceWidget {
         return context.createConfigurationContext(config)
     }
 
-    private fun px(dp: Float, m: DisplayMetrics): Int =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, m).roundToInt()
+    fun px(dp: Float, m: DisplayMetrics): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, m)
 
     /** Respeta el tamaño de letra del sistema (también el no lineal de Android 14). */
     private fun sp(sp: Float, m: DisplayMetrics): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, m)
-
-    private fun conAlfa(color: Int, alfa: Float): Int =
-        (color and 0x00FFFFFF) or ((alfa * 255).roundToInt() shl 24)
 
     private fun numero(v: Any?): Float = (v as? Number)?.toFloat() ?: 0f
 
     // Los ARGB opacos superan 2^31 y llegan como Long: toInt() da el mismo color.
     private fun colores(v: Any?): List<Int> =
         (v as? List<*>)?.mapNotNull { (it as? Number)?.toInt() } ?: emptyList()
-
-    /** Entero con separador de miles español, como `_fmt` de la app («1.234»). */
-    private fun entero(v: Double): String {
-        val n = if (v.isFinite()) v.roundToLong() else 0L
-        val cifras = abs(n).toString()
-        val s = StringBuilder()
-        cifras.forEachIndexed { i, c ->
-            if (i > 0 && (cifras.length - i) % 3 == 0) s.append('.')
-            s.append(c)
-        }
-        return if (n < 0) "-$s" else s.toString()
-    }
 }

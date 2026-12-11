@@ -42,6 +42,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Ajustes del widget «Balance del día» (mantenerlo pulsado → Ajustes).
+             Pública porque la abre el lanzador; solo acepta widgets propios. -->
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/widget_ajustes_titulo"
+            android:taskAffinity=""
+            android:theme="@style/WidgetAjustesTema">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- Widget «Balance del día» de la pantalla de inicio
              (BalanceWidget.kt). Además de las actualizaciones del sistema,
              se redibuja si cambian la hora o la zona horaria (otro día). -->

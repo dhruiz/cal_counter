@@ -5,4 +5,9 @@
     <color name="widget_fondo_sistema">@android:color/system_accent2_50</color>
     <color name="widget_texto_sistema">@android:color/system_neutral1_900</color>
     <color name="widget_texto_suave_sistema">@android:color/system_neutral2_700</color>
+    <!-- Anillos: acento principal, terciario y secundario (más apagado); el
+         cuarto lo saca el código del principal. Tono oscuro sobre claro. -->
+    <color name="widget_anillo1_sistema">@android:color/system_accent1_600</color>
+    <color name="widget_anillo2_sistema">@android:color/system_accent3_600</color>
+    <color name="widget_anillo3_sistema">@android:color/system_accent2_600</color>
 </resources>

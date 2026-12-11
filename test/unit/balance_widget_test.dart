@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cal_counter/core/palettes.dart';
 import 'package:cal_counter/data/db/app_database.dart';
 import 'package:cal_counter/data/home_widget/android_home_screen_widget.dart';
@@ -8,8 +10,6 @@ import 'package:cal_counter/presentation/providers/balance_widget_provider.dart'
 import 'package:cal_counter/presentation/providers/home_provider.dart';
 import 'package:cal_counter/presentation/providers/settings_provider.dart';
 import 'package:cal_counter/presentation/providers/theme_provider.dart';
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,11 +81,6 @@ void main() {
           'carbohidratosObjetivo': 222.5,
           'coloresClaros': [0xFF6D28D9, 1, 2, 3],
           'coloresOscuros': [0xFFA78BFA, 4, 5, 6],
-          'opacidadFondo': 1.0,
-          'colores': 'app',
-          'forma': 'sistema',
-          'escalaTexto': 1.0,
-          'grosor': 0.09,
         });
       },
     );
@@ -210,80 +205,52 @@ void main() {
           .updateSettings(ajustes.copyWith(kcalTarget: 1800));
       await settle();
       expect(widget.recibidos.last.kcalObjetivo, 1800);
-
-      // Otro estilo del widget: se envía y queda guardado.
-      const estilo = WidgetStyle(
-        fondo: WidgetFondo.transparente,
-        colores: WidgetColores.sistema,
-        forma: WidgetForma.pildora,
-        texto: WidgetTexto.grande,
-        grosor: WidgetGrosor.fino,
-      );
-      await container.read(widgetStyleProvider.notifier).set(estilo);
-      await settle();
-      expect(widget.recibidos.last.estilo, estilo);
-      expect(widget.recibidos.last.toMap(), containsPair('opacidadFondo', 0.0));
-      expect(widget.recibidos.last.toMap(), containsPair('forma', 'pildora'));
-      expect(widget.recibidos.last.toMap(), containsPair('escalaTexto', 1.2));
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('widget_fondo'), 'transparente');
-      expect(prefs.getString('widget_colores'), 'sistema');
-      expect(prefs.getString('widget_forma'), 'pildora');
-      expect(prefs.getString('widget_texto'), 'grande');
-      expect(prefs.getString('widget_grosor'), 'fino');
     });
   });
 
-  group('WidgetStyleNotifier', () {
-    test(
-      'carga el estilo guardado; uno desconocido, el de por defecto',
-      () async {
-        SharedPreferences.setMockInitialValues({
-          'widget_fondo': 'translucido',
-          'widget_colores': 'arcoiris',
-          'widget_grosor': 'grueso',
-        });
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-        container.read(widgetStyleProvider);
-        await settle();
-        expect(
-          container.read(widgetStyleProvider),
-          const WidgetStyle(
-            fondo: WidgetFondo.translucido,
-            grosor: WidgetGrosor.grueso,
-          ),
-        );
-      },
-    );
-  });
+  group('parte nativa', () {
+    String recurso(String ruta) =>
+        File('android/app/src/main/$ruta').readAsStringSync();
 
-  test('una elección antes de terminar la carga no se pisa', () async {
-    SharedPreferences.setMockInitialValues({'widget_fondo': 'translucido'});
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    const elegido = WidgetStyle(
-      forma: WidgetForma.pildora,
-      texto: WidgetTexto.grande,
-    );
-    // Sin esperar a que cargue lo guardado.
-    await container.read(widgetStyleProvider.notifier).set(elegido);
-    await settle();
-    expect(container.read(widgetStyleProvider), elegido);
-  });
+    test('el diseño con sombra es una copia del normal', () {
+      // RemoteViews no deja poner sombra desde el código: hay dos diseños que
+      // solo deben diferir en los estilos «.Sombra» (y el comentario).
+      String cuerpo(String archivo) {
+        final texto = recurso('res/layout/$archivo');
+        return texto.substring(texto.indexOf('<FrameLayout'));
+      }
 
-  test('el diseño con sombra es una copia del normal', () {
-    // RemoteViews no deja poner sombra desde el código: hay dos diseños que
-    // solo deben diferir en los estilos «.Sombra» (y el comentario).
-    String cuerpo(String archivo) {
-      final texto = File(
-        'android/app/src/main/res/layout/$archivo',
-      ).readAsStringSync();
-      return texto.substring(texto.indexOf('<FrameLayout'));
-    }
+      final sombra = cuerpo('widget_balance_sombra.xml');
+      expect(sombra, contains('.Sombra"'));
+      expect(sombra.replaceAll('.Sombra"', '"'), cuerpo('widget_balance.xml'));
+    });
 
-    final sombra = cuerpo('widget_balance_sombra.xml');
-    expect(sombra, contains('.Sombra"'));
-    expect(sombra.replaceAll('.Sombra"', '"'), cuerpo('widget_balance.xml'));
+    test('los ajustes del widget están declarados en el manifiesto', () {
+      // Mantenerlo pulsado → Ajustes abre la actividad de android:configure:
+      // si el manifiesto no la tiene, el lanzador no puede colocar el widget.
+      final info = recurso('res/xml/widget_balance_info.xml');
+      final actividad = RegExp(
+        r'android:configure="com\.example\.cal_counter\.(\w+)"',
+      ).firstMatch(info)!.group(1)!;
+      expect(info, contains('reconfigurable'));
+
+      final manifiesto = recurso('AndroidManifest.xml');
+      final declaracion = RegExp(
+        '<activity[^>]*android:name="\\.$actividad"[^>]*>(.*?)</activity>',
+        dotAll: true,
+      ).firstMatch(manifiesto);
+      expect(declaracion, isNotNull);
+      expect(declaracion!.group(0), contains('android:exported="true"'));
+      expect(
+        declaracion.group(1),
+        contains('android.appwidget.action.APPWIDGET_CONFIGURE'),
+      );
+      expect(
+        File(
+          'android/app/src/main/kotlin/com/example/cal_counter/$actividad.kt',
+        ).existsSync(),
+        isTrue,
+      );
+    });
   });
 }
