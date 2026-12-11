@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/app_database.dart';
+import '../../data/home_widget/android_home_screen_widget.dart';
 import '../../data/ocr/mlkit_text_recognizer.dart';
 import '../../data/repositories/category_repository_impl.dart';
 import '../../data/repositories/cooking_pot_repository_impl.dart';
@@ -22,6 +23,7 @@ import '../../domain/repositories/recipe_repository.dart';
 import '../../domain/repositories/scale_repository.dart';
 import '../../domain/repositories/shopping_list_repository.dart';
 import '../../domain/repositories/transaction_runner.dart';
+import '../../domain/services/home_screen_widget.dart';
 import '../../domain/services/label_text_recognizer.dart';
 import '../../domain/usecases/add_food_to_meal.dart';
 import '../../domain/usecases/add_ingredients_to_shopping_list.dart';
@@ -200,4 +202,10 @@ final addIngredientsToShoppingListProvider =
 /// OCR de etiquetas (ML Kit en el dispositivo). En tests se sustituye.
 final labelRecognizerProvider = Provider<LabelTextRecognizer>(
   (ref) => MlKitLabelRecognizer(),
+);
+
+/// Widget «Balance del día» de la pantalla de inicio (Android). En tests se
+/// sustituye.
+final homeScreenWidgetProvider = Provider<HomeScreenWidget>(
+  (ref) => AndroidHomeScreenWidget(),
 );

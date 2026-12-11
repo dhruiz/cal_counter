@@ -203,6 +203,15 @@ const List<GuideSection> guiaDeUso = [
             'Salen de Datos personales (engranaje). Los carbohidratos son lo '
                 'que queda de las kcal tras las proteínas y las grasas.',
           ),
+          GuideItem(
+            'Widget en la pantalla de inicio',
+            'Los cuatro anillos de hoy sin abrir la app. Mantén pulsado un '
+                'hueco de la pantalla de inicio, toca Widgets y elige '
+                '«Balance del día» de CalCounter. Se actualiza al registrar o '
+                'borrar una ingesta y al cambiar los objetivos o la paleta, y '
+                'a medianoche vuelve a empezar. Tócalo para abrir la app. '
+                'Sigue el modo claro u oscuro del móvil.',
+          ),
         ],
       ),
       GuideTopic(
@@ -585,6 +594,19 @@ const List<GuideSection> guiaDeUso = [
                 'su cantidad (escalada) como mínimo y el envase que la cubre. '
                 'Lo que tienes en casa de sobra sale sin marcar («En casa: ... '
                 '· suficiente»).',
+          ),
+          GuideItem(
+            'Ingredientes repetidos',
+            'Si la receta nombra un ingrediente varias veces («3 tazas de '
+                'aceite (para la masa)», «6 tazas de aceite, para el '
+                'sofrito» y «aceite para freír»), en la lista queda uno solo '
+                'con la suma. Las '
+                'medidas de cocina pasan a las de la tienda (aproximadas): '
+                'taza y vaso 250 ml, cucharada 15 ml, cucharadita 5 ml, onza '
+                '28 g, libra 454 g y galón 3,8 L. Lo demás (dientes, pizcas, '
+                'latas, hojas...) se suma tal cual: «5 dientes». La receta no '
+                'cambia, y se suma también a lo que ya estaba en la lista '
+                'salvo que lo hayas escrito a mano.',
           ),
           GuideItem(
             'Cocinar',

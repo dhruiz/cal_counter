@@ -32,9 +32,17 @@ const Set<String> _units = {
   'cdita', 'cucharon', 'pizca', 'pellizco', 'diente', 'unidad', 'ud', 'uds',
   'lata', 'bote', 'sobre', 'paquete', 'punado', 'rama', 'ramita', 'hoja',
   'rebanada', 'loncha', 'lonja', 'filete', 'trozo', 'chorro', 'chorrito',
-  'onza', 'oz', 'lb', 'libra', 'manojo', 'atado', 'cabeza', 'tallo', 'gota',
+  'onza', 'oz', 'lb', 'lbs', 'libra', 'galon', 'manojo', 'atado', 'cabeza',
+  'tallo', 'gota',
   'tarro', 'frasco', 'bolsa', 'pieza', 'porcion', 'racion', 'cubito',
   'poco', 'poquito',
+};
+
+/// Adjetivos que siguen a la unidad y no son del ingrediente: "2 cucharadas
+/// soperas de onoto", "1 taza colmada de harina".
+const Set<String> _unitModifiers = {
+  'sopera', 'rasa', 'colmada', 'llena', 'grande', 'pequena', 'mediana',
+  'chica', 'generosa',
 };
 
 /// Palabras que no describen el ingrediente ("al gusto", "opcional"...).
@@ -295,7 +303,13 @@ ParsedIngredient _parseIngredientLine(String line) {
       break;
     }
   }
-  if (i > 0 && i < words.length && _isUnitWord(words[i])) i++;
+  if (i > 0 && i < words.length && _isUnitWord(words[i])) {
+    i++;
+    while (i < words.length &&
+        _unitModifiers.contains(singularize(normalizeText(words[i])))) {
+      i++;
+    }
+  }
   final qtyWords = words.sublist(0, i);
   var rest = words.sublist(i);
   if (rest.isNotEmpty &&

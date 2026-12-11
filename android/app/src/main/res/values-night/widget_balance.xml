@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget «Balance del día» con el modo oscuro del sistema. -->
+<resources>
+    <color name="widget_fondo">#FF1F1D24</color>
+    <color name="widget_texto">#FFE6E1E5</color>
+    <color name="widget_texto_suave">#FFCAC4D0</color>
+    <color name="widget_pista">#29CAC4D0</color>
+    <color name="widget_exceso">#FFF87171</color>
+</resources>

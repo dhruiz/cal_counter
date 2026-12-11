@@ -42,6 +42,22 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Widget «Balance del día» de la pantalla de inicio
+             (BalanceWidget.kt). Además de las actualizaciones del sistema,
+             se redibuja si cambian la hora o la zona horaria (otro día). -->
+        <receiver
+            android:name=".BalanceWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_balance_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_balance_info" />
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

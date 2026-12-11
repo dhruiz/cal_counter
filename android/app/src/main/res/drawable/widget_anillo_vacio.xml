@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anillo de un widget sin datos (y de la vista previa). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:innerRadiusRatio="2.6"
+    android:shape="ring"
+    android:thicknessRatio="11"
+    android:useLevel="false">
+    <solid android:color="@color/widget_pista" />
+    <size
+        android:width="64dp"
+        android:height="64dp" />
+</shape>

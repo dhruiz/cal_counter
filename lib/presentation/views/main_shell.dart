@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../providers/balance_widget_provider.dart';
 import '../providers/data_provider.dart';
 import '../providers/foods_provider.dart';
 import '../providers/purchases_provider.dart';
@@ -37,6 +38,8 @@ class _MainShellState extends ConsumerState<MainShell> {
     ref.watch(purgeOnStartupProvider);
     // Los alimentos de las recetas se mantienen al día solos.
     ref.watch(recipeFoodSyncProvider);
+    // El widget «Balance del día» de la pantalla de inicio sigue al contador.
+    ref.watch(balanceWidgetSyncProvider);
     // Y se incorpora, una vez por versión, la lista de frutas y verduras.
     ref.listen<AsyncValue<int>>(autoImportProduceProvider, (_, next) {
       // Al recargarlo (tras restaurar un respaldo), el estado de carga conserva
