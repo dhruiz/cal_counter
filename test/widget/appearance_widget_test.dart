@@ -3,6 +3,8 @@ import 'package:cal_counter/core/palettes.dart';
 import 'package:cal_counter/core/styles.dart';
 import 'package:cal_counter/data/db/app_database.dart';
 import 'package:cal_counter/main.dart';
+import 'package:cal_counter/domain/services/home_screen_widget.dart';
+import 'package:cal_counter/presentation/providers/balance_widget_provider.dart';
 import 'package:cal_counter/presentation/providers/data_provider.dart';
 import 'package:cal_counter/presentation/providers/theme_provider.dart';
 import 'package:cal_counter/presentation/views/appearance_view.dart';
@@ -84,6 +86,12 @@ void main() {
     expect(find.text('Oscuro'), findsWidgets);
 
     // Elegir una paleta la aplica y la guarda.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('paleta_atardecer')),
+      -200,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('paleta_atardecer')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('paleta_atardecer')));
     await tester.pumpAndSettle();
     expect(container.read(paletteProvider), AppPalette.atardecer);
@@ -111,6 +119,34 @@ void main() {
     await tester.tap(segmento('Sistema'));
     await tester.pumpAndSettle();
     expect(container.read(themeProvider), ThemeMode.system);
+
+    // Estilo del widget: vista previa y una opción de cada.
+    expect(container.read(widgetStyleProvider), const WidgetStyle());
+    Future<void> elegir(String opcion, String valor) async {
+      final grupo = find.byKey(ValueKey('widget_$opcion'));
+      await tester.scrollUntilVisible(grupo, 200);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: grupo, matching: find.text(valor)));
+      await tester.pumpAndSettle();
+    }
+
+    await elegir('fondo', 'Transparente');
+    await elegir('colores', 'Del sistema');
+    await elegir('forma', 'Píldora');
+    await elegir('texto', 'Grande');
+    await elegir('grosor', 'Grueso');
+    expect(
+      container.read(widgetStyleProvider),
+      const WidgetStyle(
+        fondo: WidgetFondo.transparente,
+        colores: WidgetColores.sistema,
+        forma: WidgetForma.pildora,
+        texto: WidgetTexto.grande,
+        grosor: WidgetGrosor.grueso,
+      ),
+    );
+    expect(prefs.getString('widget_forma'), 'pildora');
+    expect(find.byType(NutrientRing), findsNWidgets(4));
     await unmount(tester);
   });
 
