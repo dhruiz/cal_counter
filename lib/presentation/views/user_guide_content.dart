@@ -596,6 +596,19 @@ const List<GuideSection> guiaDeUso = [
                 '· suficiente»).',
           ),
           GuideItem(
+            'Ingredientes repetidos',
+            'Si la receta nombra un ingrediente varias veces («3 tazas de '
+                'aceite (para la masa)», «6 tazas de aceite, para el '
+                'sofrito» y «aceite para freír»), en la lista queda uno solo '
+                'con la suma. Las '
+                'medidas de cocina pasan a las de la tienda (aproximadas): '
+                'taza y vaso 250 ml, cucharada 15 ml, cucharadita 5 ml, onza '
+                '28 g, libra 454 g y galón 3,8 L. Lo demás (dientes, pizcas, '
+                'latas, hojas...) se suma tal cual: «5 dientes». La receta no '
+                'cambia, y se suma también a lo que ya estaba en la lista '
+                'salvo que lo hayas escrito a mano.',
+          ),
+          GuideItem(
             'Cocinar',
             'Pregunta primero cuántas raciones vas a preparar (parte de las '
                 'que estés viendo), después el recipiente y abre el modo '
